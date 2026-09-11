@@ -21,7 +21,7 @@ npm run typecheck    # generate Next.js route types, then TypeScript check
 npm run format       # auto-format with Prettier
 npm test             # unit tests (Vitest + React Testing Library)
 npm run test:coverage
-npm run test:e2e     # end-to-end tests in mobile + desktop Chrome against the production build
+npm run test:e2e     # production build, then end-to-end tests in mobile + desktop Chrome
 ```
 
 ### Quality gates
@@ -44,6 +44,23 @@ Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in
 | Components                     | `src/components/ui/` (`Button`, `Badge`) | Variants via `class-variance-authority`; merge classes with `cn()` from `src/lib/cn.ts`                                                                                 |
 | Page container                 | `container-page` utility                 | 1200px max, 16 / 24 / 32px side padding                                                                                                                                 |
 
+### Languages (i18n)
+
+English (default, no prefix), Hindi `/hi`, Bengali `/bn`, Odia `/or`, using [next-intl](https://next-intl.dev).
+
+| Rule                                                             | How                                                                                                                                                      |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The URL decides the language                                     | `src/app/[locale]/…` pages; `/en/x` redirects to `/x`                                                                                                    |
+| Browser language is **never** used to redirect (Google's advice) | `localeDetection: false` in `src/i18n/routing.ts`                                                                                                        |
+| An explicit choice is remembered (1 year)                        | Language links write the `NEXT_LOCALE` cookie; `src/proxy.ts` sends a returning visitor from an English address to their language (real page loads only) |
+| Search engines see every language                                | hreflang + canonical tags via `languageAlternates()` / `localizedPath()` in `src/i18n/alternates.ts`                                                     |
+| Logged-in areas have no language prefix                          | `/admin`, `/partner`, `/student` are excluded from the proxy                                                                                             |
+| Unknown pages                                                    | Real 404 in the visitor's language (`[locale]/not-found.tsx`)                                                                                            |
+
+- **Fixed text** lives in `messages/<locale>.json` (see `messages/README.md`). Keys are type-checked (`src/types/next-intl.d.ts`) and a test fails if any language is missing a key.
+- **Links** in public pages: use `Link` from `src/i18n/navigation.ts` (keeps the language), not `next/link`.
+- **Add a language later** (I18N-12): add it to `routing.locales`, create `messages/<locale>.json`, add its native name in `src/i18n/languages.ts` and its font in `src/app/fonts.ts` + `globals.css`.
+
 ### Stack and version decisions
 
 | Technology                      | Version      | Why this version                                                                                                                                                                                                 |
@@ -56,7 +73,7 @@ Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in
 | Node.js                         | 24 LTS       | Current long-term-support release                                                                                                                                                                                |
 | Output                          | `standalone` | Self-hosted on our own server (Docker), not Vercel                                                                                                                                                               |
 
-Packages that run install scripts must be reviewed and approved (`allowScripts` in `package.json`). Approved so far: `unrs-resolver` (checks for the right native build of a lint helper).
+Packages that run install scripts must be reviewed and approved (`allowScripts` in `package.json`). Approved so far: `unrs-resolver` (checks for the right native build of a lint helper) and `@swc/core` (via `next-intl`; checks its native build, falls back to WebAssembly).
 
 ## Documents
 

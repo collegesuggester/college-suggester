@@ -1,0 +1,16 @@
+{
+  "Metadata": {
+    "description": "Explore top universities, courses, fees, eligibility and admission guidance in one place."
+  },
+  "HomePage": {
+    "underConstruction": "Website under construction."
+  },
+  "LanguageSwitcher": {
+    "label": "Choose language"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist or has moved.",
+    "backHome": "Go to the home page"
+  }
+}
