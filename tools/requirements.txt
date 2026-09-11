@@ -1,0 +1,3 @@
+# Python packages for the Excel template generators in tools/
+# Install: python -m pip install -r tools/requirements.txt
+openpyxl==3.1.5

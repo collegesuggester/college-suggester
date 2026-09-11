@@ -1,0 +1,46 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Node / Next.js (from Phase 0 setup) ----
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---- Tests ----
+playwright-report/
+test-results/
+
+# ---- Python (template generators) ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Local uploads & backups (live on the server / R2, never in git) ----
+uploads/
+backups/
+*.dump
+*.sql.gz
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+
+# ---- Office lock files (created while a file is open) ----
+~$*
