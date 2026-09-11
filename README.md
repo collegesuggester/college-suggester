@@ -35,6 +35,15 @@ npm run test:e2e     # end-to-end tests in mobile + desktop Chrome against the p
 
 Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in `e2e/`. Async Server Components are covered by e2e tests (Vitest can't render them yet).
 
+### Design system in code
+
+| What                           | Where                                    | Notes                                                                                                                                                                   |
+| ------------------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colours, radius, shadows, type | `src/app/globals.css` (`@theme`)         | Mirrors [docs/05](docs/05-design-system.md). Tailwind's default palette is removed, so only brand colours exist (`bg-primary-700`, `text-ink`, `bg-green-700` …)        |
+| Fonts                          | `src/app/fonts.ts`                       | Self-hosted. Inter + Poppins preloaded; Noto Sans Devanagari / Bengali / Oriya load only when that script is on screen. `:lang(hi/bn/or)` switches font and line height |
+| Components                     | `src/components/ui/` (`Button`, `Badge`) | Variants via `class-variance-authority`; merge classes with `cn()` from `src/lib/cn.ts`                                                                                 |
+| Page container                 | `container-page` utility                 | 1200px max, 16 / 24 / 32px side padding                                                                                                                                 |
+
 ### Stack and version decisions
 
 | Technology                      | Version      | Why this version                                                                                                                                                                                                 |

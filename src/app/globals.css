@@ -1,1 +1,173 @@
 @import "tailwindcss";
+
+/*
+ * College Suggester design tokens.
+ * Source of truth: docs/05-design-system.md (visual preview: docs/design/style-guide.html).
+ * Tailwind's default colour palette is removed, so only brand colours can be used.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Brand blue: buttons, links (primary-700 = #1A56DB) */
+  --color-primary-50: #ebf5ff;
+  --color-primary-100: #e1effe;
+  --color-primary-200: #c3ddfd;
+  --color-primary-300: #a4cafe;
+  --color-primary-400: #76a9fa;
+  --color-primary-500: #3f83f8;
+  --color-primary-600: #1c64f2;
+  --color-primary-700: #1a56db;
+  --color-primary-800: #1e429f;
+  --color-primary-900: #233876;
+
+  --color-ink: #0f1e46; /* headings */
+  --color-navy-950: #0a1633; /* footer, final CTA band */
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f8ff; /* alternate page sections */
+
+  /* Neutrals: gray-600 body text (7.6:1), gray-500 muted text (4.8:1, >= 14px) */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  /* Green: free counselling / WhatsApp actions. Buttons use 700 (white text 5.0:1);
+     600 fails with white text, so it is for icons only. */
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-whatsapp: #25d366; /* WhatsApp logo only */
+
+  /* Status and plan-tier accents */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-500: #f59e0b;
+  --color-amber-800: #92400e;
+  --color-orange-50: #fff7ed;
+  --color-orange-600: #ea580c;
+  --color-orange-700: #c2410c; /* Complete plan button (white text 5.2:1) */
+  --color-orange-800: #9a3412; /* hover */
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ede9fe;
+  --color-violet-700: #6d28d9; /* Premium plan button (white text 7.1:1) */
+  --color-violet-800: #5b21b6;
+  --color-red-50: #fef2f2;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c; /* errors */
+  --color-red-800: #991b1b; /* hover */
+  --color-sky-100: #e0f2fe;
+  --color-sky-800: #075985;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-800: #3730a3;
+
+  /* Typography: English defaults; Hindi / Bengali / Odia override below */
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading:
+    var(--font-poppins), var(--font-inter), system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  /* Shape */
+  --radius-sm: 6px; /* small badges */
+  --radius-md: 8px; /* buttons, inputs */
+  --radius-lg: 12px; /* cards */
+  --radius-xl: 16px; /* hero form, modals, sheets */
+
+  --shadow-xs: 0 1px 2px rgb(15 30 70 / 0.06); /* cards at rest */
+  --shadow-sm: 0 4px 12px rgb(15 30 70 / 0.08); /* cards on hover */
+  --shadow-lg: 0 12px 32px rgb(15 30 70 / 0.14); /* hero form, modals */
+}
+
+/* Page container: 1200px max, 16 / 24 / 32px side padding */
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 48rem) {
+    padding-inline: 24px;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 32px;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-gray-600);
+    line-height: 1.6;
+  }
+
+  body,
+  [lang] {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    color: var(--color-ink);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  /* Indic scripts: their own font (headings too) and taller lines (docs/05 §3) */
+  :lang(hi) {
+    --font-sans:
+      var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+    --font-heading:
+      var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+  }
+  :lang(bn) {
+    --font-sans:
+      var(--font-noto-bengali), var(--font-inter), system-ui, sans-serif;
+    --font-heading:
+      var(--font-noto-bengali), var(--font-inter), system-ui, sans-serif;
+  }
+  :lang(or) {
+    --font-sans:
+      var(--font-noto-oriya), var(--font-inter), system-ui, sans-serif;
+    --font-heading:
+      var(--font-noto-oriya), var(--font-inter), system-ui, sans-serif;
+  }
+  :lang(hi),
+  :lang(bn),
+  :lang(or) {
+    line-height: 1.75;
+    --text-xs: 0.8125rem; /* captions never below 13px in Indic scripts */
+  }
+  :is(h1, h2, h3, h4):is(:lang(hi), :lang(bn), :lang(or)) {
+    line-height: 1.45;
+  }
+
+  /* Visible keyboard focus everywhere (WCAG 2.1 AA) */
+  :focus-visible {
+    outline: 3px solid var(--color-primary-300);
+    outline-offset: 2px;
+  }
+
+  /* Respect users who ask for less motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
