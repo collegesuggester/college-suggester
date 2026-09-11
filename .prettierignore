@@ -1,0 +1,19 @@
+# Generated / installed
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+next-env.d.ts
+
+# Hand-written project documents and design previews (keep as authored)
+docs/
+AGENTS.md
+CLAUDE.md
+
+# Python template generators
+tools/
+
+# Static assets
+public/
