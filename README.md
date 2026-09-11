@@ -12,7 +12,7 @@ A multi-language (English, Hindi, Bengali, Odia) college-guidance and admission-
 | 02 | [Analysis & phase plan](docs/02-analysis-and-phase-plan.md) | Gaps, risks, compliance, tech stack, costs, phases |
 | 03 | [Sitemap & pages](docs/03-sitemap-and-pages.md) | Every page and URL, access rules, user flows, screens to design |
 | 04 | [Database design](docs/04-database-design.md) | Every table and rule; template → table mapping |
-| 05 | [Design system](docs/05-design-system.md) | Colours, type (4 scripts), spacing, components, accessibility. Visual preview: [docs/design/style-guide.html](docs/design/style-guide.html) (open in a browser) |
+| 05 | [Design system](docs/05-design-system.md) | Colours, type (4 scripts), spacing, components, accessibility. Visual preview: [docs/design/style-guide.html](docs/design/style-guide.html) · **Mobile mockups:** [docs/design/mockups/index.html](docs/design/mockups/index.html) (open in a browser) |
 
 Client templates (Excel), in `docs/templates/`:
 - `College_Suggester_University_Data_Template.xlsx`: data for the first ~100 colleges (10 starter universities pre-filled as *Hidden*)

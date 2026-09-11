@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Suggester — Phase 1 Mobile Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+<style>
+body{background:var(--gray-50)}
+.top{background:var(--navy-950);color:#C7D2FE;padding:28px 0}
+.top h1{color:#fff;font-size:26px;margin:0 0 4px}
+.top p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.group{padding:28px 0 8px}
+.group h2{font-size:20px;margin-bottom:4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:28px;padding:16px 0 12px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.frame{width:380px;max-width:100%;height:760px;border:10px solid #111827;border-radius:36px;background:#fff;overflow:hidden;box-shadow:var(--shadow-lg)}
+.frame iframe{width:360px;height:740px;border:0;display:block}
+figcaption{width:360px;max-width:100%;font-size:14px}
+figcaption b{display:block;color:var(--ink);font-size:15px}
+figcaption .ids{display:block;font-size:12px;color:var(--gray-500);margin-top:2px}
+figcaption a{font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Phase 1 · Mobile mockups (360 px)</h1>
+  <p>15 key screens built from the design system (<code>docs/05-design-system.md</code>). Every screen can be scrolled and clicked, and the links move between screens.</p>
+  <div class="legend"><span class="badge b-amber">All data is fictional sample data</span><span class="badge b-blue">English shown · Hindi / Bengali / Odia use the same layouts</span><span class="badge b-gray">Desktop layouts follow after mobile sign-off</span></div>
+</div></header>
+
+<main class="wrap">
+  <section class="group">
+    <h2>Students: discover &amp; enquire</h2>
+    <p class="note">Home → college list (2 steps) → results · search &amp; filters · university page · compare · plans · enquire → thank you</p>
+    <div class="gallery">
+      <figure><div class="frame"><iframe src="01-home.html" title="Home" loading="lazy"></iframe></div><figcaption><b>01 · Home</b>The client's full flow: hero + search, college-list form, popular universities, courses, % finder, compare, how it works, plans, why us, FAQ, final CTA, sticky bar.<span class="ids">HOME-01…15 · GLB-02 · TRUST-04 (stats hidden until real)</span><a href="01-home.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="02-college-list-step2.html" title="College list step 2" loading="lazy"></iframe></div><figcaption><b>02 · College list, step 2</b>Bottom sheet that captures name, mobile, WhatsApp, class and exam, plus consent. This is where the lead is created.<span class="ids">HOME-04 · G1 fix · DPDP consent</span><a href="02-college-list-step2.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="03-college-finder-results.html" title="College finder results" loading="lazy"></iframe></div><figcaption><b>03 · College finder results</b>Good / Moderate matches labelled "indicative", with a counsellor CTA.<span class="ids">HOME-07 · DB §5 finder logic</span><a href="03-college-finder-results.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="04-universities.html" title="Universities" loading="lazy"></iframe></div><figcaption><b>04 · Universities (search results)</b>Search, filter button, sort, active filter chips, result cards with eligibility and "Apply / Get Admission Help".<span class="ids">SRCH-01…05 · G5 fix</span><a href="04-universities.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="05-universities-filters.html" title="Filters" loading="lazy"></iframe></div><figcaption><b>05 · Filters sheet</b>All 9 client filters in a bottom sheet, with Clear all and Show results.<span class="ids">SRCH-02</span><a href="05-universities-filters.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="06-university-page.html" title="University page" loading="lazy"></iframe></div><figcaption><b>06 · University page</b>Key facts, sticky section tabs, courses &amp; fees, repeated soft CTA, dates, placements, FAQs, inline form, data-verified line.<span class="ids">UNI-01…04 · sitemap §9 #5 (one page with tabs)</span><a href="06-university-page.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="07-compare.html" title="Compare" loading="lazy"></iframe></div><figcaption><b>07 · Compare</b>College A vs B, a table that scrolls sideways with the feature column fixed, "Still Confused?" CTA.<span class="ids">CMP-01…03</span><a href="07-compare.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="08-plans.html" title="Plans" loading="lazy"></iframe></div><figcaption><b>08 · Plans</b>4 tiers in their tier colours, Most Popular, Important Information box, T&amp;C and refund links.<span class="ids">PLAN-01…03 · G7</span><a href="08-plans.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="15-enquire-sheet.html" title="Enquire form" loading="lazy"></iframe></div><figcaption><b>15 · Enquire ("Get Expert Guidance")</b>The short form behind every Enquire button and "Get Guidance" CTA.<span class="ids">GLB-03 · LEAD-01</span><a href="15-enquire-sheet.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="14-thank-you.html" title="Thank you" loading="lazy"></iframe></div><figcaption><b>14 · Thank you</b>Confirmation, Call / WhatsApp buttons, and "what happens next" (no pressure). Its own URL for ad conversion tracking.<span class="ids">GLB-04 · TRK-02</span><a href="14-thank-you.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Partners: join, log in, work leads</h2>
+    <p class="note">Join as Partner → admin approves (offline documents) → partner login → one simple lead list → add own student</p>
+    <div class="gallery">
+      <figure><div class="frame"><iframe src="09-join-as-partner.html" title="Join as Partner" loading="lazy"></iframe></div><figcaption><b>09 · Join as Partner</b>Benefits plus the application form. Makes clear that submitting doesn't create an account.<span class="ids">PRT-01…03, PRT-13</span><a href="09-join-as-partner.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="10-login-chooser.html" title="Login chooser" loading="lazy"></iframe></div><figcaption><b>10 · Login chooser</b>Student (available in Phase 2) or Partner.<span class="ids">PRT-06</span><a href="10-login-chooser.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="11-partner-login.html" title="Partner login" loading="lazy"></iframe></div><figcaption><b>11 · Partner login</b>Email / partner ID + password, forgot password, first-login note.<span class="ids">PRT-05, PRT-12 · sitemap §9 #4</span><a href="11-partner-login.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="12-partner-leads.html" title="Partner Lead Sheet" loading="lazy"></iframe></div><figcaption><b>12 · My Leads (Lead Sheet)</b>One simple list, no tabs. Quick counts, NEW / Enquired again / Verified badges, partly hidden numbers with one-tap Call / WhatsApp, inline status.<span class="ids">PRT-08, 14, 16 · LEAD-05, 07</span><a href="12-partner-leads.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+      <figure><div class="frame"><iframe src="13-partner-add-student.html" title="Add Student" loading="lazy"></iframe></div><figcaption><b>13 · Add Student</b>Partner's own student with a consent tick. Shows the neutral duplicate message.<span class="ids">PRT-15</span><a href="13-partner-add-student.html" target="_blank">Open full screen ↗</a></figcaption></figure>
+    </div>
+  </section>
+</main>
+<footer class="wrap note" style="padding:24px 16px">Mockups for review only, not production code. Admin screens are desktop-first and will be designed with the admin component library.</footer>
+</body>
+</html>
