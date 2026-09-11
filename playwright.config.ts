@@ -1,7 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
-const baseURL = `http://127.0.0.1:${PORT}`;
+// Use "localhost", not "127.0.0.1": Next.js's URL helper renames 127.0.0.1 to
+// localhost, so a server bound to 127.0.0.1 treats next-intl's internal rewrite
+// (/ -> /en) as a different site and fails. Production binds 0.0.0.0 (Docker),
+// which is not affected (verified).
+const HOST = "localhost";
+const baseURL = `http://${HOST}:${PORT}`;
 const isCI = Boolean(process.env.CI);
 
 /**
@@ -27,11 +32,13 @@ export default defineConfig({
     { name: "desktop-chrome", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    // In CI the build is a separate step; locally build first.
-    command: isCI ? "npm start" : "npm run build && npm start",
+    // Only starts the already-built production server (~1s). The build runs
+    // before Playwright (npm run test:e2e = build + test; CI builds in its own step),
+    // which is far more reliable than building inside the web-server step.
+    command: "npm start",
     url: baseURL,
     reuseExistingServer: !isCI,
-    timeout: 180_000,
-    env: { PORT: String(PORT), HOSTNAME: "127.0.0.1" },
+    timeout: 60_000,
+    env: { PORT: String(PORT), HOSTNAME: HOST },
   },
 });

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   // Self-hosted on our own server (Docker): builds a minimal, self-contained server in .next/standalone.
@@ -9,4 +10,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 };
 
-export default nextConfig;
+// Connects next-intl (reads src/i18n/request.ts).
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);
