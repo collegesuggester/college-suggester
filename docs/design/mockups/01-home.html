@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Home · College Suggester mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+</head>
+<body class="m-page">
+
+<header class="m-header">
+  <a class="m-brand" href="01-home.html"><b>🎓 College Suggester</b><small>Your Career • Our Guidance</small></a>
+  <div class="m-actions"><button class="m-lang" type="button" aria-label="Change language">🌐 EN</button><a class="icon-btn" href="#" aria-label="Call now">📞</a><button class="icon-btn" type="button" aria-label="Open menu">☰</button></div>
+</header>
+
+<main>
+  <!-- HERO + SEARCH (HOME-02, HOME-03) -->
+  <section class="m-hero">
+    <span class="pill">🎓 Your Future, Our Priority</span>
+    <h1>Confused About Your <span class="accent">College &amp; Career?</span> Let Us Help You Choose Right.</h1>
+    <p>Explore top universities, courses, fees, eligibility and admission guidance in one place.</p>
+    <div class="stack-sm">
+      <a class="btn btn-cta btn-lg btn-block" href="02-college-list-step2.html">Get Free Counselling</a>
+      <div class="btns"><a class="btn btn-outline" href="#">📞 Talk to Counsellor</a><a class="btn btn-cta" href="#">💬 WhatsApp Now</a></div>
+    </div>
+    <div class="search" style="margin-top:18px"><input class="input" placeholder="Search university, college or course" aria-label="Search"><button class="btn btn-primary" type="button" aria-label="Search">🔍</button></div>
+    <div class="chips" style="margin-top:10px"><a class="chip" href="04-universities.html">B.Tech CSE</a><a class="chip" href="#">MBA</a><a class="chip" href="#">BCA</a><a class="chip" href="#">MBBS</a><a class="chip" href="#">B.Pharm</a></div>
+    <div class="stats"><div class="stat"><b>—</b><span>Universities listed</span></div><div class="stat"><b>—</b><span>Students guided</span></div></div>
+    <p class="hidden-note">Stats appear only when the client gives real, provable numbers (admin show / hide).</p>
+  </section>
+
+  <!-- COLLEGE LIST FORM, step 1 (HOME-04) -->
+  <section class="m-sec">
+    <div class="formcard">
+      <h2 style="font-size:20px">Find Your Best College</h2>
+      <p class="note" style="margin-top:0">Tell us your preferences and get a personalised college list.</p>
+      <div class="field"><label for="c">What do you want to study?</label><select class="select" id="c"><option>B.Tech - Computer Science (CSE)</option></select></div>
+      <div class="field"><label for="l">Preferred location</label><select class="select" id="l"><option>Odisha</option></select></div>
+      <div class="btns"><div class="field"><label for="p">12th %</label><input class="input" id="p" value="72" inputmode="decimal"></div><div class="field"><label for="b">Budget</label><select class="select" id="b"><option>₹5-10 Lakh</option></select></div></div>
+      <a class="btn btn-primary btn-lg btn-block" href="02-college-list-step2.html">Find My Colleges →</a>
+    </div>
+  </section>
+
+  <!-- POPULAR UNIVERSITIES (HOME-05) -->
+  <section class="m-sec alt">
+    <div class="m-sec-head"><h2>Popular Universities</h2><a href="04-universities.html">View all →</a></div>
+    <div class="h-scroll" style="margin-top:12px">
+      <article class="card"><div class="uni-img"><div class="uni-logo">SIT</div></div><div class="uni-body">
+        <div class="uni-head"><h3>Sample Institute of Technology</h3></div><span class="badge b-green">Admissions Open</span>
+        <ul class="meta"><li>📍 Bhubaneswar, Odisha</li><li><b>Popular:</b> B.Tech, MBA, BCA</li><li><b>Approx. fee:</b> ₹3–8 Lakh</li><li><b>Placement:</b> 85%</li></ul>
+        <div class="btns"><a class="btn btn-primary" href="06-university-page.html">View Details</a><a class="btn btn-outline" href="#">Ask Counsellor</a></div></div></article>
+      <article class="card"><div class="uni-img"><div class="uni-logo">DUE</div></div><div class="uni-body">
+        <div class="uni-head"><h3>Demo University of Engineering</h3></div><span class="badge b-amber">Closing Soon</span>
+        <ul class="meta"><li>📍 Kolkata, West Bengal</li><li><b>Popular:</b> B.Tech, MCA</li><li><b>Approx. fee:</b> ₹4–9 Lakh</li><li><b>Placement:</b> 80%</li></ul>
+        <div class="btns"><a class="btn btn-primary" href="06-university-page.html">View Details</a><a class="btn btn-outline" href="#">Ask Counsellor</a></div></div></article>
+    </div>
+  </section>
+
+  <!-- POPULAR COURSES (HOME-06) -->
+  <section class="m-sec">
+    <div class="m-sec-head"><h2>Explore Courses</h2><a href="#">All courses →</a></div>
+    <p class="lead">Find the right course for your dream career.</p>
+    <div class="tiles"><a class="tile" href="#"><i>⚙️</i>Engineering</a><a class="tile" href="#"><i>💼</i>Management</a><a class="tile" href="#"><i>💻</i>Computer Applications</a><a class="tile" href="#"><i>🩺</i>Medical</a><a class="tile" href="#"><i>⚖️</i>Law</a><a class="tile" href="#"><i>🎨</i>Design</a><a class="tile" href="#"><i>🏨</i>Hotel Management</a><a class="tile" href="#"><i>🌾</i>Agriculture</a></div>
+  </section>
+
+  <!-- PERCENTAGE FINDER (HOME-07) -->
+  <section class="m-sec alt">
+    <h2>Find College Based on Your Percentage</h2>
+    <p class="lead">See colleges that match your 12th marks.</p>
+    <div class="field"><label for="pct">Your percentage</label><div class="slider"><input type="range" id="pct" min="0" max="100" value="72" oninput="this.nextElementSibling.value=this.value+'%'"><output>72%</output></div></div>
+    <a class="btn btn-cta btn-lg btn-block" href="02-college-list-step2.html">Get My College List →</a>
+  </section>
+
+  <!-- COMPARE (HOME-08) -->
+  <section class="m-sec">
+    <h2>Compare Colleges Before You Decide</h2>
+    <p class="lead">Choose two colleges and compare them side by side.</p>
+    <div class="vs"><select class="select" aria-label="College A"><option>College A</option></select><b>VS</b><select class="select" aria-label="College B"><option>College B</option></select></div>
+    <a class="btn btn-primary btn-block" style="margin-top:12px" href="07-compare.html">Compare Now →</a>
+  </section>
+
+  <!-- HOW IT WORKS (HOME-09) -->
+  <section class="m-sec alt">
+    <h2>Your Admission Journey, Simplified</h2>
+    <p class="lead">From confusion to confirmation, we're with you at every step.</p>
+    <ol class="steps">
+      <li><span class="num">1</span><div><b>Tell us your requirements</b><span>Share your details &amp; preferences</span></div></li>
+      <li><span class="num">2</span><div><b>Get personalised options</b><span>Colleges that fit your marks and budget</span></div></li>
+      <li><span class="num">3</span><div><b>Choose your college</b><span>Compare &amp; shortlist</span></div></li>
+      <li><span class="num">4</span><div><b>Get application support</b><span>Forms, documents, follow-ups</span></div></li>
+      <li><span class="num">5</span><div><b>Complete your admission</b><span>We stay with you till the end</span></div></li>
+    </ol>
+  </section>
+
+  <!-- PLANS (HOME-10) -->
+  <section class="m-sec">
+    <div class="m-sec-head"><h2>Choose Your Admission Support Plan</h2></div>
+    <div class="h-scroll" style="margin-top:12px">
+      <div class="card plan tier-basic"><div class="plan-head">BASIC</div><div class="plan-body"><div class="price">₹1,000</div><ul><li>College Selection Guidance</li><li>Basic Counselling</li><li>College Shortlisting</li></ul><a class="btn btn-cta btn-block" href="08-plans.html">Get Started</a></div></div>
+      <div class="card plan tier-standard"><span class="badge b-green ribbon">Most Popular</span><div class="plan-head">STANDARD</div><div class="plan-body"><div class="price">₹5,000</div><ul><li>Everything in Basic</li><li>Application Assistance</li><li>Regular Follow-up</li></ul><a class="btn btn-primary btn-block" href="08-plans.html">Get Started</a></div></div>
+    </div>
+    <a class="btn btn-ghost btn-block" href="08-plans.html">Compare all 4 plans →</a>
+  </section>
+
+  <!-- WHY CHOOSE + TESTIMONIALS (HOME-11, HOME-12) -->
+  <section class="m-sec alt">
+    <h2>Why Choose College Suggester?</h2>
+    <div class="why" style="margin-top:12px"><div>Personalised Counselling</div><div>Multiple University Options</div><div>Application Assistance</div><div>Dedicated Mentor</div><div>Transparent Process</div><div>Student &amp; Parent Support</div></div>
+    <p class="hidden-note">Testimonials section appears only with real, consented student reviews (admin show / hide).</p>
+  </section>
+
+  <!-- FAQ (HOME-13) -->
+  <section class="m-sec">
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open><summary>Is the counselling really free?</summary><p>Yes. The first counselling session is free. Paid plans are optional and add application and admission support.</p></details>
+    <details class="faq"><summary>Do you guarantee admission?</summary><p>No. We guide and support you, but admission decisions are made by the universities.</p></details>
+    <details class="faq"><summary>Which courses do you help with?</summary><p>Engineering, management, computer applications, medical, law, design and more.</p></details>
+  </section>
+
+  <!-- FINAL CTA (HOME-14) -->
+  <section class="final-cta">
+    <h2>Still Confused About Your College?</h2>
+    <p>Talk to our expert counsellors and get personalised guidance.</p>
+    <div class="stack-sm"><a class="btn btn-cta btn-block" href="#">📞 Talk to Counsellor</a><a class="btn btn-cta btn-block" href="#">💬 WhatsApp Us</a><a class="btn btn-outline btn-block" href="02-college-list-step2.html">Get Free Counselling</a></div>
+  </section>
+</main>
+
+<footer class="m-footer">
+  <b>🎓 College Suggester</b><div>Your Career • Our Guidance</div>
+  <div class="cols">
+    <div><b>Quick Links</b><ul><li><a href="#">Universities</a></li><li><a href="#">Courses</a></li><li><a href="#">Compare Colleges</a></li><li><a href="#">Admission 2026</a></li></ul></div>
+    <div><b>Support</b><ul><li><a href="#">Contact Us</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li><li><a href="#">Refund Policy</a></li></ul></div>
+  </div>
+  <a href="09-join-as-partner.html"><b>Are you a counsellor? Join as Partner →</b></a>
+  <div class="divider" style="background:#1E2A4F"></div>
+  <small>© 2026 College Suggester. All rights reserved.</small>
+</footer>
+
+<nav class="sticky-bar is-fixed" aria-label="Quick contact"><a class="btn btn-cta" href="#">📞 Call</a><a class="btn btn-cta" href="#">💬 WhatsApp</a><a class="btn btn-primary" href="15-enquire-sheet.html">📝 Enquire</a></nav>
+</body>
+</html>

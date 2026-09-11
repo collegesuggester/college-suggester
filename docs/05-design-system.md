@@ -260,7 +260,11 @@ Toast (success / error, 4 s, dismissible) · inline alert · empty states with a
 
 ---
 
-## 11. Next: mobile screen designs (step 4b)
+## 11. Mobile screen designs (step 4b) — ✅ first set done
 
-Key Phase 1 screens to design at 360 px (then desktop), using only these components:
-Home · Universities listing (+ filter sheet) · University page · Course page · Compare · College finder (+ step-2 sheet + results) · Plans · Join as Partner · Login · **Partner Lead Sheet (mobile cards)** + Add Student · Thank you.
+**Gallery:** [design/mockups/index.html](design/mockups/index.html) — open in a browser. 15 clickable 360 px screens built only from this design system (shared CSS: `design/assets/design-system.css`):
+
+Students — 01 Home · 02 College list step 2 · 03 Finder results · 04 Universities · 05 Filters sheet · 06 University page · 07 Compare · 08 Plans · 14 Thank you · 15 Enquire form
+Partners — 09 Join as Partner · 10 Login chooser · 11 Partner login · 12 My Leads (Lead Sheet) · 13 Add Student
+
+All data in the mockups is fictional. Still to design (before each is built): course pages, Admission 2026, landing-page template, contact / about / legal template, desktop layouts, and admin screens (desktop-first, shadcn/ui).

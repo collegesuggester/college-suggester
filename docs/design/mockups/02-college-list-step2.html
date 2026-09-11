@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 College list, step 2 · College Suggester mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+</head>
+<body class="m-page no-bar">
+
+<div class="faded" aria-hidden="true">
+  <header class="m-header"><span class="m-brand"><b>🎓 College Suggester</b><small>Your Career • Our Guidance</small></span></header>
+  <section class="m-hero"><h1>Find Your Best College</h1><p>B.Tech CSE · Odisha · 72% · ₹5-10 Lakh</p></section>
+</div>
+
+<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="t">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2 id="t">Almost there!</h2><a class="sheet-close" href="01-home.html" aria-label="Close" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">✕</a></div>
+    <form class="sheet-body" action="03-college-finder-results.html">
+      <div class="progress">Step 2 of 2 <i class="on"></i><i class="on"></i></div>
+      <p class="note" style="margin-top:0">Where should we send your personalised college list?</p>
+      <div class="field"><label for="n">Student name</label><input class="input" id="n" autocomplete="name" placeholder="Full name"></div>
+      <div class="field"><label for="m">Mobile number</label><div class="phone"><span>+91</span><input class="input" id="m" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number"></div></div>
+      <label class="check" style="margin:-4px 0 16px"><input type="checkbox" checked> <span>WhatsApp number is the same</span></label>
+      <div class="field"><label for="q">Class / qualification</label><select class="select" id="q"><option>Class 12 (passed)</option><option>Class 12 (appearing)</option></select></div>
+      <div class="field"><label for="e">Entrance exam <span class="note">(optional)</span></label><select class="select" id="e"><option>JEE Main</option><option>None</option></select></div>
+      <label class="check"><input type="checkbox"> <span>I agree to be contacted by College Suggester by call, SMS or WhatsApp. <a href="#">Privacy Policy</a></span></label>
+      <div style="margin-top:16px"><button class="btn btn-cta btn-lg btn-block" type="submit">Show My College List</button></div>
+      <p class="note center" style="margin-bottom:0">🔒 Your number is safe with us. No spam.</p>
+    </form>
+  </div>
+</div>
+</body>
+</html>

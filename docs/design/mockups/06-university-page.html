@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 University page · College Suggester mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+</head>
+<body class="m-page">
+
+<header class="m-header">
+  <a class="m-brand" href="01-home.html"><b>🎓 College Suggester</b><small>Your Career • Our Guidance</small></a>
+  <div class="m-actions"><button class="m-lang" type="button" aria-label="Change language">🌐 EN</button><a class="icon-btn" href="#" aria-label="Call now">📞</a><button class="icon-btn" type="button" aria-label="Open menu">☰</button></div>
+</header>
+
+<div class="uni-img" style="aspect-ratio:16/8"><div class="uni-logo" style="width:64px;height:64px">SIT</div></div>
+<section class="m-sec" style="padding-top:16px;padding-bottom:16px">
+  <nav class="note" aria-label="Breadcrumb"><a href="01-home.html">Home</a> › <a href="04-universities.html">Universities</a> › Sample Institute</nav>
+  <h1 style="font-size:24px;margin:6px 0">Sample Institute of Technology, Bhubaneswar</h1>
+  <div class="row" style="gap:6px"><span class="badge b-green">Admissions Open</span><span class="badge b-blue">NAAC A</span><span class="badge b-gray">Private University</span></div>
+  <dl class="kv" style="margin-top:14px"><dt>Location</dt><dd>Bhubaneswar, Odisha</dd><dt>Approx. fee</dt><dd>₹3–14 Lakh (by course)</dd><dt>Placement</dt><dd>85% (2025)</dd><dt>Hostel</dt><dd>Boys &amp; Girls</dd></dl>
+  <div class="btns" style="margin-top:14px"><a class="btn btn-cta" href="15-enquire-sheet.html">Get Admission Guidance</a><a class="btn btn-outline" href="07-compare.html">⚖️ Compare</a></div>
+</section>
+
+<nav class="tabs" aria-label="Sections"><a class="on" href="#overview">Overview</a><a href="#fees">Courses &amp; Fees</a><a href="#eligibility">Eligibility</a><a href="#admission">Admission</a><a href="#dates">Dates</a><a href="#placements">Placements</a><a href="#hostel">Hostel</a><a href="#campus">Campus</a><a href="#scholarships">Scholarships</a><a href="#faqs">FAQs</a></nav>
+
+<main>
+  <section class="m-sec" id="overview">
+    <h2>Overview</h2>
+    <p>Sample Institute of Technology is a private university in Bhubaneswar known for engineering and management programmes, with a 50-acre campus and industry-linked labs.</p>
+    <p class="note">✓ Data verified 10 Sep 2026 · Source: official website</p>
+  </section>
+
+  <section class="m-sec alt" id="fees">
+    <h2>Courses &amp; Fees</h2>
+    <div class="stack" style="margin-top:12px">
+      <a class="fee-card" href="#" style="text-decoration:none"><div class="top"><b>B.Tech - Computer Science</b><span class="amt">₹14 L</span></div><p>4 years · Min 60% (PCM) · JEE Main / own test · 240 seats</p></a>
+      <a class="fee-card" href="#" style="text-decoration:none"><div class="top"><b>MBA</b><span class="amt">₹8 L</span></div><p>2 years · Graduation 50% · CAT / MAT · 120 seats</p></a>
+      <a class="fee-card" href="#" style="text-decoration:none"><div class="top"><b>BCA</b><span class="amt">₹3 L</span></div><p>3 years · 10+2 any stream 50% · Merit-based</p></a>
+    </div>
+    <p class="note">Total tuition fees; hostel and exam fees extra.</p>
+  </section>
+
+  <!-- Repeated soft CTA (UNI-03) -->
+  <section class="m-sec">
+    <div class="soft-cta">
+      <h3>Need help choosing this university?</h3>
+      <div class="stack-sm"><a class="btn btn-cta btn-block" href="#">📞 Talk to Counsellor</a><div class="btns"><a class="btn btn-cta" href="#">💬 WhatsApp</a><a class="btn btn-outline" href="15-enquire-sheet.html">📝 Get Guidance</a></div></div>
+    </div>
+  </section>
+
+  <section class="m-sec alt" id="dates">
+    <h2>Important Dates</h2>
+    <dl class="kv" style="margin-top:10px"><dt>Application start</dt><dd>01 Nov 2026</dd><dt>Last date</dt><dd>31 May 2027</dd><dt>Entrance test</dt><dd>15 Jun 2027 <span class="badge b-amber">Tentative</span></dd></dl>
+  </section>
+
+  <section class="m-sec" id="placements">
+    <h2>Placements (2025)</h2>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>85%</b><span>Placed</span></div><div class="stat"><b>20 LPA</b><span>Highest</span></div><div class="stat"><b>6.5 LPA</b><span>Average</span></div></div>
+    <p class="note">Top recruiters: Company A, Company B, Company C</p>
+  </section>
+
+  <section class="m-sec alt" id="faqs">
+    <h2>FAQs</h2>
+    <details class="faq" open><summary>Is hostel available for first-year students?</summary><p>Yes. Separate hostels for boys and girls are available on campus.</p></details>
+    <details class="faq"><summary>Which entrance exams are accepted for B.Tech?</summary><p>JEE Main and the university's own entrance test.</p></details>
+  </section>
+
+  <section class="m-sec">
+    <div class="formcard">
+      <h2 style="font-size:20px">Get Expert Guidance</h2>
+      <div class="field"><label for="n">Name</label><input class="input" id="n" autocomplete="name"></div>
+      <div class="field"><label for="m">Mobile</label><div class="phone"><span>+91</span><input class="input" id="m" inputmode="numeric"></div></div>
+      <label class="check"><input type="checkbox"> <span>I agree to be contacted. <a href="#">Privacy Policy</a></span></label>
+      <a class="btn btn-cta btn-block" style="margin-top:14px" href="14-thank-you.html">Get Free Counselling</a>
+    </div>
+  </section>
+</main>
+
+<nav class="sticky-bar is-fixed" aria-label="Quick contact"><a class="btn btn-cta" href="#">📞 Call</a><a class="btn btn-cta" href="#">💬 WhatsApp</a><a class="btn btn-primary" href="15-enquire-sheet.html">📝 Enquire</a></nav>
+</body>
+</html>

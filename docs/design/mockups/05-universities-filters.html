@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 Filters sheet · College Suggester mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+</head>
+<body class="m-page no-bar">
+
+<div class="faded" aria-hidden="true">
+  <header class="m-header"><span class="m-brand"><b>🎓 College Suggester</b><small>Your Career • Our Guidance</small></span></header>
+  <section class="m-sec"><h1 style="font-size:24px">Find Your Perfect University</h1><p class="note">24 universities</p></section>
+</div>
+
+<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="t">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2 id="t">Filters</h2><a class="sheet-close" href="04-universities.html" aria-label="Close" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">✕</a></div>
+    <div class="sheet-body">
+      <div class="field"><label for="s">State</label><select class="select" id="s"><option>Odisha</option></select></div>
+      <div class="field"><label for="c">City</label><select class="select" id="c"><option>Any city</option></select></div>
+      <div class="field"><label for="co">Course</label><select class="select" id="co"><option>B.Tech - Computer Science (CSE)</option></select></div>
+      <div class="field"><label>University type</label><div class="chips" style="flex-wrap:wrap"><span class="chip on">Private</span><span class="chip">Deemed</span><span class="chip">Government</span></div></div>
+      <div class="field"><label for="f">Total fees</label><select class="select" id="f"><option>Any budget</option><option>₹5-10 Lakh</option></select></div>
+      <div class="field"><label>Ranking (NAAC)</label><div class="chips" style="flex-wrap:wrap"><span class="chip">A++</span><span class="chip">A+</span><span class="chip">A</span><span class="chip">B++ &amp; above</span></div></div>
+      <div class="field"><label>Placement</label><div class="chips" style="flex-wrap:wrap"><span class="chip">60%+</span><span class="chip">75%+</span><span class="chip">90%+</span></div></div>
+      <div class="field"><label>Hostel</label><div class="chips"><span class="chip on">Available</span><span class="chip">Girls hostel</span></div></div>
+      <div class="field"><label>Admission status</label><div class="chips" style="flex-wrap:wrap"><span class="chip">Open</span><span class="chip">Closing Soon</span><span class="chip">Opening Soon</span></div></div>
+    </div>
+    <div class="sheet-foot"><a class="btn btn-outline" href="04-universities.html">Clear all</a><a class="btn btn-primary" href="04-universities.html">Show 24 results</a></div>
+  </div>
+</div>
+</body>
+</html>

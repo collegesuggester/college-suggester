@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Partner: Add Student · College Suggester mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/design-system.css">
+</head>
+<body class="m-page no-bar">
+
+<div class="faded" aria-hidden="true">
+  <header class="p-header"><div class="top"><h1>My Leads</h1></div></header>
+  <section class="m-sec"><div class="lead-card"><span class="lead-name">Rahul K.</span></div></section>
+</div>
+
+<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="t">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2 id="t">Add Student</h2><a class="sheet-close" href="12-partner-leads.html" aria-label="Close" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">✕</a></div>
+    <form class="sheet-body" action="12-partner-leads.html">
+      <div class="field"><label for="n">Student name</label><input class="input" id="n" value="Sneha Patnaik"></div>
+      <div class="field err"><label for="m">Mobile number</label><div class="phone"><span>+91</span><input class="input" id="m" value="9876543210" inputmode="numeric" aria-describedby="mh"></div><span class="help" id="mh">This student is already registered with College Suggester. Our team has been informed.</span></div>
+      <div class="btns"><div class="field"><label for="c">Course</label><select class="select" id="c"><option>B.Pharm</option></select></div><div class="field"><label for="p">12th %</label><input class="input" id="p" value="68" inputmode="decimal"></div></div>
+      <div class="btns"><div class="field"><label for="ci">City</label><input class="input" id="ci" value="Bhubaneswar"></div><div class="field"><label for="b">Budget</label><select class="select" id="b"><option>₹2-5 Lakh</option></select></div></div>
+      <div class="field"><label for="r">Remarks</label><input class="input" id="r" placeholder="Anything useful for follow-up"></div>
+      <label class="check"><input type="checkbox" checked> <span>This student has agreed to be contacted by College Suggester.</span></label>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:16px">Save Student</button>
+      <p class="note center" style="margin-bottom:0">The error above shows the duplicate message. It never reveals which partner has the student.</p>
+    </form>
+  </div>
+</div>
+</body>
+</html>
