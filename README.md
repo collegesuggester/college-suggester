@@ -2,7 +2,33 @@
 
 A multi-language (English, Hindi, Bengali, Odia) college-guidance and admission-support platform. Students search and compare universities and get free counselling. Partners (counsellors) work the leads, and students can buy admission-support plans.
 
-**Status:** Phase 0 (discovery & foundation). No application code yet. The build runs step by step and phase by phase ([plan](docs/02-analysis-and-phase-plan.md#8-phased-delivery-plan)).
+**Status:** Phase 0 (discovery & foundation). The application skeleton is in place; features are built step by step and phase by phase ([plan](docs/02-analysis-and-phase-plan.md#8-phased-delivery-plan)).
+
+## Development
+
+Requires **Node.js 24+** (npm is included).
+
+```bash
+npm install          # install dependencies (exact versions from package-lock.json)
+npm run dev          # local development server, http://localhost:3000
+npm run lint         # ESLint
+npm run typecheck    # generate Next.js route types, then TypeScript check
+npm run build        # production build (.next/standalone = self-contained server)
+```
+
+### Stack and version decisions
+
+| Technology | Version | Why this version |
+|---|---|---|
+| Next.js (App Router, Turbopack) | 16.3 | Latest stable. **Read `node_modules/next/dist/docs/` before writing Next.js code**: v16 has breaking changes (e.g. `middleware` → `proxy`, async `params`) |
+| React | 19.2 | The version Next.js 16.3 ships and tests with |
+| TypeScript | 6.0 | Newest version supported by both Next.js and `typescript-eslint` (needs < 6.1). TypeScript 7 has no JavaScript compiler API yet, so type-aware linting would break. Upgrade when `typescript-eslint` supports it |
+| ESLint | 9 | Next.js's lint config depends on `eslint-plugin-react`, `jsx-a11y` and `import`, which don't support ESLint 10 yet. ESLint runs only in development/CI, never on the live site. Upgrade when they do |
+| Tailwind CSS | 4 | Latest stable, CSS-first configuration |
+| Node.js | 24 LTS | Current long-term-support release |
+| Output | `standalone` | Self-hosted on our own server (Docker), not Vercel |
+
+Packages that run install scripts must be reviewed and approved (`allowScripts` in `package.json`). Approved so far: `unrs-resolver` (checks for the right native build of a lint helper).
 
 ## Documents
 
