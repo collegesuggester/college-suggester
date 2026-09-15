@@ -1,0 +1,373 @@
+{
+  "$comment": "Single source of truth for master lists. Read by tools/catalogue.py (Excel templates) and prisma/seed.ts (database). English names only; other languages are added in the admin panel.",
+  "statesAndUts": [
+    { "slug": "andhra-pradesh", "name": "Andhra Pradesh" },
+    { "slug": "arunachal-pradesh", "name": "Arunachal Pradesh" },
+    { "slug": "assam", "name": "Assam" },
+    { "slug": "bihar", "name": "Bihar" },
+    { "slug": "chhattisgarh", "name": "Chhattisgarh" },
+    { "slug": "goa", "name": "Goa" },
+    { "slug": "gujarat", "name": "Gujarat" },
+    { "slug": "haryana", "name": "Haryana" },
+    { "slug": "himachal-pradesh", "name": "Himachal Pradesh" },
+    { "slug": "jharkhand", "name": "Jharkhand" },
+    { "slug": "karnataka", "name": "Karnataka" },
+    { "slug": "kerala", "name": "Kerala" },
+    { "slug": "madhya-pradesh", "name": "Madhya Pradesh" },
+    { "slug": "maharashtra", "name": "Maharashtra" },
+    { "slug": "manipur", "name": "Manipur" },
+    { "slug": "meghalaya", "name": "Meghalaya" },
+    { "slug": "mizoram", "name": "Mizoram" },
+    { "slug": "nagaland", "name": "Nagaland" },
+    { "slug": "odisha", "name": "Odisha" },
+    { "slug": "punjab", "name": "Punjab" },
+    { "slug": "rajasthan", "name": "Rajasthan" },
+    { "slug": "sikkim", "name": "Sikkim" },
+    { "slug": "tamil-nadu", "name": "Tamil Nadu" },
+    { "slug": "telangana", "name": "Telangana" },
+    { "slug": "tripura", "name": "Tripura" },
+    { "slug": "uttar-pradesh", "name": "Uttar Pradesh" },
+    { "slug": "uttarakhand", "name": "Uttarakhand" },
+    { "slug": "west-bengal", "name": "West Bengal" },
+    {
+      "slug": "andaman-and-nicobar-islands",
+      "name": "Andaman and Nicobar Islands"
+    },
+    { "slug": "chandigarh", "name": "Chandigarh" },
+    {
+      "slug": "dadra-and-nagar-haveli-and-daman-and-diu",
+      "name": "Dadra and Nagar Haveli and Daman and Diu"
+    },
+    { "slug": "delhi", "name": "Delhi" },
+    { "slug": "jammu-and-kashmir", "name": "Jammu and Kashmir" },
+    { "slug": "ladakh", "name": "Ladakh" },
+    { "slug": "lakshadweep", "name": "Lakshadweep" },
+    { "slug": "puducherry", "name": "Puducherry" }
+  ],
+  "courseCategories": [
+    { "slug": "engineering", "name": "Engineering" },
+    { "slug": "management", "name": "Management" },
+    { "slug": "computer-applications", "name": "Computer Applications" },
+    { "slug": "medical", "name": "Medical" },
+    { "slug": "law", "name": "Law" },
+    { "slug": "design", "name": "Design" },
+    { "slug": "hotel-management", "name": "Hotel Management" },
+    { "slug": "agriculture", "name": "Agriculture" },
+    { "slug": "other", "name": "Other" }
+  ],
+  "$coursesComment": "typicalDurationYears is only a default for the course page; every university's own duration is stored per university course.",
+  "courses": [
+    {
+      "slug": "btech-cse",
+      "name": "B.Tech - Computer Science (CSE)",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-ai-ml",
+      "name": "B.Tech - AI & ML",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-data-science",
+      "name": "B.Tech - Data Science",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-cyber-security",
+      "name": "B.Tech - Cyber Security",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-ece",
+      "name": "B.Tech - Electronics & Communication (ECE)",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-mechanical",
+      "name": "B.Tech - Mechanical",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-civil",
+      "name": "B.Tech - Civil",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "btech-ee",
+      "name": "B.Tech - Electrical (EE)",
+      "category": "engineering",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "mtech",
+      "name": "M.Tech",
+      "category": "engineering",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "bba",
+      "name": "BBA",
+      "category": "management",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "mba",
+      "name": "MBA",
+      "category": "management",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "bca",
+      "name": "BCA",
+      "category": "computer-applications",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "mca",
+      "name": "MCA",
+      "category": "computer-applications",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "mbbs",
+      "name": "MBBS",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 5.5
+    },
+    {
+      "slug": "bds",
+      "name": "BDS",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 5
+    },
+    {
+      "slug": "bpharm",
+      "name": "B.Pharm",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "dpharm",
+      "name": "D.Pharm",
+      "category": "medical",
+      "level": "diploma",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "bsc-nursing",
+      "name": "B.Sc Nursing",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "gnm",
+      "name": "GNM",
+      "category": "medical",
+      "level": "diploma",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "bpt",
+      "name": "BPT (Physiotherapy)",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 4.5
+    },
+    {
+      "slug": "bvsc-ah",
+      "name": "B.V.Sc & A.H. (Veterinary)",
+      "category": "medical",
+      "level": "ug",
+      "typicalDurationYears": 5.5
+    },
+    {
+      "slug": "ba-llb",
+      "name": "BA LLB",
+      "category": "law",
+      "level": "integrated",
+      "typicalDurationYears": 5
+    },
+    {
+      "slug": "bba-llb",
+      "name": "BBA LLB",
+      "category": "law",
+      "level": "integrated",
+      "typicalDurationYears": 5
+    },
+    {
+      "slug": "llb",
+      "name": "LLB",
+      "category": "law",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "llm",
+      "name": "LLM",
+      "category": "law",
+      "level": "pg",
+      "typicalDurationYears": 1
+    },
+    {
+      "slug": "bdes",
+      "name": "B.Des",
+      "category": "design",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "mdes",
+      "name": "M.Des",
+      "category": "design",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "bhm",
+      "name": "BHM (Hotel Management)",
+      "category": "hotel-management",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "bsc-agriculture",
+      "name": "B.Sc Agriculture",
+      "category": "agriculture",
+      "level": "ug",
+      "typicalDurationYears": 4
+    },
+    {
+      "slug": "bsc",
+      "name": "B.Sc",
+      "category": "other",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "bcom",
+      "name": "B.Com",
+      "category": "other",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "ba",
+      "name": "BA",
+      "category": "other",
+      "level": "ug",
+      "typicalDurationYears": 3
+    },
+    {
+      "slug": "msc",
+      "name": "M.Sc",
+      "category": "other",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "mcom",
+      "name": "M.Com",
+      "category": "other",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "ma",
+      "name": "MA",
+      "category": "other",
+      "level": "pg",
+      "typicalDurationYears": 2
+    },
+    {
+      "slug": "phd",
+      "name": "PhD",
+      "category": "other",
+      "level": "phd",
+      "typicalDurationYears": 3
+    }
+  ],
+  "entranceExams": [
+    { "slug": "jee-main", "name": "JEE Main" },
+    { "slug": "jee-advanced", "name": "JEE Advanced" },
+    { "slug": "cuet-ug", "name": "CUET-UG" },
+    { "slug": "cuet-pg", "name": "CUET-PG" },
+    { "slug": "neet-ug", "name": "NEET-UG" },
+    { "slug": "neet-pg", "name": "NEET-PG" },
+    { "slug": "cat", "name": "CAT" },
+    { "slug": "mat", "name": "MAT" },
+    { "slug": "xat", "name": "XAT" },
+    { "slug": "cmat", "name": "CMAT" },
+    { "slug": "gmat", "name": "GMAT" },
+    { "slug": "ojee", "name": "OJEE" },
+    { "slug": "wbjee", "name": "WBJEE" },
+    { "slug": "kiitee", "name": "KIITEE" },
+    { "slug": "saat", "name": "SAAT" },
+    { "slug": "viteee", "name": "VITEEE" },
+    { "slug": "srmjeee", "name": "SRMJEEE" },
+    { "slug": "mht-cet", "name": "MHT-CET" },
+    { "slug": "kcet", "name": "KCET" },
+    { "slug": "comedk", "name": "COMEDK" },
+    { "slug": "bitsat", "name": "BITSAT" },
+    { "slug": "clat", "name": "CLAT" },
+    { "slug": "ailet", "name": "AILET" },
+    { "slug": "nata", "name": "NATA" },
+    { "slug": "nid-dat", "name": "NID DAT" },
+    { "slug": "uceed", "name": "UCEED" },
+    { "slug": "nchm-jee", "name": "NCHM JEE" },
+    { "slug": "university-own-test", "name": "University's own test" },
+    { "slug": "merit-based", "name": "Merit-based (12th marks)" }
+  ],
+  "$budgetRangesComment": "Same ranges on website forms and the Lead Import Template. Rupees; max null = no upper limit.",
+  "budgetRanges": [
+    { "label": "Below ₹2 Lakh", "min": 0, "max": 200000 },
+    { "label": "₹2-5 Lakh", "min": 200000, "max": 500000 },
+    { "label": "₹5-10 Lakh", "min": 500000, "max": 1000000 },
+    { "label": "₹10-15 Lakh", "min": 1000000, "max": 1500000 },
+    { "label": "₹15-20 Lakh", "min": 1500000, "max": 2000000 },
+    { "label": "Above ₹20 Lakh", "min": 2000000, "max": null }
+  ],
+  "importSources": [
+    { "label": "Instagram", "channel": "instagram" },
+    { "label": "Facebook", "channel": "facebook" },
+    { "label": "Google", "channel": "google" },
+    { "label": "YouTube", "channel": "youtube" },
+    { "label": "Referral", "channel": "referral" },
+    { "label": "Walk-in", "channel": "walk_in" },
+    { "label": "Phone call", "channel": "phone_call" },
+    { "label": "Other", "channel": "other" }
+  ],
+  "classQualifications": [
+    "Class 10",
+    "Class 11",
+    "Class 12 (appearing)",
+    "Class 12 (passed)",
+    "Diploma",
+    "Graduate",
+    "Postgraduate",
+    "Other"
+  ]
+}

@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "docs/**",
+    // Generated Prisma client:
+    "src/generated/**",
   ]),
 ]);
 

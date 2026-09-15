@@ -1,4 +1,5 @@
 ﻿"""Builds the College Suggester University Data Template (Excel)."""
+import json
 from datetime import date
 from pathlib import Path
 
@@ -222,42 +223,22 @@ _NOTE = ("Pre-filled by the website team with name, type, location and website o
          "then set 'Show on website?' = Yes - Live.")
 
 
-def _draft(name, short, utype, state, city, website, overview, homepage="No", note=_NOTE):
+def _draft(u):
+    """Template row for one starter university from data/starter-universities.json."""
+    note = _NOTE + (" " + u["extraNote"] if u.get("extraNote") else "")
     return {
-        "University Name": name, "Show on website?": "No - Hidden", "Short / Popular Name": short,
-        "University Type": utype, "State": state, "City": city, "Official Website": website,
-        "Short Overview": overview, "'Without Donation' / Direct Admission claim allowed?": "No",
-        "Show on Homepage 'Popular Universities'?": homepage, "Data Source URL(s)": website,
-        "Verified By": _UNVERIFIED, "Notes for Admin": note,
+        "University Name": u["name"], "Show on website?": "No - Hidden", "Short / Popular Name": u["shortName"],
+        "University Type": u["type"], "State": u["state"], "City": u["city"], "Official Website": u["website"],
+        "Short Overview": u["overview"], "'Without Donation' / Direct Admission claim allowed?": "No",
+        "Show on Homepage 'Popular Universities'?": "Yes" if u["showOnHomepage"] else "No",
+        "Data Source URL(s)": u["website"], "Verified By": _UNVERIFIED, "Notes for Admin": note,
     }
 
 
-PREFILL = {
-    "Universities": [
-        _draft("Kalinga Institute of Industrial Technology", "KIIT", "Deemed-to-be University", "Odisha",
-               "Bhubaneswar", "https://kiit.ac.in", "Deemed-to-be university in Bhubaneswar, Odisha.", "Yes"),
-        _draft("Siksha 'O' Anusandhan", "SOA", "Deemed-to-be University", "Odisha", "Bhubaneswar",
-               "https://www.soa.ac.in", "Deemed-to-be university in Bhubaneswar, Odisha."),
-        _draft("Amity University, Noida", "Amity Noida", "Private University", "Uttar Pradesh", "Noida",
-               "https://www.amity.edu", "Private university in Noida, Uttar Pradesh.", "Yes"),
-        _draft("SRM Institute of Science and Technology", "SRMIST", "Deemed-to-be University", "Tamil Nadu",
-               "Chennai (Kattankulathur)", "https://www.srmist.edu.in",
-               "Deemed-to-be university at Kattankulathur, Chennai, Tamil Nadu.", "Yes"),
-        _draft("Vellore Institute of Technology", "VIT", "Deemed-to-be University", "Tamil Nadu", "Vellore",
-               "https://vit.ac.in", "Deemed-to-be university in Vellore, Tamil Nadu.", "Yes"),
-        _draft("Centurion University of Technology and Management", "Centurion", "Private University", "Odisha",
-               "Paralakhemundi", "https://cutm.ac.in", "Private university in Odisha.",
-               note=_NOTE + " Multiple campuses (e.g. Paralakhemundi, Bhubaneswar) - confirm which campus to list."),
-        _draft("C.V. Raman Global University", "CGU", "Private University", "Odisha", "Bhubaneswar",
-               "https://cgu-odisha.ac.in", "Private university in Bhubaneswar, Odisha."),
-        _draft("Adamas University", "Adamas", "Private University", "West Bengal", "Kolkata (Barasat)",
-               "https://adamasuniversity.ac.in", "Private university near Kolkata, West Bengal."),
-        _draft("Lovely Professional University", "LPU", "Private University", "Punjab", "Phagwara",
-               "https://www.lpu.in", "Private university in Phagwara, Punjab."),
-        _draft("Chandigarh University", "CU", "Private University", "Punjab", "Mohali (Gharuan)",
-               "https://www.cuchd.in", "Private university in Gharuan, Mohali, Punjab."),
-    ],
-}
+_STARTERS = json.loads((Path(__file__).resolve().parents[1] / "data" / "starter-universities.json")
+                       .read_text(encoding="utf-8"))["universities"]
+
+PREFILL = {"Universities": [_draft(u) for u in _STARTERS]}
 
 SHEETS = [
     ("Universities", UNIVERSITIES, "One row per university / college."),
