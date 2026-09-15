@@ -1,0 +1,106 @@
+{
+  "$comment": "10 starter universities (ADM-10). Identity facts only: name, type, location, official website. Everything else (fees, eligibility, rankings, placements) must come from the client's verification. Always imported as HIDDEN. Read by tools/build_university_template.py and prisma/seed.ts (development only).",
+  "universities": [
+    {
+      "name": "Kalinga Institute of Industrial Technology",
+      "shortName": "KIIT",
+      "type": "Deemed-to-be University",
+      "state": "Odisha",
+      "city": "Bhubaneswar",
+      "website": "https://kiit.ac.in",
+      "overview": "Deemed-to-be university in Bhubaneswar, Odisha.",
+      "showOnHomepage": true
+    },
+    {
+      "name": "Siksha 'O' Anusandhan",
+      "shortName": "SOA",
+      "type": "Deemed-to-be University",
+      "state": "Odisha",
+      "city": "Bhubaneswar",
+      "website": "https://www.soa.ac.in",
+      "overview": "Deemed-to-be university in Bhubaneswar, Odisha.",
+      "showOnHomepage": false
+    },
+    {
+      "name": "Amity University, Noida",
+      "shortName": "Amity Noida",
+      "type": "Private University",
+      "state": "Uttar Pradesh",
+      "city": "Noida",
+      "website": "https://www.amity.edu",
+      "overview": "Private university in Noida, Uttar Pradesh.",
+      "showOnHomepage": true
+    },
+    {
+      "name": "SRM Institute of Science and Technology",
+      "shortName": "SRMIST",
+      "type": "Deemed-to-be University",
+      "state": "Tamil Nadu",
+      "city": "Chennai (Kattankulathur)",
+      "website": "https://www.srmist.edu.in",
+      "overview": "Deemed-to-be university at Kattankulathur, Chennai, Tamil Nadu.",
+      "showOnHomepage": true
+    },
+    {
+      "name": "Vellore Institute of Technology",
+      "shortName": "VIT",
+      "type": "Deemed-to-be University",
+      "state": "Tamil Nadu",
+      "city": "Vellore",
+      "website": "https://vit.ac.in",
+      "overview": "Deemed-to-be university in Vellore, Tamil Nadu.",
+      "showOnHomepage": true
+    },
+    {
+      "name": "Centurion University of Technology and Management",
+      "shortName": "Centurion",
+      "type": "Private University",
+      "state": "Odisha",
+      "city": "Paralakhemundi",
+      "website": "https://cutm.ac.in",
+      "overview": "Private university in Odisha.",
+      "showOnHomepage": false,
+      "extraNote": "Multiple campuses (e.g. Paralakhemundi, Bhubaneswar) - confirm which campus to list."
+    },
+    {
+      "name": "C.V. Raman Global University",
+      "shortName": "CGU",
+      "type": "Private University",
+      "state": "Odisha",
+      "city": "Bhubaneswar",
+      "website": "https://cgu-odisha.ac.in",
+      "overview": "Private university in Bhubaneswar, Odisha.",
+      "showOnHomepage": false
+    },
+    {
+      "name": "Adamas University",
+      "shortName": "Adamas",
+      "type": "Private University",
+      "state": "West Bengal",
+      "city": "Kolkata (Barasat)",
+      "website": "https://adamasuniversity.ac.in",
+      "overview": "Private university near Kolkata, West Bengal.",
+      "showOnHomepage": false
+    },
+    {
+      "name": "Lovely Professional University",
+      "shortName": "LPU",
+      "type": "Private University",
+      "state": "Punjab",
+      "city": "Phagwara",
+      "website": "https://www.lpu.in",
+      "overview": "Private university in Phagwara, Punjab.",
+      "showOnHomepage": false
+    },
+    {
+      "name": "Chandigarh University",
+      "shortName": "CU",
+      "type": "Private University",
+      "state": "Punjab",
+      "city": "Mohali (Gharuan)",
+      "website": "https://www.cuchd.in",
+      "overview": "Private university in Gharuan, Mohali, Punjab.",
+      "showOnHomepage": false
+    }
+  ]
+}

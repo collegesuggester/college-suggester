@@ -22,6 +22,7 @@ npm run format       # auto-format with Prettier
 npm test             # unit tests (Vitest + React Testing Library)
 npm run test:coverage
 npm run test:e2e     # production build, then end-to-end tests in mobile + desktop Chrome
+npm run test:db      # database rules + seed tests (on a separate *_test database)
 ```
 
 ### Quality gates
@@ -32,6 +33,7 @@ npm run test:e2e     # production build, then end-to-end tests in mobile + deskt
 | Commit message       | Must follow Conventional Commits (`commitlint`)                                                        |
 | `git push`           | Typecheck + all unit tests                                                                             |
 | Every push / PR (CI) | Lint, typecheck, format check, unit tests with coverage, build, e2e tests (`.github/workflows/ci.yml`) |
+| Every push / PR (CI) | On PostgreSQL 18: apply all migrations to a fresh database, schema-drift check, seed, database tests   |
 
 Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in `e2e/`. Async Server Components are covered by e2e tests (Vitest can't render them yet).
 
@@ -61,6 +63,37 @@ English (default, no prefix), Hindi `/hi`, Bengali `/bn`, Odia `/or`, using [nex
 - **Links** in public pages: use `Link` from `src/i18n/navigation.ts` (keeps the language), not `next/link`.
 - **Add a language later** (I18N-12): add it to `routing.locales`, create `messages/<locale>.json`, add its native name in `src/i18n/languages.ts` and its font in `src/app/fonts.ts` + `globals.css`.
 
+### Database (PostgreSQL + Prisma 7)
+
+PostgreSQL **17** locally (Windows), **18** in CI and on the server. Design: [docs/04](docs/04-database-design.md).
+
+**First-time setup:** create the `college_suggester` user and database (pgAdmin → Query Tool, two statements run separately):
+
+```sql
+CREATE ROLE college_suggester WITH LOGIN CREATEDB PASSWORD 'your-password';
+CREATE DATABASE college_suggester OWNER college_suggester;
+```
+
+Then copy `.env.example` to `.env`, put the password in `DATABASE_URL`, and:
+
+```bash
+npm run db:migrate   # apply migrations (prisma migrate dev)
+npm run db:seed      # starting data; safe to re-run, never overwrites admin edits
+npm run db:studio    # browse the tables in your browser (Prisma Studio)
+```
+
+| What                       | Where                                                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Tables                     | `prisma/schema.prisma` (config: `prisma7.config.ts`)                                                                        |
+| Versioned changes          | `prisma/migrations/`. Database-enforced rules (CHECK constraints) are hand-written at the end of the migration SQL          |
+| Starting data              | `prisma/seed.ts`, reading `data/catalogue.json` + `data/starter-universities.json` (the same files the Excel templates use) |
+| Using the database in code | `import { db } from "@/lib/db"`: server-only (the build fails if it reaches browser code)                                   |
+
+Rules:
+
+- **Never change a database by hand.** Every change is a migration in a pull request. CI fails if `schema.prisma` and the migrations disagree.
+- `npm run test:db` wipes and rebuilds only a database whose name ends in `_test`. Prisma blocks `migrate reset` when an AI assistant runs it until the user explicitly agrees.
+
 ### Stack and version decisions
 
 | Technology                      | Version      | Why this version                                                                                                                                                                                                 |
@@ -73,7 +106,12 @@ English (default, no prefix), Hindi `/hi`, Bengali `/bn`, Odia `/or`, using [nex
 | Node.js                         | 24 LTS       | Current long-term-support release                                                                                                                                                                                |
 | Output                          | `standalone` | Self-hosted on our own server (Docker), not Vercel                                                                                                                                                               |
 
-Packages that run install scripts must be reviewed and approved (`allowScripts` in `package.json`). Approved so far: `unrs-resolver` (checks for the right native build of a lint helper) and `@swc/core` (via `next-intl`; checks its native build, falls back to WebAssembly).
+Packages that run install scripts must be reviewed and approved (`allowScripts` in `package.json`). Approved so far:
+
+- `unrs-resolver` (lint helper) and `@swc/core` (via `next-intl`): check their native builds
+- `prisma` (environment check) and `@prisma/engines` (downloads Prisma's migration engine for the OS)
+- `esbuild` (via `tsx` / `vite`): checks its native build
+- `@parcel/watcher` (via `next-intl`): no-op unless building from source is requested
 
 ## Documents
 

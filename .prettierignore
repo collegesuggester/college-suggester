@@ -6,6 +6,8 @@ playwright-report/
 test-results/
 package-lock.json
 next-env.d.ts
+src/generated/
+prisma/migrations/
 
 # Hand-written project documents and design previews (keep as authored)
 docs/

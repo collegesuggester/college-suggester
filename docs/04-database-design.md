@@ -4,7 +4,8 @@
 |---|---|
 | **Version** | 1.0 (Draft — for review) |
 | **Date** | 2026-09-11 |
-| **Database** | PostgreSQL 16 · Prisma ORM · versioned migrations |
+| **Database** | PostgreSQL 17 (local) / 18 (CI + server) · Prisma ORM 7.10 · versioned migrations |
+| **Built so far** | Step E (2026-09-15): modules B (languages & settings), C (catalogue), F (content), G (plans), plus `media`. Migration `20260915125736_init` with 30 hand-written CHECK rules. Users, leads, partners (A, D, E) are added with the login and lead features |
 | **Built from** | [01-requirements-spec.md](01-requirements-spec.md), [03-sitemap-and-pages.md](03-sitemap-and-pages.md), University Data Template (`docs/templates/`) |
 | **Related** | Lead Import Template (step 3, done) — column mapping in §7.1 |
 

@@ -32,6 +32,43 @@ jobs:
       - run: npm run format:check
       - run: npm run test:coverage
 
+  database:
+    name: Migrations, seed, database tests (PostgreSQL 18)
+    needs: quality
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18 # same major version as the production server
+        env:
+          POSTGRES_USER: college_suggester
+          POSTGRES_PASSWORD: ci_only_password # throwaway container, never a real secret
+          POSTGRES_DB: college_suggester
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U college_suggester"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://college_suggester:ci_only_password@localhost:5432/college_suggester?schema=public
+      SHADOW_DATABASE_URL: postgresql://college_suggester:ci_only_password@localhost:5432/college_suggester_shadow?schema=public
+      PGPASSWORD: ci_only_password
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Apply every migration to a brand-new database, exactly like production.
+      - run: npx prisma migrate deploy
+      # Fail if schema.prisma was changed without creating a migration.
+      - run: psql -h localhost -U college_suggester -d college_suggester -c "CREATE DATABASE college_suggester_shadow"
+      - run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code
+      - run: npm run db:seed
+      # Database rules + seed tests (use their own college_suggester_test database).
+      - run: npm run test:db
+
   e2e:
     name: Build + end-to-end tests
     needs: quality

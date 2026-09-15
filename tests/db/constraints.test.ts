@@ -1,0 +1,216 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { createPrismaClient } from "@/lib/db/client";
+
+import { testDatabaseUrl } from "./test-database";
+
+// docs/04-database-design.md §4: rules the database must enforce even if
+// application code has a bug. Each test tries to save bad data and expects a refusal.
+
+const db = createPrismaClient(testDatabaseUrl());
+
+let stateId: string;
+let cityId: string;
+let courseId: string;
+let seq = 0;
+
+function universityData(overrides: Record<string, unknown> = {}) {
+  seq += 1;
+  return {
+    name: `Test University ${seq}`,
+    slug: `test-university-${seq}`,
+    type: "private" as const,
+    stateId,
+    cityId,
+    websiteUrl: "https://example.edu",
+    ...overrides,
+  };
+}
+
+beforeAll(async () => {
+  const state = await db.state.findUniqueOrThrow({ where: { slug: "odisha" } });
+  stateId = state.id;
+  const city = await db.city.upsert({
+    where: { slug: "test-city" },
+    update: {},
+    create: { slug: "test-city", stateId, nameI18n: { en: "Test City" } },
+  });
+  cityId = city.id;
+  const course = await db.course.findUniqueOrThrow({
+    where: { slug: "btech-cse" },
+  });
+  courseId = course.id;
+});
+
+afterAll(async () => {
+  await db.faq.deleteMany({ where: { university: { cityId } } });
+  await db.university.deleteMany({ where: { cityId } });
+  await db.city.deleteMany({ where: { slug: "test-city" } });
+  await db.language.deleteMany({ where: { code: "ta" } });
+  await db.$disconnect();
+});
+
+describe("universities", () => {
+  it("accepts a valid university", async () => {
+    const created = await db.university.create({ data: universityData() });
+    expect(created.visibility).toBe("hidden"); // new universities start hidden (ADM-08)
+  });
+
+  it("rejects a duplicate slug", async () => {
+    const data = universityData();
+    await db.university.create({ data });
+    await expect(
+      db.university.create({ data: { ...data, name: "Another name" } }),
+    ).rejects.toThrow(/Unique constraint/i);
+  });
+
+  it('rejects a "Without Donation" claim without proof (PLAN-03)', async () => {
+    await expect(
+      db.university.create({
+        data: universityData({ withoutDonationClaim: true }),
+      }),
+    ).rejects.toThrow(/universities_claim_needs_proof/);
+  });
+
+  it('accepts a "Without Donation" claim with a proof link', async () => {
+    await expect(
+      db.university.create({
+        data: universityData({
+          withoutDonationClaim: true,
+          claimProofUrl: "https://example.edu/official-notice",
+        }),
+      }),
+    ).resolves.toBeTruthy();
+  });
+
+  it("rejects a placement percentage above 100", async () => {
+    await expect(
+      db.university.create({ data: universityData({ placementPercent: 120 }) }),
+    ).rejects.toThrow(/universities_placement_percent_range/);
+  });
+
+  it("rejects a minimum hostel fee above the maximum", async () => {
+    await expect(
+      db.university.create({
+        data: universityData({ hostelFeeMin: 150000, hostelFeeMax: 80000 }),
+      }),
+    ).rejects.toThrow(/universities_hostel_fees_valid/);
+  });
+
+  it("rejects a slug that isn't lowercase-hyphenated", async () => {
+    await expect(
+      db.university.create({
+        data: universityData({ slug: "KIIT Bhubaneswar" }),
+      }),
+    ).rejects.toThrow(/universities_slug_format/);
+  });
+
+  it("rejects a PIN code that isn't 6 digits", async () => {
+    await expect(
+      db.university.create({ data: universityData({ pincode: "12345" }) }),
+    ).rejects.toThrow(/universities_pincode_format/);
+  });
+
+  it("allows only one translation per language", async () => {
+    const uni = await db.university.create({ data: universityData() });
+    await db.universityTranslation.create({
+      data: { universityId: uni.id, locale: "en", overviewShort: "First" },
+    });
+    await expect(
+      db.universityTranslation.create({
+        data: { universityId: uni.id, locale: "en", overviewShort: "Second" },
+      }),
+    ).rejects.toThrow(/Unique constraint/i);
+  });
+
+  it("removes a university's translations with it", async () => {
+    const uni = await db.university.create({
+      data: {
+        ...universityData(),
+        translations: { create: { locale: "en", overviewShort: "Text" } },
+      },
+    });
+    await db.university.delete({ where: { id: uni.id } });
+    expect(
+      await db.universityTranslation.count({ where: { universityId: uni.id } }),
+    ).toBe(0);
+  });
+});
+
+describe("university courses", () => {
+  async function courseData(overrides: Record<string, unknown> = {}) {
+    const uni = await db.university.create({ data: universityData() });
+    return {
+      universityId: uni.id,
+      courseId,
+      durationYears: 4,
+      totalFee: 1400000,
+      ...overrides,
+    };
+  }
+
+  it("rejects a minimum percentage above 100", async () => {
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({ minPercentGeneral: 101 }),
+      }),
+    ).rejects.toThrow(/university_courses_percent_range/);
+  });
+
+  it("rejects a negative fee", async () => {
+    await expect(
+      db.universityCourse.create({ data: await courseData({ totalFee: -1 }) }),
+    ).rejects.toThrow(/university_courses_fees_non_negative/);
+  });
+
+  it("rejects the same course twice at one university (no specialisation)", async () => {
+    const data = await courseData();
+    await db.universityCourse.create({ data });
+    await expect(db.universityCourse.create({ data })).rejects.toThrow(
+      /Unique constraint/i,
+    );
+  });
+});
+
+describe("FAQs", () => {
+  it("rejects an FAQ with no owner", async () => {
+    await expect(db.faq.create({ data: {} })).rejects.toThrow(
+      /faqs_exactly_one_owner/,
+    );
+  });
+
+  it("rejects an FAQ with two owners", async () => {
+    const uni = await db.university.create({ data: universityData() });
+    await expect(
+      db.faq.create({ data: { universityId: uni.id, isHomepage: true } }),
+    ).rejects.toThrow(/faqs_exactly_one_owner/);
+  });
+
+  it("accepts an FAQ with exactly one owner", async () => {
+    const uni = await db.university.create({ data: universityData() });
+    await expect(
+      db.faq.create({ data: { universityId: uni.id } }),
+    ).resolves.toBeTruthy();
+  });
+});
+
+describe("reference data", () => {
+  it("allows only English as the default language", async () => {
+    await expect(
+      db.language.create({
+        data: {
+          code: "ta",
+          name: "Tamil",
+          nativeName: "தமிழ்",
+          isDefault: true,
+        },
+      }),
+    ).rejects.toThrow(/languages_only_english_default/);
+  });
+
+  it("refuses to delete a state that still has cities", async () => {
+    await expect(db.state.delete({ where: { id: stateId } })).rejects.toThrow(
+      /Foreign key constraint/i,
+    );
+  });
+});
