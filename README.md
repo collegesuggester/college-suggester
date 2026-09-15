@@ -8,6 +8,8 @@ A multi-language (English, Hindi, Bengali, Odia) college-guidance and admission-
 
 Requires **Node.js 24+** (npm is included).
 
+> **Windows PowerShell:** if `npm` fails with _"running scripts is disabled on this system"_, either type `npm.cmd` instead of `npm` (e.g. `npm.cmd run dev`), or allow local scripts once for your user: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+
 ```bash
 npm install          # install dependencies (exact versions from package-lock.json)
 npx playwright install chromium   # one-time: browser for end-to-end tests

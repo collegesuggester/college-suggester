@@ -25,7 +25,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio",
+    "db:studio": "prisma studio --port 5555",
     "db:reset": "prisma migrate reset",
     "postinstall": "prisma generate",
     "prepare": "husky"
