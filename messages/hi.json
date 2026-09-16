@@ -2,11 +2,37 @@
   "Metadata": {
     "description": "टॉप यूनिवर्सिटी, कोर्स, फीस, योग्यता और एडमिशन गाइडेंस, सब एक ही जगह।"
   },
+  "Layout": {
+    "skipToContent": "मुख्य सामग्री पर जाएं"
+  },
+  "Header": {
+    "home": "College Suggester — होम पेज",
+    "mainMenu": "मुख्य मेन्यू",
+    "openMenu": "मेन्यू खोलें",
+    "closeMenu": "मेन्यू बंद करें",
+    "callNow": "अभी कॉल करें",
+    "whatsApp": "WhatsApp",
+    "login": "लॉगिन",
+    "joinAsPartner": "पार्टनर बनें"
+  },
+  "Footer": {
+    "tagline": "यूनिवर्सिटी की जानकारी, कोर्स, फीस और एडमिशन गाइडेंस, सब एक ही जगह।",
+    "quickLinks": "क्विक लिंक",
+    "important": "महत्वपूर्ण",
+    "support": "सहायता",
+    "joinAsPartner": "पार्टनर बनें",
+    "copyright": "© {year} College Suggester. सर्वाधिकार सुरक्षित।"
+  },
+  "StickyBar": {
+    "call": "कॉल",
+    "whatsApp": "WhatsApp"
+  },
   "HomePage": {
     "underConstruction": "वेबसाइट निर्माणाधीन है।"
   },
   "LanguageSwitcher": {
-    "label": "भाषा चुनें"
+    "label": "भाषा चुनें",
+    "current": "भाषा: {language}"
   },
   "NotFound": {
     "title": "पेज नहीं मिला",

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { siteConfig } from "@/config/site";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -31,10 +30,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = await getTranslations("HomePage");
 
   return (
-    <main className="container-page py-24 text-center">
-      <LanguageSwitcher />
-      <h1 className="mt-10 text-3xl font-bold">{siteConfig.name}</h1>
+    <div className="container-page py-24 text-center">
+      <h1 className="text-3xl font-bold">{siteConfig.name}</h1>
       <p className="mt-4 text-lg">{t("underConstruction")}</p>
-    </main>
+    </div>
   );
 }

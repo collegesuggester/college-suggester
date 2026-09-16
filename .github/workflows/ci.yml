@@ -73,6 +73,23 @@ jobs:
     name: Build + end-to-end tests
     needs: quality
     runs-on: ubuntu-latest
+    # The pages read their menus, settings and catalogue from the database,
+    # so the browser tests need a real one, seeded the way a new site starts.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: college_suggester
+          POSTGRES_PASSWORD: ci_only_password # throwaway container, never a real secret
+          POSTGRES_DB: college_suggester
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U college_suggester"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://college_suggester:ci_only_password@localhost:5432/college_suggester?schema=public
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -81,6 +98,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
       - run: npm run build
       - run: npx playwright test # build already done above
       - uses: actions/upload-artifact@v7

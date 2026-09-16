@@ -2,11 +2,37 @@
   "Metadata": {
     "description": "শীর্ষ বিশ্ববিদ্যালয়, কোর্স, ফি, যোগ্যতা ও ভর্তি নির্দেশিকা, সব এক জায়গায়।"
   },
+  "Layout": {
+    "skipToContent": "মূল বিষয়বস্তুতে যান"
+  },
+  "Header": {
+    "home": "College Suggester — হোম পেজ",
+    "mainMenu": "প্রধান মেনু",
+    "openMenu": "মেনু খুলুন",
+    "closeMenu": "মেনু বন্ধ করুন",
+    "callNow": "এখনই কল করুন",
+    "whatsApp": "WhatsApp",
+    "login": "লগইন",
+    "joinAsPartner": "পার্টনার হন"
+  },
+  "Footer": {
+    "tagline": "বিশ্ববিদ্যালয়ের তথ্য, কোর্স, ফি ও ভর্তি নির্দেশিকা, সব এক জায়গায়।",
+    "quickLinks": "দ্রুত লিঙ্ক",
+    "important": "গুরুত্বপূর্ণ",
+    "support": "সহায়তা",
+    "joinAsPartner": "পার্টনার হন",
+    "copyright": "© {year} College Suggester. সর্বস্বত্ব সংরক্ষিত।"
+  },
+  "StickyBar": {
+    "call": "কল",
+    "whatsApp": "WhatsApp"
+  },
   "HomePage": {
     "underConstruction": "ওয়েবসাইট তৈরির কাজ চলছে।"
   },
   "LanguageSwitcher": {
-    "label": "ভাষা বেছে নিন"
+    "label": "ভাষা বেছে নিন",
+    "current": "ভাষা: {language}"
   },
   "NotFound": {
     "title": "পৃষ্ঠাটি পাওয়া যায়নি",

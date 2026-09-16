@@ -2,11 +2,37 @@
   "Metadata": {
     "description": "Explore top universities, courses, fees, eligibility and admission guidance in one place."
   },
+  "Layout": {
+    "skipToContent": "Skip to content"
+  },
+  "Header": {
+    "home": "College Suggester — home page",
+    "mainMenu": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "callNow": "Call Now",
+    "whatsApp": "WhatsApp",
+    "login": "Login",
+    "joinAsPartner": "Join as Partner"
+  },
+  "Footer": {
+    "tagline": "University details, courses, fees and admission guidance in one place.",
+    "quickLinks": "Quick links",
+    "important": "Important",
+    "support": "Support",
+    "joinAsPartner": "Join as Partner",
+    "copyright": "© {year} College Suggester. All rights reserved."
+  },
+  "StickyBar": {
+    "call": "Call",
+    "whatsApp": "WhatsApp"
+  },
   "HomePage": {
     "underConstruction": "Website under construction."
   },
   "LanguageSwitcher": {
-    "label": "Choose language"
+    "label": "Choose language",
+    "current": "Language: {language}"
   },
   "NotFound": {
     "title": "Page not found",

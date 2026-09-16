@@ -37,7 +37,7 @@ npm run test:db      # database rules + seed tests (on a separate *_test databas
 | Every push / PR (CI) | Lint, typecheck, format check, unit tests with coverage, build, e2e tests (`.github/workflows/ci.yml`) |
 | Every push / PR (CI) | On PostgreSQL 18: apply all migrations to a fresh database, schema-drift check, seed, database tests   |
 
-Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in `e2e/`. Async Server Components are covered by e2e tests (Vitest can't render them yet).
+Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in `e2e/`. Async Server Components are covered by e2e tests (Vitest can't render them yet), so the rules they rely on — building a menu, reading a setting, formatting a phone number — live in pure modules that are unit-tested on their own.
 
 ### Design system in code
 
@@ -47,6 +47,20 @@ Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in
 | Fonts                          | `src/app/fonts.ts`                       | Self-hosted. Inter + Poppins preloaded; Noto Sans Devanagari / Bengali / Oriya load only when that script is on screen. `:lang(hi/bn/or)` switches font and line height |
 | Components                     | `src/components/ui/` (`Button`, `Badge`) | Variants via `class-variance-authority`; merge classes with `cn()` from `src/lib/cn.ts`                                                                                 |
 | Page container                 | `container-page` utility                 | 1200px max, 16 / 24 / 32px side padding                                                                                                                                 |
+
+### Site shell (header, footer, mobile bar)
+
+| Piece                      | Where                                 | Notes                                                                                                                          |
+| -------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Header, footer, sticky bar | `src/components/layout/`              | Wrapped around every public page by `src/app/[locale]/layout.tsx`, which also provides the skip link and the `<main>` landmark |
+| Menu links                 | `menus` / `menu_items` tables         | Seeded for the header and three footer columns; the client renames, reorders and hides them in the admin panel (ADM-05)        |
+| Phone / WhatsApp / address | `site_settings` → `contact`           | Empty until the client provides real details, and every button that needs one is hidden until then (TRUST-04)                  |
+| Not-yet-built pages        | `is_visible = false` on the menu item | A link appears the day its page exists, so navigation never points at a 404. An e2e test checks every visible link returns 200 |
+| Login / Join as Partner    | `src/config/features.ts`              | `partnerPortal` is switched on by the step that builds the Partner module; `studentPortal` waits for Phase 2 (DASH-01)         |
+
+**Pages render per request** (`export const dynamic = "force-dynamic"` in the locale layout). The header, footer and menus come from the database and the client expects an admin edit to be live immediately, so pre-rendering would freeze them into the build. Worth revisiting when next-intl supports Next's Cache Components.
+
+Because of that, **the app needs a seeded database to build and to run the e2e tests** — CI starts PostgreSQL, migrates and seeds before `npm run test:e2e`.
 
 ### Languages (i18n)
 

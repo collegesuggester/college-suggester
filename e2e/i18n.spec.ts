@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openLanguageSwitcher } from "./helpers/navigation";
+
 const LANGUAGES = [
   { locale: "en", path: "/", name: "English" },
   { locale: "hi", path: "/hi", name: "हिन्दी" },
@@ -16,6 +18,8 @@ test.describe("Language routing", () => {
       expect(response?.status()).toBe(200);
 
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
+
+      await openLanguageSwitcher(page);
       await expect(
         page.getByRole("link", { name, exact: true }),
       ).toHaveAttribute("aria-current", "page");
@@ -55,6 +59,7 @@ test.describe("Language choice is remembered", () => {
     page,
   }) => {
     await page.goto("/");
+    await openLanguageSwitcher(page);
     await page.getByRole("link", { name: "हिन्दी", exact: true }).click();
     await expect(page).toHaveURL(/\/hi$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
@@ -64,6 +69,7 @@ test.describe("Language choice is remembered", () => {
     await expect(page).toHaveURL(/\/hi$/);
 
     // Switching back to English
+    await openLanguageSwitcher(page);
     await page.getByRole("link", { name: "English", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
