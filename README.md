@@ -104,6 +104,7 @@ npm run db:studio    # browse the tables in your browser (Prisma Studio)
 | Tables                     | `prisma/schema.prisma` (config: `prisma7.config.ts`)                                                                                                                                                            |
 | Versioned changes          | `prisma/migrations/`. Database-enforced rules (CHECK constraints) are hand-written at the end of the migration SQL                                                                                              |
 | Starting data              | `prisma/seed.ts`, reading `data/catalogue.json` + `data/starter-universities.json` (the same files the Excel templates use)                                                                                     |
+| Lead tables                | Added by `20260916094431_add_lead_capture`: `leads`, `lead_enquiries`, `lead_activities`, `consent_texts`. Lead codes (`LD-000123`) come from a database sequence, so two forms sent at once can't collide      |
 | Sample colleges            | `prisma/fixtures.ts` — four **invented** colleges (slugs start `test-`) so the catalogue pages have something to show. Never runs against production, and no real college is ever shown with figures we made up |
 | Using the database in code | `import { db } from "@/lib/db"`: server-only (the build fails if it reaches browser code)                                                                                                                       |
 
@@ -123,6 +124,20 @@ Rules:
 | Money and names                 | `src/lib/catalogue/format.ts` (pure): lakh / crore, Indian digit grouping, English fallback for translated place names                                                              |
 
 A search loads the matching rows and finishes the work (cheapest fee, ordering, paging) in memory — right for a catalogue of about 100 colleges, and capped so it can't grow quietly. Filtered lists are `noindex` with a canonical pointing at the plain list, so filter combinations don't compete with each other in search results.
+
+### Lead capture
+
+| What                        | Where                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| The form                    | `src/components/leads/` — two steps (G1), one real `<form>` posting to a Server Action, so it works before JavaScript loads              |
+| What may be submitted       | `src/lib/leads/lead-schema.ts` (pure) — one schema for the browser and the server; messages are codes the UI translates                  |
+| Where the visitor came from | `src/lib/leads/attribution.ts` (pure) — click IDs, then `utm_source`, then the referrer; never a guess, "direct" when unknown            |
+| Saving it                   | `src/lib/leads/record-lead.ts` — one lead per mobile number; a repeat enquiry is recorded against the lead that already exists (LEAD-05) |
+| Consent                     | `consent_texts` rows, versioned and never edited in place. Each lead stores which exact wording was agreed to (DPDP Act 2023)            |
+| Defences                    | Rate limit (`src/lib/security/rate-limit.ts`), optional Cloudflare Turnstile, and the schema — all re-checked on the server              |
+| Alerts                      | `src/lib/notifications/lead-alert.ts` — one module, so changing provider is one file. Logs to the console until email is configured      |
+
+A lead is never lost to something that isn't the lead's fault: if Cloudflare can't be reached, or the alert can't be sent, the enquiry is still saved.
 
 ### Stack and version decisions
 

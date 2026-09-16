@@ -13,7 +13,10 @@ test.describe("Home page", () => {
     await expect(page).toHaveTitle("College Suggester");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(
-      page.getByRole("heading", { level: 1, name: "College Suggester" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "Find the right college, with free guidance",
+      }),
     ).toBeVisible();
     expect(pageErrors).toEqual([]);
   });

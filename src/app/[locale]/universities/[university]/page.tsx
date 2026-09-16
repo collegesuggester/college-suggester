@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { UniversityDetailView } from "@/components/catalogue/university-detail";
+import { EnquirySection } from "@/components/leads/enquiry-section";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { getUniversityBySlug } from "@/lib/catalogue/universities";
@@ -36,6 +37,7 @@ export async function generateMetadata({
 
 export default async function UniversityPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/universities/[university]">) {
   const { locale, university: slug } = await params;
   if (!hasLocale(routing.locales, locale)) {
@@ -48,5 +50,31 @@ export default async function UniversityPage({
     notFound();
   }
 
-  return <UniversityDetailView university={university} />;
+  const t = await getTranslations("UniversityPage");
+
+  return (
+    <>
+      <UniversityDetailView university={university} />
+
+      {/* The inline enquiry form, with this college as its source (UNI-04). */}
+      <section
+        id="enquire"
+        className="scroll-mt-32 border-t border-gray-200 bg-surface-alt"
+      >
+        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_480px] lg:items-center">
+          <div>
+            <h2 className="text-xl font-bold sm:text-2xl">{t("needHelp")}</h2>
+            <p className="mt-2 max-w-md text-gray-600">{t("noticeBody")}</p>
+          </div>
+          <EnquirySection
+            locale={locale}
+            formType="inquiry"
+            sourcePage={`/universities/${slug}`}
+            universitySlug={slug}
+            searchParams={await searchParams}
+          />
+        </div>
+      </section>
+    </>
+  );
 }

@@ -107,15 +107,32 @@ export function UniversityCard({ university }: { university: CardData }) {
         </dl>
       )}
 
-      <Link
-        href={`/universities/${university.slug}`}
-        className={buttonVariants({
-          variant: "primary",
-          className: "self-start",
-        })}
-      >
-        {t("viewDetails")}
-      </Link>
+      {/*
+       * The three actions from SRCH-04. The two counselling ones both open the
+       * enquiry form on this college's page, because that is what talking to a
+       * counsellor about this college actually means — the form arrives with
+       * the college already attached to it.
+       */}
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/universities/${university.slug}`}
+          className={buttonVariants({ variant: "primary" })}
+        >
+          {t("viewDetails")}
+        </Link>
+        <Link
+          href={`/universities/${university.slug}#enquire`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("askCounsellor")}
+        </Link>
+        <Link
+          href={`/universities/${university.slug}#enquire`}
+          className={buttonVariants({ variant: "cta" })}
+        >
+          {t("getAdmissionHelp")}
+        </Link>
+      </div>
     </article>
   );
 }

@@ -9,7 +9,11 @@
  * Pure — no database, no request objects — so the rules are unit-tested.
  */
 
-export const FEE_BANDS = ["under-1l", "1l-3l", "3l-5l", "above-5l"] as const;
+import { FEE_BANDS, type FeeBand } from "./fee-bands";
+
+// The fee filter and the lead form's budget question share one set of bands.
+export { FEE_BANDS, type FeeBand };
+
 export const RANK_BANDS = ["top-100", "top-200", "ranked"] as const;
 export const PLACEMENT_BANDS = ["70", "80", "90"] as const;
 export const HOSTEL_CHOICES = ["yes", "no"] as const;
@@ -36,7 +40,6 @@ export const SORT_OPTIONS = [
   "rank",
 ] as const;
 
-export type FeeBand = (typeof FEE_BANDS)[number];
 export type RankBand = (typeof RANK_BANDS)[number];
 export type PlacementBand = (typeof PLACEMENT_BANDS)[number];
 export type HostelChoice = (typeof HOSTEL_CHOICES)[number];

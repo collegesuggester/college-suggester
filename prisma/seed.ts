@@ -487,6 +487,36 @@ async function seedMenus() {
   }
 }
 
+/**
+ * The consent wording shown under every lead form (DPDP Act 2023).
+ *
+ * Each lead stores which exact text the student agreed to, so texts are
+ * versioned and never edited in place: changing the wording means adding
+ * version 2 and marking version 1 as no longer current. Version 1 is created
+ * once and then left alone.
+ *
+ * The client's legal review may replace this wording before launch
+ * (docs/02 §5); doing so is a new version, not an edit.
+ */
+const LEAD_FORM_CONSENT: Record<string, string> = {
+  en: "I agree that College Suggester and its counsellors may contact me by phone, SMS, WhatsApp and email about college admissions, and may store the details I have entered. I can ask for my details to be deleted at any time.",
+  hi: "मैं सहमत हूं कि College Suggester और उसके काउंसलर मुझसे कॉलेज एडमिशन के बारे में फोन, SMS, WhatsApp और ईमेल पर संपर्क कर सकते हैं, और मेरे द्वारा दी गई जानकारी सुरक्षित रख सकते हैं। मैं कभी भी अपनी जानकारी हटाने के लिए कह सकता/सकती हूं।",
+  bn: "আমি সম্মত যে College Suggester এবং তাদের কাউন্সেলররা কলেজ ভর্তি সংক্রান্ত বিষয়ে আমার সঙ্গে ফোন, SMS, WhatsApp ও ইমেলে যোগাযোগ করতে পারেন এবং আমার দেওয়া তথ্য সংরক্ষণ করতে পারেন। আমি যেকোনো সময় আমার তথ্য মুছে ফেলার অনুরোধ করতে পারি।",
+  or: "ମୁଁ ସହମତ ଯେ College Suggester ଏବଂ ସେମାନଙ୍କ କାଉନସେଲରମାନେ କଲେଜ ନାମଲେଖା ସମ୍ବନ୍ଧରେ ମୋ ସହ ଫୋନ, SMS, WhatsApp ଓ ଇମେଲ ମାଧ୍ୟମରେ ଯୋଗାଯୋଗ କରିପାରିବେ ଏବଂ ମୁଁ ଦେଇଥିବା ସୂଚନା ସଂରକ୍ଷଣ କରିପାରିବେ। ମୁଁ ଯେକୌଣସି ସମୟରେ ମୋ ସୂଚନା ହଟାଇବାକୁ କହିପାରିବି।",
+};
+
+async function seedConsentTexts() {
+  for (const [locale, text] of Object.entries(LEAD_FORM_CONSENT)) {
+    await db.consentText.upsert({
+      where: {
+        purpose_locale_version: { purpose: "lead_form", locale, version: 1 },
+      },
+      update: {},
+      create: { purpose: "lead_form", locale, version: 1, text },
+    });
+  }
+}
+
 async function seedSiteSettings() {
   const settings: Record<string, unknown> = {
     // Waiting for the client (open question): shown only once filled in.
@@ -563,6 +593,7 @@ async function main() {
   await seedPlans();
   await seedHomepageSections();
   await seedMenus();
+  await seedConsentTexts();
   await seedSiteSettings();
   if (!isProduction) {
     await seedStarterUniversities();
@@ -578,6 +609,7 @@ async function main() {
     homepageSections: await db.homepageSection.count(),
     menus: await db.menu.count(),
     menuItems: await db.menuItem.count(),
+    consentTexts: await db.consentText.count(),
     siteSettings: await db.siteSetting.count(),
     cities: await db.city.count(),
     universities: await db.university.count(),

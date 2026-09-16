@@ -28,7 +28,8 @@
     "whatsApp": "WhatsApp"
   },
   "HomePage": {
-    "underConstruction": "Website under construction."
+    "heroTitle": "Find the right college, with free guidance",
+    "heroSubtitle": "Compare universities, fees and eligibility — and talk to a counsellor at no charge."
   },
   "Catalogue": {
     "viewDetails": "View Details",
@@ -88,7 +89,9 @@
       "other": "Other"
     },
     "placementLabel": "Placement",
-    "averagePackageLabel": "Average package"
+    "averagePackageLabel": "Average package",
+    "askCounsellor": "Ask a Counsellor",
+    "getAdmissionHelp": "Get admission help"
   },
   "Universities": {
     "title": "Universities & colleges",
@@ -193,7 +196,68 @@
     "howToApply": "How to apply",
     "backToList": "All universities",
     "noticeTitle": "Details are checked with the college",
-    "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply."
+    "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply.",
+    "needHelp": "Need help choosing this university?"
+  },
+  "LeadForm": {
+    "heading": "Get free counselling",
+    "subheading": "Tell us what you're looking for. A counsellor will call you — there is no charge for this.",
+    "step1Legend": "What are you looking for?",
+    "step2Legend": "Where should we call you?",
+    "course": "Course",
+    "courseAny": "Any course",
+    "city": "Preferred city",
+    "cityPlaceholder": "e.g. Bhubaneswar",
+    "percentage": "Class 12 percentage",
+    "percentagePlaceholder": "e.g. 78",
+    "budget": "Budget for the full course",
+    "budgetAny": "Any budget",
+    "name": "Your name",
+    "namePlaceholder": "Full name",
+    "phone": "Mobile number",
+    "phonePlaceholder": "10-digit mobile number",
+    "whatsappSame": "WhatsApp number is the same",
+    "whatsappPhone": "WhatsApp number",
+    "classQualification": "Current class / qualification",
+    "classOptions": {
+      "class-10": "Class 10",
+      "class-12": "Class 12 (appearing)",
+      "class-12-passed": "Class 12 passed",
+      "diploma": "Diploma",
+      "graduate": "Graduate",
+      "other": "Other"
+    },
+    "entranceExam": "Entrance exam",
+    "entranceExamPlaceholder": "e.g. JEE Main, NEET",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "optional": "optional",
+    "continue": "Find my colleges",
+    "back": "Back",
+    "submit": "Get free counselling",
+    "submitting": "Sending…",
+    "errors": {
+      "nameRequired": "Please enter your name.",
+      "nameTooLong": "That name is too long.",
+      "phoneInvalid": "Enter a 10-digit Indian mobile number.",
+      "whatsappInvalid": "Enter a 10-digit Indian mobile number.",
+      "emailInvalid": "Enter a valid email address, or leave it blank.",
+      "percentageInvalid": "Enter a percentage between 0 and 100.",
+      "consentRequired": "Please tick the box so we can contact you.",
+      "tooLong": "That answer is too long.",
+      "invalidChoice": "Please choose one of the options."
+    },
+    "rateLimited": "You've sent several enquiries already. Please try again in a few minutes.",
+    "botCheck": "We couldn't confirm you're a person. Please reload the page and try again.",
+    "unexpected": "Something went wrong at our end. Please try again in a moment.",
+    "fixErrors": "Please check the highlighted fields."
+  },
+  "ThankYou": {
+    "title": "Thank you — we'll call you soon",
+    "body": "Your enquiry has reached our counsellors. Someone will call you on the number you gave, usually within one working day.",
+    "reference": "Your reference: {code}",
+    "browse": "Browse universities",
+    "home": "Back to home"
   },
   "LanguageSwitcher": {
     "label": "Choose language",
