@@ -57,7 +57,7 @@ To make it easier to read, all Hindi has been translated and merged into **01-re
 | R4 | **Percentage matching logic** ("Good Match / Moderate Match") not defined | Needs minimum-eligibility % per university-course (and budget) in the data | Match = student % vs. course min eligibility (+ buffer) and fee vs. budget; clearly labelled "indicative — talk to a counsellor" |
 | R5 | **"Calls" KPI** in the admin dashboard | A website can only count *clicks* on the call button, not actual calls | Phase 1: count call-button clicks. Later: cloud-telephony virtual number (Exotel/MyOperator/Knowlarity) for real call logs |
 | R6 | **WhatsApp**: click-to-chat link vs. automated messages | Automated messages (NOTIF-01) need the **WhatsApp Business Platform** (Meta Cloud API or a provider such as Interakt/AiSensy/Gupshup), approved message templates and per-message costs | Phase 1: `wa.me` click-to-chat + email alerts. Phase 2: API templates |
-| R7 | **SMS/OTP in India needs TRAI DLT registration** (entity, sender ID, templates) | Takes 1–2+ weeks; OTP login and SMS are blocked without it | Client starts DLT registration **now** (Phase 0) |
+| R7 | ~~SMS/OTP needs TRAI DLT registration~~ | — | ✅ **Resolved 2026-09-16** — Phase 2 OTP is sent through **Firebase Phone Auth** (Google is the DLT-registered sender), so the client pays **no ₹5,900 registration**. Own DLT + MSG91 later, when volume or branding needs it (§7) |
 | R8 | **Payment gateway KYC** | Razorpay activation needs business documents + live policy pages (Terms, Privacy, Refund, Contact) | Start KYC in Phase 0; policy pages ship in Phase 1 |
 | R9 | **GST / invoicing** — mockup says "Prices are inclusive of applicable taxes" | Need GSTIN and invoice format if GST-registered | Confirm with client's CA; auto-generate PDF invoices |
 | R10 | **Refund policy** — admin has "Refund Status" but no policy is defined | Legal + gateway requirement | Client to provide the refund terms per plan |
@@ -188,7 +188,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 
 | Dependency | Lead time | Blocks |
 |---|---|---|
-| TRAI DLT registration (entity, sender ID, SMS templates) — **unavoidable** | 1–3 weeks | SMS OTP (verified student mobile numbers) + SMS notifications |
+| ~~TRAI DLT registration~~ — **deferred** (Firebase sends the OTP until volume grows) | — | Only needed later, for SMS in the client's own sender name or high volume |
 | WhatsApp Cloud API + Meta business verification + template approval | 1–3 weeks | Automated WhatsApp messages (Phase 2) |
 | Razorpay KYC activation | 3–10 days after policy pages are live | Payments (Phase 2) |
 | University data collection & verification | Ongoing — **critical path** | Search, detail, compare, % finder (Phase 1) |
@@ -235,7 +235,8 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 | Image optimisation | Resize + convert to WebP on upload (`sharp`) | Free | Fast mobile pages without paying for Cloudinary/imgix |
 | Background jobs | Job table in PostgreSQL + cron on the server (retries for WhatsApp/SMS/email, reminders, backups) | Free | Redis not needed at this scale |
 | Email | Resend | Free up to 3,000 emails/month | Lead alerts, receipts, partner credentials |
-| SMS OTP + SMS notifications | **MSG91** (Indian, DLT-compliant, prepaid, no monthly fee) | **Unavoidable** — one-time DLT registration fee on the operator portal + roughly ₹0.15–0.25 per SMS (verify current rates) | Verified student mobile numbers (so partners reach real students) + SMS confirmations as the client specified |
+| SMS OTP (Phase 2) | **Firebase Phone Auth** — Google sends the SMS under its own TRAI/DLT registration (decided 2026-09-16) | No registration fee; pay-as-you-go plan, ≈₹0.85 per SMS (verify current rate) → **≈₹600/year** at 10–20 students a month | Same verified-mobile login, without the client's ₹5,900 DLT registration. Guardrails: allow **+91 numbers only** (stops SMS-pumping fraud), invisible bot check, own rate limits, Google Cloud budget alert |
+| SMS OTP + branded SMS (later) | Client's **own TRAI DLT** registration + **MSG91** | ₹5,000 + GST one-time (all operator portals charge the same; GST reclaimable if registered) + ₹0.15–0.25 per SMS | Switch when ~750+ OTPs a month (break-even) or when the client wants their own sender name and other SMS. Sending code is swappable |
 | WhatsApp automation | **Meta WhatsApp Cloud API directly** (no provider in between) | No monthly fee; pay per business-initiated message (roughly ₹0.1–0.2 for utility messages in India — verify on Meta's current rate card); replies within 24 h of a student's message are free | Avoids ₹1,000–3,000/month provider subscriptions |
 | Payments | Razorpay | No setup/monthly fee; ~2% per successful payment + GST on the fee | Unavoidable, pay-per-use only |
 | DNS, CDN, SSL, firewall, bot protection | Cloudflare free plan + Turnstile | Free | Enterprise-grade speed and security at ₹0 |
@@ -256,8 +257,8 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
 |---|---|---|
 | Domain | Unavoidable · yearly | ✅ **Already purchased by the client** (2026-09-11) — only the yearly renewal from now on |
 | Server — hosts website, database **and all uploads** | Unavoidable · monthly | ⏳ **₹0 extra if the client's existing FastComet server qualifies**; otherwise Hostinger KVM 2 (India) ~₹600–900 / month (12–24 month term) |
-| TRAI DLT registration | Unavoidable · one-time | Operator-portal fee (typically a few thousand rupees — verify at registration) |
-| SMS OTP + SMS alerts (MSG91) | Per SMS | ~₹150–250 per 1,000 SMS |
+| TRAI DLT registration | **Deferred** (not needed with Firebase) | ₹0 now; ₹5,000 + GST later if the client wants their own sender name |
+| SMS OTP (Firebase, Phase 2) | Per SMS | ≈₹0.85 per SMS → **≈₹50/month** at 10–20 students |
 | Razorpay | Per payment | ~2% of each payment — only when the client earns |
 | WhatsApp Cloud API | Per message | ~₹100–200 per 1,000 automated messages |
 | Cloudflare, R2, Resend, GA4, GTM, Search Console, Sentry, GitHub, PostgreSQL, backups | Free tiers / open source | ₹0 |
@@ -327,7 +328,7 @@ Durations are **indicative** for a team of ~2 full-stack developers + part-time 
 - ✅ Design system from the mockup (colours, type for 4 scripts, spacing, components, accessibility) — [05-design-system.md](05-design-system.md) + visual preview `docs/design/style-guide.html` (step 4a)
 - ✅ **Mobile designs** — 15 key Phase 1 screens (students + partners) as clickable 360 px mockups: `docs/design/mockups/index.html` (step 4b). Remaining screens (course pages, Admission 2026, landing template, desktop layouts, admin) are designed just before each is built
 - ✅ Local git repository with branch strategy (`main` / `develop` / `feature/*`) and Conventional Commits — see README
-- Kick off TRAI DLT registration, Meta (WhatsApp) business verification, Razorpay KYC, domain, Cloudflare, GTM/GA4/GSC accounts
+- Kick off Meta (WhatsApp) business verification, Razorpay KYC, domain, Cloudflare, GTM/GA4/GSC accounts (TRAI DLT no longer needed — see R7)
 - Repo, Next.js app scaffold, CI/CD, VPS + Coolify + staging environment, DB schema v1, coding standards
 - ✅ University data template (Excel) ready — `docs/templates/College_Suggester_University_Data_Template.xlsx` (generated by `tools/build_university_template.py`); hand to the client
 
@@ -375,7 +376,7 @@ Durations are **indicative** for a team of ~2 full-stack developers + part-time 
 **Exit:** UAT passed on staging, Lighthouse mobile ≥ 90 on key pages, tracking verified in GA4 DebugView, production launch.
 
 ### Phase 2 — Monetisation & Automation (≈3–4 weeks) → **Go-live #2**
-- Mobile **SMS OTP** sign-up/login (MSG91, DLT templates) — verified student numbers; enables the **Student** option in the Login chooser (DASH-01, PRT-06)
+- Mobile **SMS OTP** sign-up/login via **Firebase Phone Auth** (client's own Google project; +91 only, bot check, rate limits, budget alert) — verified student numbers; enables the **Student** option in the Login chooser (DASH-01, PRT-06). Sending is isolated behind one module so switching to own DLT + MSG91 later is a settings change
 - Checkout: Select Plan → Details → OTP → Razorpay → webhook-verified confirmation with Order ID, plan, auto-assigned counsellor, next step (PAY-01…05)
 - Orders, payments, refunds, GST invoice PDF; admin subscription management (ADM-03)
 - Student dashboard v1: Dashboard, My Profile, My Subscription, Payment History, Counsellor card (Call/WhatsApp/Message), Support (DASH-02/03)
@@ -414,5 +415,5 @@ Code reviewed · unit + E2E tests green · works at 360 px mobile width and desk
 
 1. Share **01-requirements-spec.md** + section 4 of this doc with the client and get answers.
 2. Confirm the lean tech stack and running-cost estimate (§7).
-3. Client checks the existing FastComet server (buy KVM 2 only if it doesn't qualify; domain already purchased), and starts TRAI DLT registration, Meta (WhatsApp) business verification and Razorpay KYC in parallel.
+3. Client checks the existing FastComet server (buy KVM 2 only if it doesn't qualify; domain already purchased), and starts Meta (WhatsApp) business verification and Razorpay KYC in parallel. Before Phase 2, create the Firebase project for SMS OTP (no DLT registration).
 4. Start Phase 0: design system + mobile designs + Next.js app scaffold + DB schema v1.
