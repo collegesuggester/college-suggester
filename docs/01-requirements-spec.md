@@ -138,7 +138,7 @@ Heading: **Choose Your Admission Support Plan**
 
 | ID | Requirement |
 |---|---|
-| DASH-01 | Sign-up / login via **mobile SMS OTP** — verifies the student's real number so partners can contact them (client-mandated, 2026-09-11). This is the **only** place OTP is used (LEAD-07) |
+| DASH-01 | Sign-up / login via **mobile SMS OTP** — verifies the student's real number so partners can contact them (client-mandated, 2026-09-11). This is the **only** place OTP is used (LEAD-07). **Delivery (decided 2026-09-16):** start with **Firebase Phone Auth** (Google's own DLT registration, no ₹5,900 fee, ≈₹600/year at 10–20 students a month); move to the client's **own DLT + MSG91** when volume grows (~750+ OTPs a month) or when SMS in the client's own sender name is wanted. The feature is unchanged either way; the sending code is swappable |
 | DASH-02 | Menu: Dashboard, My Profile, My Applications, My Colleges, My Subscription, Documents, Counsellor, Payment History, Support |
 | DASH-03 | Mentor card: **"Your Mentor is available"** — Call / WhatsApp / Message. The assigned partner is shown to students as their **Mentor** (decided 2026-09-11). Premium / Complete Admission Support students see **"Your Dedicated Mentor"**; Basic / Standard students see "Your Mentor" (confirmed 2026-09-11) |
 
