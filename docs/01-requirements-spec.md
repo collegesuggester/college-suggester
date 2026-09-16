@@ -267,7 +267,7 @@ Heading: **Choose Your Admission Support Plan**
 | I18N-07 | Script-specific web fonts (Noto Sans Devanagari / Bengali / Oriya), loaded only for the active language; layouts allow taller line height and longer text | *Derived* |
 | I18N-08 | ₹ amounts in Indian format (₹3,50,000 / "3.5 Lakh") and Latin digits in all languages; official college names stay in English | *Derived — to confirm* |
 | I18N-09 | Privacy / consent notice, Terms, Refund pages available in all 4 languages ("English version prevails" clause) | *Derived* (DPDP) |
-| I18N-10 | Student's preferred language saved; WhatsApp and email messages sent in that language. **OTP SMS in English only** (non-English SMS costs ~2–3× and needs separate DLT templates per language) | *Suggested — to confirm* |
+| I18N-10 | Student's preferred language saved; WhatsApp and email messages sent in that language. **OTP SMS in English only** (Firebase sends its own English OTP message; later, on the client's own DLT sender, non-English SMS costs ~2–3× and needs separate templates per language) | *Suggested — to confirm* |
 | I18N-11 | Coverage: public website + student dashboard in **all 4**; Partner Panel **English + Hindi**; Admin Panel **English only** | *Suggested — to confirm* |
 | I18N-12 | **Add-any-language architecture:** the language list is configuration. Any of India's 22 scheduled languages can be added later (enable in settings + translation file + Noto font + content translation) with **no code change**; right-to-left scripts (Urdu, Kashmiri, Sindhi) would need an extra layout pass. Next languages are chosen from analytics data (likely Telugu, Tamil, Marathi, Kannada, Assamese) | Confirmed 2026-09-11 |
 | I18N-13 | Visitors whose language isn't supported see English (default) and can use the browser's built-in "Translate this page" (e.g. Android Chrome) — the site must not block it | Confirmed 2026-09-11 |
@@ -286,7 +286,7 @@ Heading: **Choose Your Admission Support Plan**
 | NFR-06 | Reliability | Daily DB backups, error monitoring, uptime alerts; notifications processed via queue with retries |
 | NFR-07 | Browsers | Latest 2 versions of Chrome, Safari (iOS), Edge, Firefox; Android Chrome priority |
 | NFR-09 | Localisation | Multi-language from day one (§2.18): no hard-coded UI text; every page tested in all 4 languages at 360 px width; Lighthouse ≥ 90 per language |
-| NFR-08 | Cost efficiency | Low-budget infrastructure: pay only for unavoidable services (domain, server, SMS OTP/DLT, payment gateway, WhatsApp messages); use free tiers/open source for everything else; open standards so hosting can scale later without a rewrite. **No client-required feature is dropped to save cost** |
+| NFR-08 | Cost efficiency | Low-budget infrastructure: pay only for unavoidable services (domain, server, SMS OTP, payment gateway, WhatsApp messages); use free tiers/open source for everything else; open standards so hosting can scale later without a rewrite. **No client-required feature is dropped to save cost** |
 
 ---
 

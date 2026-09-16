@@ -312,7 +312,7 @@ Sessions, password-reset links and OTP codes live in the auth library's own tabl
 
 ### J. Messaging & jobs (P1 → P2)
 
-**`message_templates`** — **key + channel + locale** 🔑 (`lead_received_student`, `new_lead_admin`, `lead_assigned_partner`, `partner_credentials`, `password_reset`, `payment_success`, `otp`…) · subject · **body** · provider_template_id (DLT template ID / Meta template name) · **status**. OTP SMS exists in English only (I18N-10).
+**`message_templates`** — **key + channel + locale** 🔑 (`lead_received_student`, `new_lead_admin`, `lead_assigned_partner`, `partner_credentials`, `password_reset`, `payment_success`, `otp`…) · subject · **body** · provider_template_id (Meta template name; DLT template ID once the client uses their own SMS sender) · **status**. OTP SMS exists in English only (I18N-10) — while Firebase Phone Auth sends the OTP, Google supplies that message, so the `otp` row is only needed if the client moves to their own DLT sender.
 **`notification_logs`** — **channel** (`email, sms, whatsapp`) · template_key · **to** · locale · **status** (`queued, sent, delivered, failed`) · provider_message_id · error · attempts · lead_id / order_id.
 Background jobs (sending, retries, reminders, backups) use **pg-boss**, which creates and manages its own tables in a separate `pgboss` schema.
 

@@ -151,7 +151,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 4. **Off-platform risk** — partners contact students directly, so some could take students away and collect fees privately. Mitigations: plan payments only through the website (per-lead "Send payment link" that credits the partner), a non-solicitation clause in the partner agreement, masked calling via cloud telephony later (Phase 4).
 5. **Placement** — students are the primary audience, so keep "Join as Partner" secondary: header text link (desktop), inside the hamburger menu (mobile), a small "Are you a counsellor? Join as Partner" band near the footer, and a footer link. The mobile sticky bar stays student-only.
 6. ✅ **One name everywhere — decided: "Partner"** → "Join as Partner" / "Partner Login" / "Partner Panel".
-7. **Student login timing** — student sign-up/login uses **SMS OTP**, which verifies the student's real mobile number so partners can reliably contact them. SMS OTP needs TRAI DLT registration (§5), and the student dashboard is Phase 2. Phase 1 launches the Login chooser with **Partner** live; **Student** is enabled in Phase 2.
+7. **Student login timing** — student sign-up/login uses **SMS OTP**, which verifies the student's real mobile number so partners can reliably contact them. The OTP is sent through Firebase Phone Auth, so no DLT registration is needed (§7), and the student dashboard is Phase 2. Phase 1 launches the Login chooser with **Partner** live; **Student** is enabled in Phase 2.
 
 ---
 
@@ -171,11 +171,11 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
    - e2. ✅ *Answered 2026-09-11:* Premium / Complete plan students see **"Your Dedicated Mentor"**; Basic / Standard see "Your Mentor"
    - f. How many partners expected at launch?
 5. **Business contacts**: official call number, WhatsApp number for students to chat with, a **separate number for the WhatsApp Cloud API** (automated messages/OTP) if needed, email, office address.
-6. **Registrations**: status of company/GST, Razorpay account, **TRAI DLT** (needed for SMS OTP), Meta (WhatsApp) business verification?
+6. **Registrations**: status of company/GST, Razorpay account, Meta (WhatsApp) business verification? *(TRAI DLT is no longer needed at launch — Firebase sends the OTP; see R7 and §7)*
 7. **Refund & cancellation terms** per plan; is Complete Admission Support a superset of Premium?
 8. ✅ *Answered 2026-09-11:* **English (default), Hindi, Bengali, Odia at launch**, with architecture that lets any other Indian language be added later by configuration (I18N-12); other visitors use English or the browser's built-in translate (I18N-13). Still to confirm:
    - a. Coverage — public site + student dashboard in all 4; Partner Panel English + Hindi; Admin English only? *(suggested)*
-   - b. OTP SMS in English only; WhatsApp/email in the student's language? *(suggested — saves SMS cost and DLT templates)*
+   - b. OTP SMS in English only; WhatsApp/email in the student's language? *(suggested — Firebase sends its own English OTP message, and non-English SMS costs more later)*
    - c. Who reviews translations — client's own team / partners who speak each language? (machine translation + native review)
    - d. At launch: all fixed UI text in 4 languages; university/course content translated progressively with English fallback — OK?
 9. **Brand assets**: logo files (SVG), photography rights for the hero image, university logos/images source.
@@ -201,7 +201,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 
 - [ ] DPDP Act 2023: consent notice on every form, purpose limitation, parental consent for minors, data-deletion request path, grievance contact
 - [ ] Explicit opt-in for WhatsApp/SMS marketing messages
-- [ ] TRAI DLT-registered SMS templates
+- [ ] SMS sent only through a TRAI/DLT-registered sender — Firebase (Google's registration) at launch; the client's own DLT templates if they move to their own sender
 - [ ] Policy pages: Privacy, Terms, Refund/Cancellation, Disclaimer, Contact (gateway requirement)
 - [ ] No fake reviews/stats (client rule + consumer-protection law)
 - [ ] "Without Donation"/guarantee claims only where true; T&C visible on plans and checkout
@@ -214,7 +214,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 
 **Client constraints (2026-09-11):** small startup, low budget, initial scope **~100 colleges**. Pay only for services that are unavoidable and have no usable free tier. The product must still be industry standard and premium.
 
-**Rule: every client-required feature is delivered.** Savings come only from choosing cost-efficient providers, free tiers and a simpler deployment. Features are never dropped to save money. Unavoidable paid services (domain, server, SMS OTP/DLT, payment gateway, WhatsApp messages) are kept.
+**Rule: every client-required feature is delivered.** Savings come only from choosing cost-efficient providers, free tiers and a simpler deployment. Features are never dropped to save money. Unavoidable paid services (domain, server, SMS OTP, payment gateway, WhatsApp messages) are kept.
 
 **How we get both:** spend on quality where users notice it (design, speed, SEO, security, code quality) and keep infrastructure lean where they don't (one server, one app, free tiers for everything else). Everything is built on open standards (PostgreSQL, S3-compatible storage, Docker), so the client can move to bigger hosting later **without rewriting anything**.
 
@@ -262,7 +262,7 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
 | Razorpay | Per payment | ~2% of each payment — only when the client earns |
 | WhatsApp Cloud API | Per message | ~₹100–200 per 1,000 automated messages |
 | Cloudflare, R2, Resend, GA4, GTM, Search Console, Sentry, GitHub, PostgreSQL, backups | Free tiers / open source | ₹0 |
-| **Fixed total** | | **≈ ₹600–1,100 / month** + one-time DLT fee + usage-based fees (SMS, WhatsApp, Razorpay) |
+| **Fixed total** | | **≈ ₹600–1,100 / month** + usage-based fees (SMS, WhatsApp, Razorpay) — no one-time DLT fee |
 
 *Prices are approximate as of September 2026 — verify at purchase time.*
 
@@ -292,9 +292,9 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
    │  cron jobs (notifications, reminders, nightly backups)               │
    └───────┬─────────────────┬──────────────────┬─────────────────┬───────┘
            ▼                 ▼                  ▼                 ▼
-     Cloudflare R2        Razorpay       MSG91 SMS (DLT)    WhatsApp Cloud API · Resend
-   off-site nightly     UPI · cards ·     OTP · SMS          lead/purchase messages ·
-   backups only         net banking       confirmations      email alerts · receipts
+     Cloudflare R2        Razorpay       Firebase Auth      WhatsApp Cloud API · Resend
+   off-site nightly     UPI · cards ·     SMS OTP            lead/purchase messages ·
+   backups only         net banking       (own DLT later)    email alerts · receipts
 
    Browser: GTM → GA4 · Meta Pixel · Google Ads   |   UTM / source saved on every lead
 ```
@@ -316,7 +316,7 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
 
 ## 8. Phased delivery plan
 
-**Why this order:** lead generation earns money from day one (free counselling → counsellor sells plans over the phone), and SEO pages need months to rank, so the public site + CRM ships first. Payments, SMS OTP and WhatsApp automation depend on external approvals (Razorpay KYC, TRAI DLT, Meta business verification), which get processed in parallel during Phase 1.
+**Why this order:** lead generation earns money from day one (free counselling → counsellor sells plans over the phone), and SEO pages need months to rank, so the public site + CRM ships first. Payments and WhatsApp automation depend on external approvals (Razorpay KYC, Meta business verification), which get processed in parallel during Phase 1.
 
 Durations are **indicative** for a team of ~2 full-stack developers + part-time designer + part-time QA. They'll be firmed up after the open questions are answered.
 
