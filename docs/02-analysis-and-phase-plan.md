@@ -157,7 +157,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 
 ## 4. Open questions for the client (need answers before / during Phase 1)
 
-1. **Tech stack**: OK with the lean stack in §7 (one Next.js app + PostgreSQL on an India VPS, free tiers for everything else)? *(Hosting 2026-09-11: ⏳ **checking the client's existing FastComet server first** — need plan name, CPU/RAM/disk, data-centre location, root/SSH access, OS, other sites on it, renewal date/price. Fallback: Hostinger KVM 2, India. Either way images and uploads are stored on the server, no AWS/Cloudinary; Cloudflare R2 free tier for off-site backups only. **Domain already purchased by the client** — need the domain name, registrar and account access to connect it to Cloudflare.)*
+1. **Tech stack**: OK with the lean stack in §7 (one Next.js app + PostgreSQL on an India VPS, free tiers for everything else)? *(Hosting ✅ **answered 2026-09-16**: the client has **no usable server** — the FastComet option fell through — so they are purchasing **Hostinger VPS KVM 1, India** (1 vCPU · 4 GB RAM · 50 GB NVMe · 4 TB bandwidth) at ₹599/month on the 2-year term (renews ₹999/month; add 18% GST). Either way images and uploads are stored on the server, no AWS/Cloudinary; Cloudflare R2 free tier for off-site backups only. **Domain already purchased by the client** — need the domain name, registrar and account access to connect it to Cloudflare.)*
 2. **University data**: who supplies it and in what format? *(Scope answered 2026-09-11: ~100 colleges initially.)*
 3. **Real numbers**: which stats (students guided, rating, universities) are real and provable today?
 4. **Counsellors / Partners** (§3A):
@@ -230,7 +230,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 | Auto-translate (admin) | Google Cloud Translation API — machine draft, then human review | Free tier (~500k characters/month — verify current limits) | Supports Hindi, Bengali and Odia; enough for 100 colleges |
 | Database | **PostgreSQL** (Docker, on the same server) + Prisma ORM | Free | 100 colleges — or 10,000 — is small for Postgres; built-in full-text + trigram search means **no separate search service** |
 | Auth | **Better Auth** (open source): **mobile SMS OTP** sign-up/login for students (verified number); username + password for Partners/Admin; roles; suspend/ban | Free (library) — SMS cost below | No paid auth service (Clerk/Auth0 avoided) |
-| File storage | **On the VPS disk** (decided 2026-09-11): college images/logos (public, cached by Cloudflare CDN), Excel/CSV import files (kept 90 days for audit; rows go into PostgreSQL), student documents (private folder, served only through logged-in, permission-checked routes). Code uses a storage adapter, so moving to object storage later is a config change | ₹0 (included in VPS — ~100 GB disk on KVM 2) | 100 colleges × ~10 WebP images ≈ 300 MB; no AWS needed |
+| File storage | **On the VPS disk** (decided 2026-09-11): college images/logos (public, cached by Cloudflare CDN), Excel/CSV import files (kept 90 days for audit; rows go into PostgreSQL), student documents (private folder, served only through logged-in, permission-checked routes). Code uses a storage adapter, so moving to object storage later is a config change | ₹0 (included in VPS — 50 GB disk on KVM 1) | 100 colleges × ~10 WebP images ≈ 300 MB; no AWS needed |
 | Off-site backups | **Cloudflare R2** — used **only** for backups (not AWS) | Free up to 10 GB | Backups must never live only on the server they protect |
 | Image optimisation | Resize + convert to WebP on upload (`sharp`) | Free | Fast mobile pages without paying for Cloudinary/imgix |
 | Background jobs | Job table in PostgreSQL + cron on the server (retries for WhatsApp/SMS/email, reminders, backups) | Free | Redis not needed at this scale |
@@ -241,7 +241,7 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 | Payments | Razorpay | No setup/monthly fee; ~2% per successful payment + GST on the fee | Unavoidable, pay-per-use only |
 | DNS, CDN, SSL, firewall, bot protection | Cloudflare free plan + Turnstile | Free | Enterprise-grade speed and security at ₹0 |
 | Business email inbox | Cloudflare Email Routing → forwards `info@` / `support@` to an existing Gmail | Free | No Google Workspace bill at start |
-| Hosting | ⏳ **On hold (2026-09-11): client already has a FastComet server — checking whether it's a VPS/dedicated plan with root access and 4 GB+ RAM. If yes, use it (no new purchase); if it's shared hosting, use it for business email only and buy** **Hostinger VPS KVM 2 — India (Mumbai) data centre**, Ubuntu 24.04 LTS, Docker, Coolify (open source) for git-push deploys; bought in the client's name | **~₹600–900/month** on a 12–24 month term (check renewal price) | Unavoidable. India location for speed; commercial use allowed (Vercel's free plan is non-commercial only); fixed, predictable bill |
+| Hosting | ✅ **Decided 2026-09-16: Hostinger VPS KVM 1 — India data centre** (1 vCPU · 4 GB RAM · 50 GB NVMe · 4 TB bandwidth), Ubuntu 24.04 LTS, bought in the client's name. **No Docker/Coolify** — they need more RAM than this plan should spend on tooling; instead the app is built in GitHub Actions and deployed over SSH as a systemd service behind Nginx | **₹599/month** on the 2-year term (renews ₹999/month; + 18% GST) | Unavoidable, and the cheapest licence-clean option. One box runs the app, PostgreSQL, all uploads and cron — **no Vercel, no Supabase, no AWS/Cloudinary**. Vercel's free plan forbids commercial use and its paid plan is ~3× the cost; Supabase's free database pauses after 7 days of inactivity. India location for speed and DPDP. Upgrade in place to KVM 2 when traffic justifies it |
 | Backups | Nightly encrypted database dump **+ uploads folder** → Cloudflare R2, 30-day retention; periodic restore test | Free | If the server fails or is hacked, everything can be restored onto a new VPS |
 | Tracking | Google Tag Manager → GA4, Meta Pixel, Google Ads; Search Console | Free | As required by the client |
 | Monitoring | Sentry (free plan) + free-tier uptime monitor | Free | Alerts before customers notice |
@@ -256,13 +256,13 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
 | Item | Type | Approx. cost |
 |---|---|---|
 | Domain | Unavoidable · yearly | ✅ **Already purchased by the client** (2026-09-11) — only the yearly renewal from now on |
-| Server — hosts website, database **and all uploads** | Unavoidable · monthly | ⏳ **₹0 extra if the client's existing FastComet server qualifies**; otherwise Hostinger KVM 2 (India) ~₹600–900 / month (12–24 month term) |
+| Server — hosts website, database **and all uploads** | Unavoidable · monthly | ✅ **Hostinger KVM 1 (India) — ₹599 / month** on the 2-year term (≈₹14,376 upfront + 18% GST); renews ₹999 / month |
 | TRAI DLT registration | **Deferred** (not needed with Firebase) | ₹0 now; ₹5,000 + GST later if the client wants their own sender name |
 | SMS OTP (Firebase, Phase 2) | Per SMS | ≈₹0.85 per SMS → **≈₹50/month** at 10–20 students |
 | Razorpay | Per payment | ~2% of each payment — only when the client earns |
 | WhatsApp Cloud API | Per message | ~₹100–200 per 1,000 automated messages |
 | Cloudflare, R2, Resend, GA4, GTM, Search Console, Sentry, GitHub, PostgreSQL, backups | Free tiers / open source | ₹0 |
-| **Fixed total** | | **≈ ₹600–1,100 / month** + usage-based fees (SMS, WhatsApp, Razorpay) — no one-time DLT fee |
+| **Fixed total** | | **≈ ₹700 / month** (server + GST) + usage-based fees (SMS, WhatsApp, Razorpay) — no one-time DLT fee |
 
 *Prices are approximate as of September 2026 — verify at purchase time.*
 
@@ -281,7 +281,7 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
                                     ▼
           Cloudflare (free): DNS · CDN · SSL · firewall · Turnstile
                                     ▼
-   ┌──── App server (FastComet if it qualifies, else Hostinger KVM 2) ───┐
+   ┌──── App server — Hostinger KVM 1, India (4 GB RAM · 50 GB NVMe) ────┐
    │  Next.js app                                                         │
    │   ├─ Public site  — SSR/ISR SEO pages, forms, compare, % finder      │
    │   ├─ /student     — dashboard                                        │
@@ -329,7 +329,7 @@ Durations are **indicative** for a team of ~2 full-stack developers + part-time 
 - ✅ **Mobile designs** — 15 key Phase 1 screens (students + partners) as clickable 360 px mockups: `docs/design/mockups/index.html` (step 4b). Remaining screens (course pages, Admission 2026, landing template, desktop layouts, admin) are designed just before each is built
 - ✅ Local git repository with branch strategy (`main` / `develop` / `feature/*`) and Conventional Commits — see README
 - Kick off Meta (WhatsApp) business verification, Razorpay KYC, domain, Cloudflare, GTM/GA4/GSC accounts (TRAI DLT no longer needed — see R7)
-- Repo, Next.js app scaffold, CI/CD, VPS + Coolify + staging environment, DB schema v1, coding standards
+- ✅ Repo, Next.js app scaffold, CI/CD, DB schema v1, coding standards. **VPS + staging move into Phase 1** (see below) — the KVM 1 is bought once there is something to stage
 - ✅ University data template (Excel) ready — `docs/templates/College_Suggester_University_Data_Template.xlsx` (generated by `tools/build_university_template.py`); hand to the client
 
 **Exit:** signed spec, approved designs for Phase 1 screens, staging URL live, data template with client.
@@ -368,6 +368,15 @@ Durations are **indicative** for a team of ~2 full-stack developers + part-time 
 - **Everything dynamic** — homepage sections, stats, plans, contact numbers, footer managed from admin; **"Show on website?" Live / Hidden** workflow; **Delete = Archive** with 301 redirects; 10 starter universities imported as Hidden (ADM-07…10)
 - Site settings (contact numbers, stats with show/hide), testimonials module
 - New-lead **email** alert to admin/counsellor (interim NOTIF-02)
+
+*Deployment & operations (needs the KVM 1)*
+- Ubuntu 24.04 LTS hardening: non-root deploy user, SSH keys only, UFW firewall, fail2ban, unattended security upgrades
+- Nginx reverse proxy + TLS (Cloudflare in front: DNS, CDN, WAF, Turnstile), Next.js standalone build running as a **systemd** service
+- PostgreSQL 18 on the same box, tuned for 4 GB RAM; app connects over localhost
+- **Deploy pipeline:** GitHub Actions builds (so the 1 vCPU box never runs a build), ships the artifact over SSH, runs `prisma migrate deploy`, restarts the service
+- Uploads on disk with the storage adapter (images, Excel imports, private student/partner documents)
+- **Backups:** nightly `pg_dump` + uploads to Cloudflare R2 free tier, Hostinger's weekly snapshots kept on, and a **written restore runbook that we test once before launch**
+- Staging on a subdomain (noindex + basic auth) for client UAT; swap file and basic uptime/disk monitoring
 
 *Marketing & SEO*
 - GTM + GA4 + Meta Pixel + Google Ads conversion; events: `lead_submit`, `call_click`, `whatsapp_click` (TRK-01…02)
@@ -415,5 +424,5 @@ Code reviewed · unit + E2E tests green · works at 360 px mobile width and desk
 
 1. Share **01-requirements-spec.md** + section 4 of this doc with the client and get answers.
 2. Confirm the lean tech stack and running-cost estimate (§7).
-3. Client checks the existing FastComet server (buy KVM 2 only if it doesn't qualify; domain already purchased), and starts Meta (WhatsApp) business verification and Razorpay KYC in parallel. Before Phase 2, create the Firebase project for SMS OTP (no DLT registration).
+3. Client purchases the **Hostinger KVM 1 (India)** — needed part-way through Phase 1, for staging (domain already purchased) — and starts Meta (WhatsApp) business verification and Razorpay KYC in parallel. Before Phase 2, create the Firebase project for SMS OTP (no DLT registration).
 4. Start Phase 0: design system + mobile designs + Next.js app scaffold + DB schema v1.
