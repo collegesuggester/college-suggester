@@ -45,6 +45,12 @@ export type InquiryFormProps = {
   /** Marketing parameters from the current address, carried through the form. */
   attribution?: Record<string, string>;
   turnstileSiteKey?: string | null;
+  /**
+   * Where to send the student afterwards. The college finder sends them to
+   * their list; everything else says thank you. Either way the page is reached
+   * with the student's own reference, so it survives a refresh.
+   */
+  successPath?: string;
   className?: string;
 };
 
@@ -66,6 +72,7 @@ export function InquiryForm({
   planSlug,
   attribution = {},
   turnstileSiteKey = null,
+  successPath = "/thank-you",
   className,
 }: InquiryFormProps) {
   const t = useTranslations("LeadForm");
@@ -92,9 +99,9 @@ export function InquiryForm({
 
   useEffect(() => {
     if (state.status === "success") {
-      router.push(`/thank-you?ref=${encodeURIComponent(state.leadCode)}`);
+      router.push(`${successPath}?ref=${encodeURIComponent(state.leadCode)}`);
     }
-  }, [state, router]);
+  }, [state, router, successPath]);
 
   const errors = state.status === "invalid" ? state.errors : {};
   const errorFor = (field: keyof typeof errors) => {

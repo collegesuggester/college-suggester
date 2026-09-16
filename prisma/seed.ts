@@ -15,7 +15,11 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { CourseLevel, PlanTier } from "../src/generated/prisma/enums";
+import type {
+  CourseLevel,
+  PageType,
+  PlanTier,
+} from "../src/generated/prisma/enums";
 import { universityTypeFromLabel } from "../src/lib/catalogue/university-type";
 import { createPrismaClient } from "../src/lib/db/client";
 import { slugify, universitySlug } from "../src/lib/slug";
@@ -307,6 +311,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/compare",
+      live: true,
       labels: {
         en: "Compare",
         hi: "तुलना करें",
@@ -316,6 +321,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/college-finder",
+      live: true,
       labels: {
         en: "College Finder",
         hi: "कॉलेज फाइंडर",
@@ -334,6 +340,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/plans",
+      live: true,
       labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
     },
   ],
@@ -354,6 +361,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/compare",
+      live: true,
       labels: {
         en: "Compare colleges",
         hi: "कॉलेज की तुलना",
@@ -363,6 +371,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/college-finder",
+      live: true,
       labels: {
         en: "College Finder",
         hi: "कॉलेज फाइंडर",
@@ -372,6 +381,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/plans",
+      live: true,
       labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
     },
   ],
@@ -505,6 +515,45 @@ const LEAD_FORM_CONSENT: Record<string, string> = {
   or: "ମୁଁ ସହମତ ଯେ College Suggester ଏବଂ ସେମାନଙ୍କ କାଉନସେଲରମାନେ କଲେଜ ନାମଲେଖା ସମ୍ବନ୍ଧରେ ମୋ ସହ ଫୋନ, SMS, WhatsApp ଓ ଇମେଲ ମାଧ୍ୟମରେ ଯୋଗାଯୋଗ କରିପାରିବେ ଏବଂ ମୁଁ ଦେଇଥିବା ସୂଚନା ସଂରକ୍ଷଣ କରିପାରିବେ। ମୁଁ ଯେକୌଣସି ସମୟରେ ମୋ ସୂଚନା ହଟାଇବାକୁ କହିପାରିବି।",
 };
 
+/**
+ * The pages the client writes themselves (docs/03 pages 23–26).
+ *
+ * Created **hidden and empty on purpose**: legal text is the client's to
+ * write, and inventing refund terms or a privacy policy on their behalf would
+ * be worse than having none. Each row is a place for the client to write in,
+ * and the page goes live — along with its footer link — the day they do.
+ *
+ * Razorpay's KYC needs Terms, Privacy, Refund and Contact published, so these
+ * are the four to chase first (docs/02 R8).
+ */
+const CONTENT_PAGES: { slug: string; type: PageType; title: string }[] = [
+  { slug: "about", type: "about", title: "About us" },
+  { slug: "contact", type: "contact", title: "Contact us" },
+  { slug: "privacy-policy", type: "legal", title: "Privacy Policy" },
+  { slug: "terms", type: "legal", title: "Terms & Conditions" },
+  {
+    slug: "refund-policy",
+    type: "legal",
+    title: "Refund & Cancellation Policy",
+  },
+  { slug: "disclaimer", type: "legal", title: "Disclaimer" },
+];
+
+async function seedContentPages() {
+  for (const page of CONTENT_PAGES) {
+    await db.page.upsert({
+      where: { slug: page.slug },
+      update: {},
+      create: {
+        slug: page.slug,
+        type: page.type,
+        visibility: "hidden",
+        translations: { create: { locale: "en", title: page.title } },
+      },
+    });
+  }
+}
+
 async function seedConsentTexts() {
   for (const [locale, text] of Object.entries(LEAD_FORM_CONSENT)) {
     await db.consentText.upsert({
@@ -593,6 +642,7 @@ async function main() {
   await seedPlans();
   await seedHomepageSections();
   await seedMenus();
+  await seedContentPages();
   await seedConsentTexts();
   await seedSiteSettings();
   if (!isProduction) {
@@ -609,6 +659,7 @@ async function main() {
     homepageSections: await db.homepageSection.count(),
     menus: await db.menu.count(),
     menuItems: await db.menuItem.count(),
+    contentPages: await db.page.count(),
     consentTexts: await db.consentText.count(),
     siteSettings: await db.siteSetting.count(),
     cities: await db.city.count(),

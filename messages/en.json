@@ -199,6 +199,63 @@
     "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply.",
     "needHelp": "Need help choosing this university?"
   },
+  "Compare": {
+    "title": "Compare colleges",
+    "metaDescription": "Put two colleges side by side: location, fees, ranking, placements, courses, hostel and admission status.",
+    "pairTitle": "{a} vs {b}",
+    "collegeA": "First college",
+    "collegeB": "Second college",
+    "choose": "Choose a college",
+    "compareNow": "Compare now",
+    "pickTwo": "Please choose two different colleges.",
+    "rows": {
+      "location": "Location",
+      "type": "Type",
+      "fees": "Course fees",
+      "ranking": "NIRF ranking",
+      "placement": "Students placed",
+      "averagePackage": "Average package",
+      "courses": "Courses listed",
+      "hostel": "Hostel",
+      "admission": "Admission status"
+    },
+    "notListed": "Not listed",
+    "stillConfused": "Still confused?",
+    "stillConfusedBody": "A counsellor can talk you through both colleges — courses, fees and what admission actually involves.",
+    "viewCollege": "View {name}"
+  },
+  "Finder": {
+    "title": "Find colleges for your percentage",
+    "metaDescription": "Tell us your Class 12 percentage, course and budget, and see which colleges are worth applying to.",
+    "intro": "Tell us your marks, what you want to study and what you can spend. A counsellor will call you with the list.",
+    "resultsTitle": "Colleges worth a look",
+    "resultsSummary": "{count, plural, =0 {No colleges matched yet} =1 {1 college matched} other {# colleges matched}}",
+    "indicative": "This list is indicative. Cut-offs and fees change every year — your counsellor will confirm before you apply.",
+    "goodMatch": "Good match",
+    "moderateMatch": "Worth asking about",
+    "matchingCourses": "Matching courses",
+    "minPercentNeeded": "needs {percent}",
+    "noMatches": "Nothing matched your answers yet",
+    "noMatchesHint": "A counsellor will still call you — there are usually options that aren't on the list.",
+    "needsForm": "Fill in the form to see your college list.",
+    "startOver": "Change my answers"
+  },
+  "Plans": {
+    "title": "Counselling plans",
+    "metaDescription": "Admission support plans, what each one includes, and what it costs.",
+    "mostPopular": "Most popular",
+    "getStarted": "Get started",
+    "dedicatedMentor": "Includes a dedicated mentor",
+    "importantInformation": "Important information",
+    "noGuarantee": "No admission guarantee is provided. Admission depends on the college, your marks and the seats available.",
+    "withoutDonation": "\"Without donation\" and similar claims are shown only for institutions where they are legally and factually true.",
+    "feesNote": "These are charges for counselling and admission support. College fees are paid to the college, not to us.",
+    "enquireHeading": "Not sure which plan fits?",
+    "enquireBody": "Tell us what you need and a counsellor will talk it through — there is no charge for that call."
+  },
+  "ContentPage": {
+    "lastUpdated": "Last updated {date}"
+  },
   "LeadForm": {
     "heading": "Get free counselling",
     "subheading": "Tell us what you're looking for. A counsellor will call you — there is no charge for this.",

@@ -433,7 +433,7 @@ async function fixtures() {
   // A development convenience: a database seeded before these pages existed
   // still has their menu links switched off. On a fresh seed this is already
   // correct, and in production the client decides in the admin panel.
-  const built = ["/universities"];
+  const built = ["/universities", "/compare", "/college-finder", "/plans"];
   await db.menuItem.updateMany({
     where: { url: { in: built }, isVisible: false },
     data: { isVisible: true },

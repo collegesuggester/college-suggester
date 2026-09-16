@@ -68,22 +68,35 @@ describe("seeded menus", () => {
   it("only shows links whose page is built, so the menu has no dead links", async () => {
     const visible = await readMenu("header", "en");
     // Each step that finishes a page switches its link on; the rest wait.
-    expect(buildMenuTree(visible, "en")).toEqual([
-      { id: expect.any(String), href: "/", label: "Home", children: [] },
-      {
-        id: expect.any(String),
-        href: "/universities",
-        label: "Universities",
-        children: [],
-      },
+    expect(buildMenuTree(visible, "en").map((link) => link.href)).toEqual([
+      "/",
+      "/universities",
+      "/compare",
+      "/college-finder",
+      "/plans",
     ]);
+  });
+
+  it("still hides the links whose pages are not built yet", async () => {
+    const visible = await readMenu("header", "en");
+    expect(buildMenuTree(visible, "en").map((link) => link.href)).not.toContain(
+      "/admission-2026",
+    );
   });
 
   it("switches a link on in every menu it appears in", async () => {
     const footer = await readMenu("footer_quick_links", "en");
     expect(buildMenuTree(footer, "en").map((link) => link.href)).toEqual([
       "/universities",
+      "/compare",
+      "/college-finder",
+      "/plans",
     ]);
+  });
+
+  it("keeps the legal pages out of the footer until the client writes them", async () => {
+    const important = await readMenu("footer_important", "en");
+    expect(buildMenuTree(important, "en")).toEqual([]);
   });
 
   it("keeps the rest of the menu ready for the admin to switch on", async () => {

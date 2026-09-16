@@ -53,3 +53,25 @@ export function parseAdmissionYear(
   const parsed = admissionYearSchema.safeParse(value);
   return parsed.success ? parsed.data : currentYear;
 }
+
+/**
+ * How generous the percentage finder is (docs/04 §5). The client can widen or
+ * tighten both margins in the admin panel without a code change.
+ */
+export const matchThresholdsSchema = z.object({
+  goodMarginPercent: z.number().min(0).max(50).catch(5).default(5),
+  budgetOverrunPercent: z.number().min(0).max(100).catch(20).default(20),
+});
+
+export type MatchThresholdSettings = z.infer<typeof matchThresholdsSchema>;
+
+export const DEFAULT_MATCH_THRESHOLDS: MatchThresholdSettings = {
+  goodMarginPercent: 5,
+  budgetOverrunPercent: 20,
+};
+
+/** Never throws: a bad setting falls back to the agreed defaults. */
+export function parseMatchThresholds(value: unknown): MatchThresholdSettings {
+  const parsed = matchThresholdsSchema.safeParse(value);
+  return parsed.success ? parsed.data : DEFAULT_MATCH_THRESHOLDS;
+}
