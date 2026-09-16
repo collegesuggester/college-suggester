@@ -1,0 +1,121 @@
+import { useTranslations } from "next-intl";
+
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  formatFeeRange,
+  formatPackage,
+  formatPercent,
+} from "@/lib/catalogue/format";
+import type { UniversityCard as CardData } from "@/lib/catalogue/universities";
+import type { AdmissionStatusFilter } from "@/lib/catalogue/university-filters";
+
+/** Open admissions are the useful signal; a closed one is stated plainly. */
+const STATUS_TONE: Record<
+  AdmissionStatusFilter,
+  "green" | "amber" | "gray" | "blue"
+> = {
+  open: "green",
+  "opening-soon": "blue",
+  "closing-soon": "amber",
+  closed: "gray",
+};
+
+/**
+ * One result in the search list (SRCH-03).
+ *
+ * Every line is left out when the data behind it is missing, so a college the
+ * client has only partly filled in still looks deliberate instead of showing
+ * "Fee: —". Nothing here is estimated.
+ */
+export function UniversityCard({ university }: { university: CardData }) {
+  const t = useTranslations("Catalogue");
+  const fee = formatFeeRange(university.feeMin, university.feeMax);
+  const eligibility = formatPercent(university.minPercent);
+  const placement = formatPercent(university.placementPercent);
+  const averagePackage = formatPackage(university.averagePackageLpa);
+
+  return (
+    <article className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-semibold">
+            <Link
+              href={`/universities/${university.slug}`}
+              className="hover:text-primary-700 hover:underline"
+            >
+              {university.name}
+            </Link>
+          </h3>
+          <p className="mt-0.5 text-sm text-gray-500">{university.location}</p>
+        </div>
+        {university.admissionStatus && (
+          <Badge tone={STATUS_TONE[university.admissionStatus]} dot>
+            {t(`admissionStatus.${university.admissionStatus}`)}
+          </Badge>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 text-xs">
+        <Badge tone="blue">{t(`universityType.${university.type}`)}</Badge>
+        {university.nirfRank !== null && (
+          <Badge tone="indigo">
+            {t("nirfRank", { rank: university.nirfRank })}
+          </Badge>
+        )}
+        {university.hostel && university.hostel !== "none" && (
+          <Badge tone="gray">{t("hostelAvailable")}</Badge>
+        )}
+      </div>
+
+      {university.popularCourses.length > 0 && (
+        <p className="text-sm">
+          <span className="text-gray-500">{t("popularCourses")}: </span>
+          {university.popularCourses.join(" · ")}
+        </p>
+      )}
+
+      {(fee ?? eligibility ?? placement ?? averagePackage) && (
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+          {fee && (
+            <div>
+              <dt className="text-gray-500">{t("approxFee")}</dt>
+              <dd className="font-medium text-ink">{fee}</dd>
+            </div>
+          )}
+          {eligibility && (
+            <div>
+              <dt className="text-gray-500">{t("eligibility")}</dt>
+              <dd className="font-medium text-ink">
+                {t("eligibilityPercent", { percent: eligibility })}
+              </dd>
+            </div>
+          )}
+          {placement && (
+            <div>
+              <dt className="text-gray-500">{t("placementLabel")}</dt>
+              <dd className="font-medium text-ink">{placement}</dd>
+            </div>
+          )}
+          {averagePackage && (
+            <div>
+              <dt className="text-gray-500">{t("averagePackageLabel")}</dt>
+              <dd className="font-medium text-ink">{averagePackage}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      <Link
+        href={`/universities/${university.slug}`}
+        className={buttonVariants({
+          variant: "primary",
+          className: "self-start",
+        })}
+      >
+        {t("viewDetails")}
+      </Link>
+    </article>
+  );
+}
