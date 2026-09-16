@@ -70,3 +70,16 @@ export function formatPhone(phone: string | null | undefined): string | null {
   }
   return `+${digits}`;
 }
+
+/**
+ * Strict check for the lead form: an Indian mobile number, normalised to
+ * "91XXXXXXXXXX", or null. Indian mobile numbers are ten digits starting 6–9,
+ * so a landline or a mistyped number is rejected at the door rather than
+ * becoming a lead nobody can call.
+ */
+export function normaliseIndianMobile(
+  phone: string | null | undefined,
+): string | null {
+  const digits = normalisePhone(phone);
+  return digits && /^91[6-9][0-9]{9}$/.test(digits) ? digits : null;
+}

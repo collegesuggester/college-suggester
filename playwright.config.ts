@@ -39,6 +39,11 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 60_000,
-    env: { PORT: String(PORT), HOSTNAME: HOST },
+    env: {
+      PORT: String(PORT),
+      HOSTNAME: HOST,
+      // The tests submit many enquiries from one address on purpose.
+      LEAD_RATE_LIMIT: "1000",
+    },
   },
 });

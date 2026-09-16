@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, normalisePhone, telHref, whatsAppHref } from "./contact";
+import {
+  formatPhone,
+  normaliseIndianMobile,
+  normalisePhone,
+  telHref,
+  whatsAppHref,
+} from "./contact";
 
 describe("normalisePhone", () => {
   it.each([
@@ -70,5 +76,26 @@ describe("formatPhone", () => {
 
   it("returns null when there is nothing to show", () => {
     expect(formatPhone("")).toBeNull();
+  });
+});
+
+describe("normaliseIndianMobile", () => {
+  it.each([
+    ["9876543210", "919876543210"],
+    ["+91 98765 43210", "919876543210"],
+    ["098765-43210", "919876543210"],
+    ["6123456789", "916123456789"],
+  ])("accepts %s", (input, expected) => {
+    expect(normaliseIndianMobile(input)).toBe(expected);
+  });
+
+  it.each([
+    ["5876543210", "starts with 5"],
+    ["987654321", "only nine digits"],
+    ["98765432101", "eleven digits"],
+    ["+1 202 555 0143", "not an Indian number"],
+    ["", "empty"],
+  ])("rejects %s (%s)", (input) => {
+    expect(normaliseIndianMobile(input)).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
 
+import { feeRange } from "./fee-bands";
 import { formatLocation, localizedName } from "./format";
 import {
   type AdmissionStatusFilter,
@@ -170,13 +171,6 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
   };
 }
 
-const FEE_BAND_LIMITS: Record<string, { min?: number; max?: number }> = {
-  "under-1l": { max: 100_000 },
-  "1l-3l": { min: 100_000, max: 300_000 },
-  "3l-5l": { min: 300_000, max: 500_000 },
-  "above-5l": { min: 500_000 },
-};
-
 const RANK_BAND_LIMITS: Record<string, number | null> = {
   "top-100": 100,
   "top-200": 200,
@@ -223,20 +217,18 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
   }
 
   if (filters.fee) {
-    const band = FEE_BAND_LIMITS[filters.fee];
-    if (band) {
-      and.push({
-        courses: {
-          some: {
-            visibility: "live",
-            totalFee: {
-              ...(band.min === undefined ? {} : { gte: band.min }),
-              ...(band.max === undefined ? {} : { lt: band.max }),
-            },
+    const { min, max } = feeRange(filters.fee);
+    and.push({
+      courses: {
+        some: {
+          visibility: "live",
+          totalFee: {
+            ...(min === null ? {} : { gte: min }),
+            ...(max === null ? {} : { lt: max }),
           },
         },
-      });
-    }
+      },
+    });
   }
 
   if (filters.q) {
@@ -657,5 +649,31 @@ export const getPlaceName = cache(
 
     if (!row) return null;
     return localizedName(row.nameI18n, locale) || null;
+  },
+);
+
+/**
+ * Every course in the catalogue, for the lead form's "Course" question.
+ *
+ * Unlike the search filter, this is not limited to courses that already have a
+ * live college: a student may ask about a course before the client has added a
+ * college that teaches it, and that enquiry is still worth having.
+ */
+export const getAllCourseOptions = cache(
+  async (locale: string): Promise<FilterOption[]> => {
+    const courses = await db.course.findMany({
+      orderBy: { sortOrder: "asc" },
+      select: {
+        slug: true,
+        translations: { select: { locale: true, name: true } },
+      },
+    });
+
+    return courses
+      .map((course) => ({
+        value: course.slug,
+        label: pickTranslation(course.translations, locale)?.name ?? "",
+      }))
+      .filter((option) => option.label);
   },
 );
