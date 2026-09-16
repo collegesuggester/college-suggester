@@ -67,8 +67,22 @@ describe("seeded menus", () => {
 
   it("only shows links whose page is built, so the menu has no dead links", async () => {
     const visible = await readMenu("header", "en");
+    // Each step that finishes a page switches its link on; the rest wait.
     expect(buildMenuTree(visible, "en")).toEqual([
       { id: expect.any(String), href: "/", label: "Home", children: [] },
+      {
+        id: expect.any(String),
+        href: "/universities",
+        label: "Universities",
+        children: [],
+      },
+    ]);
+  });
+
+  it("switches a link on in every menu it appears in", async () => {
+    const footer = await readMenu("footer_quick_links", "en");
+    expect(buildMenuTree(footer, "en").map((link) => link.href)).toEqual([
+      "/universities",
     ]);
   });
 

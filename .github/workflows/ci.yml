@@ -100,6 +100,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx prisma migrate deploy
       - run: npm run db:seed
+      # Sample colleges, so the catalogue pages have something to show.
+      - run: npm run db:fixtures
       - run: npm run build
       - run: npx playwright test # build already done above
       - uses: actions/upload-artifact@v7

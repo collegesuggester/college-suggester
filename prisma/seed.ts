@@ -288,6 +288,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/universities",
+      live: true,
       labels: {
         en: "Universities",
         hi: "यूनिवर्सिटी",
@@ -339,6 +340,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
   footer_quick_links: [
     {
       url: "/universities",
+      live: true,
       labels: {
         en: "Universities",
         hi: "यूनिवर्सिटी",

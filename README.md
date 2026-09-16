@@ -95,20 +95,34 @@ Then copy `.env.example` to `.env`, put the password in `DATABASE_URL`, and:
 ```bash
 npm run db:migrate   # apply migrations (prisma migrate dev)
 npm run db:seed      # starting data; safe to re-run, never overwrites admin edits
+npm run db:fixtures  # sample colleges for development and the browser tests
 npm run db:studio    # browse the tables in your browser (Prisma Studio)
 ```
 
-| What                       | Where                                                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Tables                     | `prisma/schema.prisma` (config: `prisma7.config.ts`)                                                                        |
-| Versioned changes          | `prisma/migrations/`. Database-enforced rules (CHECK constraints) are hand-written at the end of the migration SQL          |
-| Starting data              | `prisma/seed.ts`, reading `data/catalogue.json` + `data/starter-universities.json` (the same files the Excel templates use) |
-| Using the database in code | `import { db } from "@/lib/db"`: server-only (the build fails if it reaches browser code)                                   |
+| What                       | Where                                                                                                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tables                     | `prisma/schema.prisma` (config: `prisma7.config.ts`)                                                                                                                                                            |
+| Versioned changes          | `prisma/migrations/`. Database-enforced rules (CHECK constraints) are hand-written at the end of the migration SQL                                                                                              |
+| Starting data              | `prisma/seed.ts`, reading `data/catalogue.json` + `data/starter-universities.json` (the same files the Excel templates use)                                                                                     |
+| Sample colleges            | `prisma/fixtures.ts` — four **invented** colleges (slugs start `test-`) so the catalogue pages have something to show. Never runs against production, and no real college is ever shown with figures we made up |
+| Using the database in code | `import { db } from "@/lib/db"`: server-only (the build fails if it reaches browser code)                                                                                                                       |
 
 Rules:
 
 - **Never change a database by hand.** Every change is a migration in a pull request. CI fails if `schema.prisma` and the migrations disagree.
 - `npm run test:db` wipes and rebuilds only a database whose name ends in `_test`. Prisma blocks `migrate reset` when an AI assistant runs it until the user explicitly agrees.
+
+### Catalogue pages
+
+| What                            | Where                                                                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search, state and city listings | `src/app/[locale]/universities/` — all three share `UniversityListPage`                                                                                                             |
+| The URL is the filter           | `src/lib/catalogue/university-filters.ts`: every filter lives in the query string, so a result list can be shared and crawled (SRCH-06). Unknown values are ignored, never rejected |
+| Reading the catalogue           | `src/lib/catalogue/universities.ts` — only `live` rows, ever                                                                                                                        |
+| Ordering and paging             | `src/lib/catalogue/university-list.ts` (pure): unknown ranks and fees always sort last                                                                                              |
+| Money and names                 | `src/lib/catalogue/format.ts` (pure): lakh / crore, Indian digit grouping, English fallback for translated place names                                                              |
+
+A search loads the matching rows and finishes the work (cheapest fee, ordering, paging) in memory — right for a catalogue of about 100 colleges, and capped so it can't grow quietly. Filtered lists are `noindex` with a canonical pointing at the plain list, so filter combinations don't compete with each other in search results.
 
 ### Stack and version decisions
 

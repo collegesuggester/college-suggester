@@ -1,0 +1,661 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { slugify } from "@/lib/slug";
+
+import { formatLocation, localizedName } from "./format";
+import {
+  type AdmissionStatusFilter,
+  type UniversityFilters,
+  type UniversityTypeFilter,
+  toDbValue,
+  toUrlValue,
+} from "./university-filters";
+import { paginate, type Page, sortUniversities } from "./university-list";
+
+/** The hostel values the database stores, as the page shows them. */
+export type HostelKind = "both" | "boys" | "girls" | "none";
+
+/** Enum values as they appear in message keys (dashes, not underscores). */
+export type NaacGradeKey =
+  | "a-plus-plus"
+  | "a-plus"
+  | "a"
+  | "b-plus-plus"
+  | "b-plus"
+  | "b"
+  | "c"
+  | "not-accredited";
+
+export type DateEventKey =
+  | "application-start"
+  | "application-last-date"
+  | "entrance-exam"
+  | "result"
+  | "counselling"
+  | "fee-last-date"
+  | "classes-start"
+  | "other";
+
+/**
+ * Reading the university catalogue (SRCH-01…06, UNI-01…02).
+ *
+ * Only `live` rows are ever returned: a university the client is still filling
+ * in is invisible to visitors, and so is a course row they haven't published
+ * (ADM-10).
+ *
+ * The catalogue is about 100 colleges, so a search loads the matching rows and
+ * finishes the work — cheapest fee, ordering, paging — in memory. That keeps
+ * one readable query instead of hand-written SQL, and the cap below stops it
+ * growing quietly. Past a few thousand colleges this moves into the database
+ * (docs/02 §7.2 names Meilisearch for that day).
+ */
+const MAX_MATCHES = 500;
+
+/** Prisma Decimal columns come back as objects; cards want plain numbers. */
+function num(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export type UniversityCard = {
+  slug: string;
+  name: string;
+  shortName: string | null;
+  type: UniversityTypeFilter;
+  location: string;
+  city: string;
+  state: string;
+  overviewShort: string | null;
+  popularCourses: string[];
+  feeMin: number | null;
+  feeMax: number | null;
+  minPercent: number | null;
+  admissionStatus: AdmissionStatusFilter | null;
+  placementPercent: number | null;
+  averagePackageLpa: number | null;
+  hostel: HostelKind | null;
+  nirfRank: number | null;
+};
+
+/** Live universities, with just enough of each course row to build a card. */
+const cardSelect = {
+  slug: true,
+  name: true,
+  shortName: true,
+  type: true,
+  nirfRank: true,
+  hostel: true,
+  admissionStatus: true,
+  placementPercent: true,
+  averagePackageLpa: true,
+  city: { select: { nameI18n: true } },
+  state: { select: { nameI18n: true } },
+  translations: { select: { locale: true, overviewShort: true } },
+  courses: {
+    where: { visibility: "live" as const },
+    select: {
+      totalFee: true,
+      minPercentGeneral: true,
+      isPopular: true,
+      course: {
+        select: {
+          slug: true,
+          translations: { select: { locale: true, name: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.UniversitySelect;
+
+type UniversityRow = Prisma.UniversityGetPayload<{ select: typeof cardSelect }>;
+
+/** The visitor's language, falling back to English (I18N-06). */
+function pickTranslation<T extends { locale: string }>(
+  translations: T[],
+  locale: string,
+): T | undefined {
+  return (
+    translations.find((row) => row.locale === locale) ??
+    translations.find((row) => row.locale === "en")
+  );
+}
+
+function toCard(row: UniversityRow, locale: string): UniversityCard {
+  const fees = row.courses
+    .map((course) => course.totalFee)
+    .filter((fee): fee is number => typeof fee === "number");
+
+  const percents = row.courses
+    .map((course) => num(course.minPercentGeneral))
+    .filter((percent): percent is number => percent !== null);
+
+  // Courses the client marked popular; otherwise just the first few offered.
+  const popular = row.courses.filter((course) => course.isPopular);
+  const shown = (popular.length > 0 ? popular : row.courses).slice(0, 3);
+
+  const city = localizedName(row.city.nameI18n, locale);
+  const state = localizedName(row.state.nameI18n, locale);
+
+  return {
+    slug: row.slug,
+    name: row.name,
+    shortName: row.shortName,
+    type: toUrlValue(row.type) as UniversityTypeFilter,
+    city,
+    state,
+    location: formatLocation(city, state),
+    overviewShort:
+      pickTranslation(row.translations, locale)?.overviewShort ?? null,
+    popularCourses: shown
+      .map(
+        (course) =>
+          pickTranslation(course.course.translations, locale)?.name ?? "",
+      )
+      .filter(Boolean),
+    feeMin: fees.length > 0 ? Math.min(...fees) : null,
+    feeMax: fees.length > 0 ? Math.max(...fees) : null,
+    minPercent: percents.length > 0 ? Math.min(...percents) : null,
+    admissionStatus: row.admissionStatus
+      ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
+      : null,
+    placementPercent: num(row.placementPercent),
+    averagePackageLpa: num(row.averagePackageLpa),
+    hostel: row.hostel,
+    nirfRank: row.nirfRank,
+  };
+}
+
+const FEE_BAND_LIMITS: Record<string, { min?: number; max?: number }> = {
+  "under-1l": { max: 100_000 },
+  "1l-3l": { min: 100_000, max: 300_000 },
+  "3l-5l": { min: 300_000, max: 500_000 },
+  "above-5l": { min: 500_000 },
+};
+
+const RANK_BAND_LIMITS: Record<string, number | null> = {
+  "top-100": 100,
+  "top-200": 200,
+  ranked: null, // any NIRF rank at all
+};
+
+/** Turns the URL's filters into one Prisma query. */
+function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
+  const where: Prisma.UniversityWhereInput = { visibility: "live" };
+  const and: Prisma.UniversityWhereInput[] = [];
+
+  if (filters.state) where.state = { slug: filters.state };
+  if (filters.city) where.city = { slug: filters.city };
+  if (filters.type) {
+    where.type = toDbValue(filters.type) as Prisma.UniversityWhereInput["type"];
+  }
+
+  if (filters.status) {
+    where.admissionStatus = toDbValue(
+      filters.status,
+    ) as Prisma.UniversityWhereInput["admissionStatus"];
+  }
+
+  if (filters.placement) {
+    where.placementPercent = { gte: Number(filters.placement) };
+  }
+
+  if (filters.rank) {
+    const limit = RANK_BAND_LIMITS[filters.rank];
+    where.nirfRank = limit === null ? { not: null } : { lte: limit };
+  }
+
+  // "No hostel" means we know there is none — an unknown is never guessed either way.
+  if (filters.hostel === "yes")
+    where.hostel = { in: ["both", "boys", "girls"] };
+  if (filters.hostel === "no") where.hostel = "none";
+
+  if (filters.course) {
+    and.push({
+      courses: {
+        some: { visibility: "live", course: { slug: filters.course } },
+      },
+    });
+  }
+
+  if (filters.fee) {
+    const band = FEE_BAND_LIMITS[filters.fee];
+    if (band) {
+      and.push({
+        courses: {
+          some: {
+            visibility: "live",
+            totalFee: {
+              ...(band.min === undefined ? {} : { gte: band.min }),
+              ...(band.max === undefined ? {} : { lt: band.max }),
+            },
+          },
+        },
+      });
+    }
+  }
+
+  if (filters.q) {
+    const text = filters.q;
+    const asSlug = slugify(text);
+    const matches: Prisma.UniversityWhereInput[] = [
+      { name: { contains: text, mode: "insensitive" } },
+      { shortName: { contains: text, mode: "insensitive" } },
+      {
+        courses: {
+          some: {
+            visibility: "live",
+            course: {
+              translations: {
+                some: { name: { contains: text, mode: "insensitive" } },
+              },
+            },
+          },
+        },
+      },
+    ];
+    // Place names are searched through their slug, which is language-independent.
+    if (asSlug) {
+      matches.push(
+        { city: { slug: { contains: asSlug } } },
+        { state: { slug: { contains: asSlug } } },
+      );
+    }
+    and.push({ OR: matches });
+  }
+
+  if (and.length > 0) where.AND = and;
+  return where;
+}
+
+/** One page of search results, already sorted (SRCH-01…06). */
+export const searchUniversities = cache(
+  async (
+    filters: UniversityFilters,
+    locale: string,
+  ): Promise<Page<UniversityCard>> => {
+    const rows = await db.university.findMany({
+      where: whereFrom(filters),
+      select: cardSelect,
+      take: MAX_MATCHES,
+    });
+
+    const cards = rows.map((row) => toCard(row, locale));
+    return paginate(sortUniversities(cards, filters.sort), filters.page);
+  },
+);
+
+export type FilterOption = { value: string; label: string };
+
+export type FilterOptions = {
+  states: FilterOption[];
+  cities: FilterOption[];
+  courses: FilterOption[];
+};
+
+/**
+ * The choices the filter panel offers.
+ *
+ * Only values that would actually return something: an empty filter is a dead
+ * end for the visitor. Cities narrow to the chosen state, which is what makes
+ * the State → City pair usable.
+ */
+export const getFilterOptions = cache(
+  async (locale: string, stateSlug: string | null): Promise<FilterOptions> => {
+    const hasLiveUniversity = { some: { visibility: "live" as const } };
+
+    const [states, cities, courses] = await Promise.all([
+      db.state.findMany({
+        where: { universities: hasLiveUniversity },
+        select: { slug: true, nameI18n: true },
+      }),
+      db.city.findMany({
+        where: {
+          universities: hasLiveUniversity,
+          ...(stateSlug ? { state: { slug: stateSlug } } : {}),
+        },
+        select: { slug: true, nameI18n: true },
+      }),
+      db.course.findMany({
+        where: {
+          universityCourses: {
+            some: {
+              visibility: "live",
+              university: { visibility: "live" },
+            },
+          },
+        },
+        select: {
+          slug: true,
+          translations: { select: { locale: true, name: true } },
+        },
+      }),
+    ]);
+
+    const byLabel = (a: FilterOption, b: FilterOption) =>
+      a.label.localeCompare(b.label, locale);
+
+    return {
+      states: states
+        .map((state) => ({
+          value: state.slug,
+          label: localizedName(state.nameI18n, locale),
+        }))
+        .filter((option) => option.label)
+        .sort(byLabel),
+      cities: cities
+        .map((city) => ({
+          value: city.slug,
+          label: localizedName(city.nameI18n, locale),
+        }))
+        .filter((option) => option.label)
+        .sort(byLabel),
+      courses: courses
+        .map((course) => ({
+          value: course.slug,
+          label: pickTranslation(course.translations, locale)?.name ?? "",
+        }))
+        .filter((option) => option.label)
+        .sort(byLabel),
+    };
+  },
+);
+
+export type UniversityCourseRow = {
+  courseSlug: string;
+  name: string;
+  specialisation: string;
+  durationYears: number | null;
+  mode: string;
+  totalFee: number;
+  feePerYear: number | null;
+  minPercentGeneral: number | null;
+  minPercentReserved: number | null;
+  requiredSubjects: string | null;
+  eligibilityText: string | null;
+  feeNotes: string | null;
+  seats: number | null;
+  applicationFee: number | null;
+  applicationLastDate: Date | null;
+  admissionStatus: AdmissionStatusFilter | null;
+  exams: string[];
+};
+
+export type UniversityDetail = {
+  slug: string;
+  name: string;
+  shortName: string | null;
+  type: UniversityTypeFilter;
+  establishedYear: number | null;
+  location: string;
+  city: string;
+  state: string;
+  citySlug: string;
+  stateSlug: string;
+  address: string | null;
+  websiteUrl: string;
+  approvals: string[];
+  naacGrade: NaacGradeKey | null;
+  nirfRank: number | null;
+  nirfCategory: string | null;
+  nirfYear: number | null;
+  campusAcres: number | null;
+  hostel: HostelKind | null;
+  hostelFeeMin: number | null;
+  hostelFeeMax: number | null;
+  admissionStatus: AdmissionStatusFilter | null;
+  placementYear: number | null;
+  placementPercent: number | null;
+  highestPackageLpa: number | null;
+  averagePackageLpa: number | null;
+  medianPackageLpa: number | null;
+  topRecruiters: string[];
+  overviewShort: string | null;
+  about: string | null;
+  highlights: string[];
+  facilities: string[];
+  admissionProcess: string | null;
+  otherRankings: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  courses: UniversityCourseRow[];
+  importantDates: {
+    event: DateEventKey;
+    date: Date;
+    isTentative: boolean;
+    notes: string | null;
+  }[];
+  scholarships: {
+    name: string;
+    criteria: string;
+    benefit: string;
+    applicableCourses: string | null;
+    howToApply: string | null;
+  }[];
+  faqs: { question: string; answer: string }[];
+};
+
+/**
+ * Everything one university page shows (UNI-01, UNI-02).
+ *
+ * Returns null for an unknown or still-hidden university, and the page turns
+ * that into a 404. Sections with nothing in them come back empty so the page
+ * can leave them out rather than showing an empty heading.
+ */
+export const getUniversityBySlug = cache(
+  async (slug: string, locale: string): Promise<UniversityDetail | null> => {
+    const translationsIn = {
+      where: { locale: { in: [locale, "en"] } },
+    };
+
+    const row = await db.university.findFirst({
+      where: { slug, visibility: "live" },
+      select: {
+        slug: true,
+        name: true,
+        shortName: true,
+        type: true,
+        establishedYear: true,
+        address: true,
+        websiteUrl: true,
+        approvals: true,
+        naacGrade: true,
+        nirfRank: true,
+        nirfCategory: true,
+        nirfYear: true,
+        campusAcres: true,
+        hostel: true,
+        hostelFeeMin: true,
+        hostelFeeMax: true,
+        admissionStatus: true,
+        placementYear: true,
+        placementPercent: true,
+        highestPackageLpa: true,
+        averagePackageLpa: true,
+        medianPackageLpa: true,
+        topRecruiters: true,
+        city: { select: { slug: true, nameI18n: true } },
+        state: { select: { slug: true, nameI18n: true } },
+        translations: { ...translationsIn },
+        courses: {
+          where: { visibility: "live" },
+          orderBy: [{ isPopular: "desc" }, { totalFee: "asc" }],
+          select: {
+            specialisation: true,
+            durationYears: true,
+            mode: true,
+            totalFee: true,
+            feePerYear: true,
+            minPercentGeneral: true,
+            minPercentReserved: true,
+            requiredSubjects: true,
+            seats: true,
+            applicationFee: true,
+            applicationLastDate: true,
+            admissionStatus: true,
+            course: {
+              select: {
+                slug: true,
+                translations: { select: { locale: true, name: true } },
+              },
+            },
+            translations: { ...translationsIn },
+            exams: {
+              select: { entranceExam: { select: { name: true } } },
+            },
+          },
+        },
+        importantDates: {
+          orderBy: { date: "asc" },
+          select: {
+            event: true,
+            date: true,
+            isTentative: true,
+            translations: { ...translationsIn },
+          },
+        },
+        scholarships: {
+          orderBy: { sortOrder: "asc" },
+          select: { translations: { ...translationsIn } },
+        },
+        faqs: {
+          where: { visibility: "live" },
+          orderBy: { sortOrder: "asc" },
+          select: { translations: { ...translationsIn } },
+        },
+      },
+    });
+
+    if (!row) return null;
+
+    const text = pickTranslation(row.translations, locale);
+    const city = localizedName(row.city.nameI18n, locale);
+    const state = localizedName(row.state.nameI18n, locale);
+
+    return {
+      slug: row.slug,
+      name: row.name,
+      shortName: row.shortName,
+      type: toUrlValue(row.type) as UniversityTypeFilter,
+      establishedYear: row.establishedYear,
+      city,
+      state,
+      citySlug: row.city.slug,
+      stateSlug: row.state.slug,
+      location: formatLocation(city, state),
+      address: row.address,
+      websiteUrl: row.websiteUrl,
+      approvals: row.approvals,
+      naacGrade: row.naacGrade
+        ? (toUrlValue(row.naacGrade) as NaacGradeKey)
+        : null,
+      nirfRank: row.nirfRank,
+      nirfCategory: row.nirfCategory,
+      nirfYear: row.nirfYear,
+      campusAcres: num(row.campusAcres),
+      hostel: row.hostel,
+      hostelFeeMin: row.hostelFeeMin,
+      hostelFeeMax: row.hostelFeeMax,
+      admissionStatus: row.admissionStatus
+        ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
+        : null,
+      placementYear: row.placementYear,
+      placementPercent: num(row.placementPercent),
+      highestPackageLpa: num(row.highestPackageLpa),
+      averagePackageLpa: num(row.averagePackageLpa),
+      medianPackageLpa: num(row.medianPackageLpa),
+      topRecruiters: row.topRecruiters,
+      overviewShort: text?.overviewShort ?? null,
+      about: text?.about ?? null,
+      highlights: text?.highlights ?? [],
+      facilities: text?.facilities ?? [],
+      admissionProcess: text?.admissionProcess ?? null,
+      otherRankings: text?.otherRankings ?? null,
+      seoTitle: text?.seoTitle ?? null,
+      seoDescription: text?.seoDescription ?? null,
+      courses: row.courses.map((course) => {
+        const courseText = pickTranslation(course.translations, locale);
+        return {
+          courseSlug: course.course.slug,
+          name: pickTranslation(course.course.translations, locale)?.name ?? "",
+          specialisation: course.specialisation,
+          durationYears: num(course.durationYears),
+          mode: toUrlValue(course.mode),
+          totalFee: course.totalFee,
+          feePerYear: course.feePerYear,
+          minPercentGeneral: num(course.minPercentGeneral),
+          minPercentReserved: num(course.minPercentReserved),
+          requiredSubjects: course.requiredSubjects,
+          eligibilityText: courseText?.eligibilityText ?? null,
+          feeNotes: courseText?.feeNotes ?? null,
+          seats: course.seats,
+          applicationFee: course.applicationFee,
+          applicationLastDate: course.applicationLastDate,
+          admissionStatus: course.admissionStatus
+            ? (toUrlValue(course.admissionStatus) as AdmissionStatusFilter)
+            : null,
+          exams: course.exams.map((link) => link.entranceExam.name),
+        };
+      }),
+      importantDates: row.importantDates.map((date) => ({
+        event: toUrlValue(date.event) as DateEventKey,
+        date: date.date,
+        isTentative: date.isTentative,
+        notes: pickTranslation(date.translations, locale)?.notes ?? null,
+      })),
+      scholarships: row.scholarships
+        .map((scholarship) => pickTranslation(scholarship.translations, locale))
+        .filter((translation) => translation !== undefined)
+        .map((translation) => ({
+          name: translation.name,
+          criteria: translation.criteria,
+          benefit: translation.benefit,
+          applicableCourses: translation.applicableCourses,
+          howToApply: translation.howToApply,
+        })),
+      faqs: row.faqs
+        .map((faq) => pickTranslation(faq.translations, locale))
+        .filter((translation) => translation !== undefined)
+        .map((translation) => ({
+          question: translation.question,
+          answer: translation.answer,
+        })),
+    };
+  },
+);
+
+/** Every live university slug — used to link and to build sitemaps later. */
+export const getLiveUniversitySlugs = cache(async (): Promise<string[]> => {
+  const rows = await db.university.findMany({
+    where: { visibility: "live" },
+    select: { slug: true },
+  });
+  return rows.map((row) => row.slug);
+});
+
+/** A state or city listing page's own name, or null when the slug is unknown. */
+export const getPlaceName = cache(
+  async (
+    kind: "state" | "city",
+    slug: string,
+    locale: string,
+  ): Promise<string | null> => {
+    const row =
+      kind === "state"
+        ? await db.state.findUnique({
+            where: { slug },
+            select: { nameI18n: true },
+          })
+        : await db.city.findUnique({
+            where: { slug },
+            select: { nameI18n: true },
+          });
+
+    if (!row) return null;
+    return localizedName(row.nameI18n, locale) || null;
+  },
+);

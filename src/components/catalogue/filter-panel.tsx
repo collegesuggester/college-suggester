@@ -1,0 +1,223 @@
+import { useTranslations } from "next-intl";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import type { FilterOptions } from "@/lib/catalogue/universities";
+import {
+  ADMISSION_STATUSES,
+  activeFilterCount,
+  FEE_BANDS,
+  HOSTEL_CHOICES,
+  PLACEMENT_BANDS,
+  RANK_BANDS,
+  SORT_OPTIONS,
+  UNIVERSITY_TYPES,
+  type UniversityFilters,
+} from "@/lib/catalogue/university-filters";
+
+const fieldClasses =
+  "min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-[15px] text-gray-800 focus:border-primary-500";
+
+const labelClasses = "block text-sm font-medium text-gray-700";
+
+function Field({
+  label,
+  name,
+  value,
+  anyLabel,
+  options,
+}: {
+  label: string;
+  name: string;
+  value: string | null;
+  anyLabel: string;
+  options: { value: string; label: string }[];
+}) {
+  if (options.length === 0) return null;
+
+  return (
+    <div>
+      <label className={labelClasses} htmlFor={`filter-${name}`}>
+        {label}
+      </label>
+      <select
+        id={`filter-${name}`}
+        name={name}
+        defaultValue={value ?? ""}
+        className={`${fieldClasses} mt-1`}
+      >
+        <option value="">{anyLabel}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/**
+ * Search box, the nine filters (SRCH-02) and sorting.
+ *
+ * A plain GET form: it works before JavaScript loads, every choice ends up in
+ * the address bar (SRCH-06), and the back button behaves the way people expect.
+ * On phones it collapses into a native disclosure so the results stay in view.
+ */
+export function FilterPanel({
+  filters,
+  options,
+  basePath = "/universities",
+}: {
+  filters: UniversityFilters;
+  options: FilterOptions;
+  basePath?: string;
+}) {
+  const t = useTranslations("Universities");
+  const tc = useTranslations("Catalogue");
+  const count = activeFilterCount(filters);
+
+  const band = <T extends string>(
+    values: readonly T[],
+    translate: (value: T) => string,
+  ) => values.map((value) => ({ value, label: translate(value) }));
+
+  return (
+    <form
+      action={basePath}
+      method="get"
+      className="rounded-lg border border-gray-200 bg-surface-alt p-4"
+    >
+      <div>
+        <label className={labelClasses} htmlFor="filter-q">
+          {t("searchLabel")}
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id="filter-q"
+            type="search"
+            name="q"
+            defaultValue={filters.q}
+            placeholder={t("searchPlaceholder")}
+            className={fieldClasses}
+          />
+          <button
+            type="submit"
+            className={buttonVariants({ className: "shrink-0" })}
+          >
+            {t("searchLabel")}
+          </button>
+        </div>
+      </div>
+
+      {/*
+       * Open on every screen: a closed <details> can't be forced open by CSS on
+       * desktop, and hiding the filters behind a tap is only worth it once the
+       * mobile bottom sheet arrives with the JavaScript-enhanced filters.
+       */}
+      <details className="group mt-4" open>
+        <summary className="cursor-pointer list-none text-sm font-semibold text-primary-700 lg:hidden [&::-webkit-details-marker]:hidden">
+          {count > 0 ? t("filtersWithCount", { count }) : t("filters")}
+        </summary>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <Field
+            label={t("state")}
+            name="state"
+            value={filters.state}
+            anyLabel={t("any")}
+            options={options.states}
+          />
+          <Field
+            label={t("city")}
+            name="city"
+            value={filters.city}
+            anyLabel={t("any")}
+            options={options.cities}
+          />
+          <Field
+            label={t("course")}
+            name="course"
+            value={filters.course}
+            anyLabel={t("any")}
+            options={options.courses}
+          />
+          <Field
+            label={t("type")}
+            name="type"
+            value={filters.type}
+            anyLabel={t("any")}
+            options={band(UNIVERSITY_TYPES, (value) =>
+              tc(`universityType.${value}`),
+            )}
+          />
+          <Field
+            label={t("fee")}
+            name="fee"
+            value={filters.fee}
+            anyLabel={t("any")}
+            options={band(FEE_BANDS, (value) => t(`feeBand.${value}`))}
+          />
+          <Field
+            label={t("ranking")}
+            name="rank"
+            value={filters.rank}
+            anyLabel={t("any")}
+            options={band(RANK_BANDS, (value) => t(`rankBand.${value}`))}
+          />
+          <Field
+            label={t("placement")}
+            name="placement"
+            value={filters.placement}
+            anyLabel={t("any")}
+            options={band(PLACEMENT_BANDS, (value) =>
+              t(`placementBand.${value}`),
+            )}
+          />
+          <Field
+            label={t("hostelFilter")}
+            name="hostel"
+            value={filters.hostel}
+            anyLabel={t("any")}
+            options={band(HOSTEL_CHOICES, (value) =>
+              t(`hostelChoice.${value}`),
+            )}
+          />
+          <Field
+            label={t("status")}
+            name="status"
+            value={filters.status}
+            anyLabel={t("any")}
+            options={band(ADMISSION_STATUSES, (value) =>
+              tc(`admissionStatus.${value}`),
+            )}
+          />
+          <Field
+            label={t("sort")}
+            name="sort"
+            value={filters.sort}
+            anyLabel={t("sortOptions.recommended")}
+            options={band(
+              SORT_OPTIONS.filter((option) => option !== "recommended"),
+              (value) => t(`sortOptions.${value}`),
+            )}
+          />
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button type="submit" className={buttonVariants()}>
+            {t("apply")}
+          </button>
+          {count > 0 && (
+            <Link
+              href={basePath}
+              className="min-h-11 content-center text-sm font-medium text-primary-700 underline underline-offset-4"
+            >
+              {t("clearAll")}
+            </Link>
+          )}
+        </div>
+      </details>
+    </form>
+  );
+}
