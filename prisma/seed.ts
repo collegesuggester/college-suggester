@@ -5,7 +5,8 @@
  * so seeding never duplicates rows and never overwrites anything an admin edited.
  *
  * - Every environment: languages, states/UTs, course categories, courses (English),
- *   entrance exams, the 4 plans, homepage section list, default site settings.
+ *   entrance exams, the 4 plans, homepage section list, header and footer menus,
+ *   default site settings.
  * - Development / staging only: the 10 starter universities, always HIDDEN (ADM-10).
  *   On production they arrive through the client's University Data Template import.
  */
@@ -260,6 +261,230 @@ async function seedHomepageSections() {
   }
 }
 
+/**
+ * Header and footer menus (ADM-05). The client can rename, reorder, hide or
+ * remove any of these in the admin panel.
+ *
+ * `isVisible: false` marks a link whose page is still being built: the menu
+ * shows it the day the page exists and never links to a missing page in the
+ * meantime.
+ *
+ * Labels for hi / bn / or are machine-drafted and need a native review, like
+ * the fixed UI text in messages/ (messages/README.md).
+ */
+type SeedMenuItem = {
+  url: string;
+  labels: Record<string, string>;
+  /** Left out for links whose page is not built yet. */
+  live?: true;
+};
+
+const MENUS: Record<string, SeedMenuItem[]> = {
+  header: [
+    {
+      url: "/",
+      live: true,
+      labels: { en: "Home", hi: "होम", bn: "হোম", or: "ହୋମ" },
+    },
+    {
+      url: "/universities",
+      labels: {
+        en: "Universities",
+        hi: "यूनिवर्सिटी",
+        bn: "বিশ্ববিদ্যালয়",
+        or: "ବିଶ୍ୱବିଦ୍ୟାଳୟ",
+      },
+    },
+    {
+      url: "/courses",
+      labels: {
+        en: "Courses",
+        hi: "कोर्स",
+        bn: "কোর্স",
+        or: "ପାଠ୍ୟକ୍ରମ",
+      },
+    },
+    {
+      url: "/compare",
+      labels: {
+        en: "Compare",
+        hi: "तुलना करें",
+        bn: "তুলনা করুন",
+        or: "ତୁଳନା କରନ୍ତୁ",
+      },
+    },
+    {
+      url: "/college-finder",
+      labels: {
+        en: "College Finder",
+        hi: "कॉलेज फाइंडर",
+        bn: "কলেজ ফাইন্ডার",
+        or: "କଲେଜ ଫାଇଣ୍ଡର",
+      },
+    },
+    {
+      url: "/admission-2026",
+      labels: {
+        en: "Admission 2026",
+        hi: "एडमिशन 2026",
+        bn: "ভর্তি 2026",
+        or: "ନାମଲେଖା 2026",
+      },
+    },
+    {
+      url: "/plans",
+      labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
+    },
+  ],
+  footer_quick_links: [
+    {
+      url: "/universities",
+      labels: {
+        en: "Universities",
+        hi: "यूनिवर्सिटी",
+        bn: "বিশ্ববিদ্যালয়",
+        or: "ବିଶ୍ୱବିଦ୍ୟାଳୟ",
+      },
+    },
+    {
+      url: "/courses",
+      labels: { en: "Courses", hi: "कोर्स", bn: "কোর্স", or: "ପାଠ୍ୟକ୍ରମ" },
+    },
+    {
+      url: "/compare",
+      labels: {
+        en: "Compare colleges",
+        hi: "कॉलेज की तुलना",
+        bn: "কলেজ তুলনা",
+        or: "କଲେଜ ତୁଳନା",
+      },
+    },
+    {
+      url: "/college-finder",
+      labels: {
+        en: "College Finder",
+        hi: "कॉलेज फाइंडर",
+        bn: "কলেজ ফাইন্ডার",
+        or: "କଲେଜ ଫାଇଣ୍ଡର",
+      },
+    },
+    {
+      url: "/plans",
+      labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
+    },
+  ],
+  footer_important: [
+    {
+      url: "/about",
+      labels: {
+        en: "About us",
+        hi: "हमारे बारे में",
+        bn: "আমাদের সম্পর্কে",
+        or: "ଆମ ବିଷୟରେ",
+      },
+    },
+    {
+      url: "/admission-2026",
+      labels: {
+        en: "Admission 2026",
+        hi: "एडमिशन 2026",
+        bn: "ভর্তি 2026",
+        or: "ନାମଲେଖା 2026",
+      },
+    },
+    {
+      url: "/privacy-policy",
+      labels: {
+        en: "Privacy Policy",
+        hi: "प्राइवेसी पॉलिसी",
+        bn: "গোপনীয়তা নীতি",
+        or: "ଗୋପନୀୟତା ନୀତି",
+      },
+    },
+    {
+      url: "/terms",
+      labels: {
+        en: "Terms & Conditions",
+        hi: "नियम एवं शर्तें",
+        bn: "শর্তাবলী",
+        or: "ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ",
+      },
+    },
+  ],
+  footer_support: [
+    {
+      url: "/contact",
+      labels: {
+        en: "Contact us",
+        hi: "संपर्क करें",
+        bn: "যোগাযোগ করুন",
+        or: "ଯୋଗାଯୋଗ କରନ୍ତୁ",
+      },
+    },
+    {
+      url: "/refund-policy",
+      labels: {
+        en: "Refund & Cancellation",
+        hi: "रिफंड और कैंसिलेशन",
+        bn: "রিফান্ড ও বাতিলকরণ",
+        or: "ରିଫଣ୍ଡ ଓ ବାତିଲ",
+      },
+    },
+    {
+      url: "/disclaimer",
+      labels: {
+        en: "Disclaimer",
+        hi: "डिस्क्लेमर",
+        bn: "দাবিত্যাগ",
+        or: "ଦାବିତ୍ୟାଗ",
+      },
+    },
+    {
+      url: "/join-as-partner",
+      labels: {
+        en: "Join as Partner",
+        hi: "पार्टनर बनें",
+        bn: "পার্টনার হন",
+        or: "ପାର୍ଟନର ହୁଅନ୍ତୁ",
+      },
+    },
+  ],
+};
+
+async function seedMenus() {
+  for (const [key, items] of Object.entries(MENUS)) {
+    const menu = await db.menu.upsert({
+      where: { key },
+      update: {},
+      create: { key },
+    });
+
+    // Menu items have no natural key, so they are only ever created once.
+    // A menu the client has already arranged is never rewritten by a re-seed.
+    const alreadySeeded = await db.menuItem.count({
+      where: { menuId: menu.id },
+    });
+    if (alreadySeeded > 0) continue;
+
+    for (const [index, item] of items.entries()) {
+      await db.menuItem.create({
+        data: {
+          menuId: menu.id,
+          url: item.url,
+          sortOrder: index,
+          isVisible: item.live ?? false,
+          translations: {
+            create: Object.entries(item.labels).map(([locale, label]) => ({
+              locale,
+              label,
+            })),
+          },
+        },
+      });
+    }
+  }
+}
+
 async function seedSiteSettings() {
   const settings: Record<string, unknown> = {
     // Waiting for the client (open question): shown only once filled in.
@@ -335,6 +560,7 @@ async function main() {
   await seedEntranceExams();
   await seedPlans();
   await seedHomepageSections();
+  await seedMenus();
   await seedSiteSettings();
   if (!isProduction) {
     await seedStarterUniversities();
@@ -348,6 +574,8 @@ async function main() {
     entranceExams: await db.entranceExam.count(),
     plans: await db.plan.count(),
     homepageSections: await db.homepageSection.count(),
+    menus: await db.menu.count(),
+    menuItems: await db.menuItem.count(),
     siteSettings: await db.siteSetting.count(),
     cities: await db.city.count(),
     universities: await db.university.count(),

@@ -2,11 +2,37 @@
   "Metadata": {
     "description": "ଶ୍ରେଷ୍ଠ ବିଶ୍ୱବିଦ୍ୟାଳୟ, ପାଠ୍ୟକ୍ରମ, ଫି, ଯୋଗ୍ୟତା ଓ ନାମଲେଖା ମାର୍ଗଦର୍ଶନ, ସବୁ ଗୋଟିଏ ସ୍ଥାନରେ।"
   },
+  "Layout": {
+    "skipToContent": "ମୁଖ୍ୟ ବିଷୟବସ୍ତୁକୁ ଯାଆନ୍ତୁ"
+  },
+  "Header": {
+    "home": "College Suggester — ହୋମ ପେଜ",
+    "mainMenu": "ମୁଖ୍ୟ ମେନୁ",
+    "openMenu": "ମେନୁ ଖୋଲନ୍ତୁ",
+    "closeMenu": "ମେନୁ ବନ୍ଦ କରନ୍ତୁ",
+    "callNow": "ବର୍ତ୍ତମାନ କଲ କରନ୍ତୁ",
+    "whatsApp": "WhatsApp",
+    "login": "ଲଗଇନ",
+    "joinAsPartner": "ପାର୍ଟନର ହୁଅନ୍ତୁ"
+  },
+  "Footer": {
+    "tagline": "ବିଶ୍ୱବିଦ୍ୟାଳୟ ସୂଚନା, ପାଠ୍ୟକ୍ରମ, ଫି ଓ ନାମଲେଖା ମାର୍ଗଦର୍ଶନ, ସବୁ ଗୋଟିଏ ସ୍ଥାନରେ।",
+    "quickLinks": "ଦ୍ରୁତ ଲିଙ୍କ",
+    "important": "ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ",
+    "support": "ସହାୟତା",
+    "joinAsPartner": "ପାର୍ଟନର ହୁଅନ୍ତୁ",
+    "copyright": "© {year} College Suggester. ସମସ୍ତ ଅଧିକାର ସଂରକ୍ଷିତ।"
+  },
+  "StickyBar": {
+    "call": "କଲ",
+    "whatsApp": "WhatsApp"
+  },
   "HomePage": {
     "underConstruction": "ୱେବସାଇଟ୍ ନିର୍ମାଣାଧୀନ ଅଛି।"
   },
   "LanguageSwitcher": {
-    "label": "ଭାଷା ବାଛନ୍ତୁ"
+    "label": "ଭାଷା ବାଛନ୍ତୁ",
+    "current": "ଭାଷା: {language}"
   },
   "NotFound": {
     "title": "ପୃଷ୍ଠା ମିଳିଲା ନାହିଁ",

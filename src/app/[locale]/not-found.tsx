@@ -8,12 +8,12 @@ export default function NotFound() {
   const t = useTranslations("NotFound");
 
   return (
-    <main className="container-page py-24 text-center">
+    <div className="container-page py-24 text-center">
       <h1 className="text-3xl font-bold">{t("title")}</h1>
       <p className="mt-4 text-lg">{t("description")}</p>
       <Link href="/" className={buttonVariants({ className: "mt-8" })}>
         {t("backHome")}
       </Link>
-    </main>
+    </div>
   );
 }

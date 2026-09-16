@@ -32,6 +32,9 @@ async function counts() {
     entranceExams: await db.entranceExam.count(),
     plans: await db.plan.count(),
     homepageSections: await db.homepageSection.count(),
+    menus: await db.menu.count(),
+    menuItems: await db.menuItem.count(),
+    menuItemTranslations: await db.menuItemTranslation.count(),
     starterUniversities: await db.university.count({
       where: { slug: { not: { startsWith: "test-" } } },
     }),
@@ -49,6 +52,9 @@ describe("seed", () => {
       entranceExams: catalogue.entranceExams.length,
       plans: 4,
       homepageSections: 13,
+      menus: 4, // header + three footer columns
+      menuItems: 20,
+      menuItemTranslations: 20 * 4, // every label in all four languages
       starterUniversities: starters.universities.length,
     });
   });
