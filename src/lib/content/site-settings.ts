@@ -8,6 +8,7 @@ import {
   type ContactDetails,
   parseAdmissionYear,
   parseContactDetails,
+  parseMatchThresholds,
 } from "./site-settings-schema";
 
 /**
@@ -46,3 +47,8 @@ export const getAdmissionYear = cache(async (): Promise<number> => {
 });
 
 export type { ContactDetails };
+
+/** The percentage finder's margins, as the client has set them. */
+export const getMatchThresholds = cache(async () => {
+  return parseMatchThresholds(await readSetting("percentage_finder"));
+});

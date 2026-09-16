@@ -171,3 +171,67 @@
     }
   }
 }
+
+/*
+ * Text the client writes in the admin panel (About, Contact, legal pages).
+ * Only the tags the sanitiser allows are styled — see src/lib/content/sanitise-html.ts.
+ */
+@utility prose-page {
+  color: var(--color-gray-700);
+
+  & h2 {
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  & h3,
+  & h4 {
+    margin-block: 1.25rem 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  & p,
+  & ul,
+  & ol,
+  & blockquote,
+  & table {
+    margin-block: 0.75rem;
+  }
+  & ul,
+  & ol {
+    padding-inline-start: 1.25rem;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li {
+    margin-block: 0.25rem;
+  }
+  & a {
+    color: var(--color-primary-700);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & blockquote {
+    border-inline-start: 3px solid var(--color-gray-200);
+    padding-inline-start: 0.75rem;
+    color: var(--color-gray-600);
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--color-gray-200);
+    padding: 0.5rem;
+    text-align: start;
+  }
+  & hr {
+    margin-block: 1.5rem;
+    border-top: 1px solid var(--color-gray-200);
+  }
+}

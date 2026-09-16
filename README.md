@@ -125,6 +125,19 @@ Rules:
 
 A search loads the matching rows and finishes the work (cheapest fee, ordering, paging) in memory — right for a catalogue of about 100 colleges, and capped so it can't grow quietly. Filtered lists are `noindex` with a canonical pointing at the plain list, so filter combinations don't compete with each other in search results.
 
+### Compare, finder, plans and the client's own pages
+
+| What                  | Where                                                                                                                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compare two colleges  | `src/lib/catalogue/compare.ts` (pure) — the address holds both slugs alphabetically, so A-vs-B and B-vs-A are one page; the reverse redirects                                          |
+| Percentage matching   | `src/lib/catalogue/match.ts` (pure) — a course with no cut-off on file is **never** matched, and every result is labelled indicative                                                   |
+| The student's list    | `/college-finder/results?ref=LD-…` — the answers are read back from that student's own lead, so the list survives a refresh and nobody sees results without filling the form           |
+| Plans                 | `src/lib/content/plans.ts` — names, prices and features come from the database (PLAN-01). "Get started" records plan interest until payments ship                                      |
+| About, Contact, legal | `src/lib/content/pages.ts` + the `[...rest]` route. Seeded **hidden and empty on purpose**: legal text is the client's to write, and their footer links stay hidden until they publish |
+| Rich text safety      | `src/lib/content/sanitise-html.ts` — admin-written HTML is sanitised on the way out as well as in                                                                                      |
+
+**Razorpay KYC needs Terms, Privacy, Refund and Contact published** (docs/02 R8), so those four are the ones to chase from the client first.
+
 ### Lead capture
 
 | What                        | Where                                                                                                                                    |

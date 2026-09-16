@@ -41,6 +41,7 @@ export async function EnquirySection({
   searchParams,
   universitySlug,
   planSlug,
+  successPath,
   className,
 }: {
   locale: string;
@@ -49,6 +50,7 @@ export async function EnquirySection({
   searchParams?: Record<string, string | string[] | undefined>;
   universitySlug?: string;
   planSlug?: string;
+  successPath?: string;
   className?: string;
 }) {
   const [consentText, courses] = await Promise.all([
@@ -74,6 +76,7 @@ export async function EnquirySection({
       sourcePage={sourcePage}
       universitySlug={universitySlug}
       planSlug={planSlug}
+      successPath={successPath}
       attribution={attributionFields(searchParams)}
       turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
       className={className}

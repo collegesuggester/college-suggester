@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DEFAULT_MATCH_THRESHOLDS,
   NO_CONTACT_DETAILS,
   parseAdmissionYear,
   parseContactDetails,
+  parseMatchThresholds,
 } from "./site-settings-schema";
 
 describe("parseContactDetails", () => {
@@ -72,4 +74,25 @@ describe("parseAdmissionYear", () => {
       expect(parseAdmissionYear(value, 2026)).toBe(2026);
     },
   );
+});
+
+describe("parseMatchThresholds", () => {
+  it("reads the client's own margins", () => {
+    expect(
+      parseMatchThresholds({ goodMarginPercent: 10, budgetOverrunPercent: 30 }),
+    ).toEqual({ goodMarginPercent: 10, budgetOverrunPercent: 30 });
+  });
+
+  it("uses the agreed defaults when the setting is missing", () => {
+    expect(parseMatchThresholds(undefined)).toEqual(DEFAULT_MATCH_THRESHOLDS);
+    expect(parseMatchThresholds({})).toEqual(DEFAULT_MATCH_THRESHOLDS);
+  });
+
+  it.each([
+    { goodMarginPercent: -1 },
+    { goodMarginPercent: 80 },
+    { budgetOverrunPercent: "lots" },
+  ])("falls back for an impossible margin (%o)", (value) => {
+    expect(parseMatchThresholds(value)).toEqual(DEFAULT_MATCH_THRESHOLDS);
+  });
 });
