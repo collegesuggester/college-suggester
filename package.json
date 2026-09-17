@@ -26,6 +26,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:fixtures": "tsx prisma/fixtures.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
     "db:studio": "prisma studio --port 5555",
     "db:reset": "prisma migrate reset",
     "postinstall": "prisma generate",
@@ -39,6 +40,7 @@
     "*.{json,css,yml,yaml,md}": "prettier --write --cache --ignore-unknown"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.1",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@radix-ui/react-dialog": "^1.1.23",

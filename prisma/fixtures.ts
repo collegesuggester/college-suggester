@@ -13,6 +13,7 @@
  */
 import "dotenv/config";
 
+import { hashPassword } from "../src/lib/auth/password";
 import { createPrismaClient } from "../src/lib/db/client";
 import { slugify, universitySlug } from "../src/lib/slug";
 
@@ -440,6 +441,44 @@ async function fixtures() {
   });
 }
 
+/**
+ * Staff accounts for development and the browser tests.
+ *
+ * Fixed credentials, and only ever here: the real first account is made with
+ * `npm run admin:create`, which generates a password and prints it once. This
+ * script refuses to run against production, so these never reach a live site.
+ */
+const TEST_STAFF = [
+  {
+    email: "admin@example.test",
+    name: "Test Admin",
+    role: "admin",
+    password: "test-admin-password",
+  },
+  {
+    email: "editor@example.test",
+    name: "Test Editor",
+    role: "content_editor",
+    password: "test-editor-password",
+  },
+] as const;
+
+async function fixtureStaff() {
+  for (const person of TEST_STAFF) {
+    const passwordHash = await hashPassword(person.password);
+    await db.user.upsert({
+      where: { email: person.email },
+      update: { passwordHash, status: "active" },
+      create: {
+        email: person.email,
+        name: person.name,
+        role: person.role,
+        passwordHash,
+      },
+    });
+  }
+}
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     throw new Error(
@@ -448,6 +487,7 @@ async function main() {
   }
 
   await fixtures();
+  await fixtureStaff();
 
   console.log("Fixtures loaded:", {
     liveUniversities: await db.university.count({
@@ -456,6 +496,7 @@ async function main() {
     liveCourses: await db.universityCourse.count({
       where: { visibility: "live" },
     }),
+    staffAccounts: await db.user.count(),
   });
 }
 

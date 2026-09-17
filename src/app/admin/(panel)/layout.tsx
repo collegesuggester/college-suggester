@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { signOut } from "@/lib/auth/sign-in-action";
+import { can } from "@/lib/auth/permissions";
+import { getSignedInUser } from "@/lib/auth/session";
+
+/**
+ * The signed-in shell.
+ *
+ * Every page inside this folder is behind it, so there is one place that
+ * decides whether someone is allowed in — a page can't be added later and
+ * accidentally left open. The check runs on the server on every request, not
+ * once at sign-in.
+ */
+export default async function AdminPanelLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const user = await getSignedInUser();
+  if (!user) redirect("/admin/login");
+
+  const links = [
+    can(user.role, "leads.read") && { href: "/admin" as const, label: "Leads" },
+  ].filter((link) => link !== false);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-4 px-4">
+          <Link href="/admin" className="font-heading font-bold text-ink">
+            College Suggester
+          </Link>
+
+          <nav aria-label="Admin sections" className="flex items-center gap-1">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="ms-auto flex items-center gap-3 text-sm">
+            <span className="text-gray-600">
+              {user.name}
+              <span className="ms-2 text-gray-400">
+                {user.role.replace("_", " ")}
+              </span>
+            </span>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-primary-700 hover:bg-primary-50"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+        {children}
+      </main>
+    </div>
+  );
+}
