@@ -125,6 +125,27 @@ Rules:
 
 A search loads the matching rows and finishes the work (cheapest fee, ordering, paging) in memory — right for a catalogue of about 100 colleges, and capped so it can't grow quietly. Filtered lists are `noindex` with a canonical pointing at the plain list, so filter combinations don't compete with each other in search results.
 
+### Admin panel and sign-in
+
+`/admin` is English only and sits outside language routing, so it is never `/hi/admin`.
+
+| What            | Where                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who may do what | `src/lib/auth/permissions.ts` (pure) — one table of roles and capabilities, used by every page and every action                                                                                   |
+| Passwords       | `src/lib/auth/password.ts` — argon2id at OWASP's baseline settings                                                                                                                                |
+| Sessions        | `src/lib/auth/session.ts` — a row in the database, not just a cookie, so suspending an account ends it on the **next request** (PRT-10). The cookie holds a random token; only its hash is stored |
+| The panel       | `src/app/admin/(panel)/` — everything inside is behind one layout that checks the session, so a page can't be added later and left open                                                           |
+| Leads inbox     | `src/app/admin/(panel)/page.tsx` + `src/lib/leads/admin-leads.ts`                                                                                                                                 |
+| Working a lead  | `src/lib/leads/update-lead-action.ts` — status, remark and follow-up in one save, each written to the lead's append-only history                                                                  |
+
+**The first account** is made on the server, not in a seed:
+
+```bash
+npm run admin:create -- --email owner@example.in --name "Owner"
+```
+
+It generates a password and prints it once. There is no default password anywhere in this repository. `npm run db:fixtures` adds two throwaway accounts for development and the browser tests, and refuses to run against production.
+
 ### Compare, finder, plans and the client's own pages
 
 | What                  | Where                                                                                                                                                                                  |

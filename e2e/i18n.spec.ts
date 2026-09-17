@@ -105,8 +105,14 @@ test.describe("Not found", () => {
   test("logged-in areas are not handled by language routing", async ({
     request,
   }) => {
-    // No /admin pages exist yet: must be a clean 404, not an error or a language redirect.
-    const response = await request.get("/admin", { maxRedirects: 0 });
-    expect(response.status()).toBe(404);
+    // The admin panel is English only and outside language routing: asking for
+    // it in a language is a plain 404, never a rewrite to the panel.
+    const inHindi = await request.get("/hi/admin", { maxRedirects: 0 });
+    expect(inHindi.status()).toBe(404);
+
+    // And /admin itself goes to its own sign-in page, not through next-intl.
+    const panel = await request.get("/admin", { maxRedirects: 0 });
+    expect(panel.status()).toBeGreaterThanOrEqual(300);
+    expect(panel.headers()["location"]).toContain("/admin/login");
   });
 });

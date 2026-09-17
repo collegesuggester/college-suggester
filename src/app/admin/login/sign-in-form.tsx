@@ -1,0 +1,75 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { signIn, type SignInState } from "@/lib/auth/sign-in-action";
+
+const MESSAGES: Record<string, string> = {
+  invalid: "That email and password don't match an account.",
+  suspended:
+    "This account has been suspended. Please contact the office to reopen it.",
+  rateLimited: "Too many attempts. Please wait a few minutes and try again.",
+};
+
+const fieldClasses =
+  "mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-[15px] text-gray-800 focus:border-primary-500";
+
+export function SignInForm() {
+  const [state, formAction, pending] = useActionState<SignInState, FormData>(
+    signIn,
+    { status: "idle" },
+  );
+
+  return (
+    <form action={formAction} className="mt-6 grid gap-4">
+      <div>
+        <label
+          className="block text-sm font-medium text-gray-700"
+          htmlFor="email"
+        >
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          autoFocus
+          className={fieldClasses}
+        />
+      </div>
+
+      <div>
+        <label
+          className="block text-sm font-medium text-gray-700"
+          htmlFor="password"
+        >
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className={fieldClasses}
+        />
+      </div>
+
+      {state.status === "error" && (
+        <p
+          role="alert"
+          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
+        >
+          {MESSAGES[state.reason]}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" block loading={pending}>
+        Sign in
+      </Button>
+    </form>
+  );
+}

@@ -71,7 +71,7 @@ erDiagram
 
 | Module | Tables | Phase |
 |---|---|---|
-| A. Users & access | `users`, auth tables (sessions, accounts, verifications — managed by Better Auth), `audit_logs` | P1 |
+| A. Users & access | `users`, `sessions`, `audit_logs` | P1 |
 | B. Languages & settings | `languages`, `site_settings`, `menus`, `menu_items`, `menu_item_translations`, `slug_redirects` | P1 |
 | C. Catalogue | `states`, `cities`, `course_categories`, `courses`, `course_translations`, `entrance_exams`, `universities`, `university_translations`, `university_courses`, `university_course_translations`, `university_course_exams`, `important_dates`, `important_date_translations`, `scholarships`, `scholarship_translations`, `faqs`, `faq_translations`, `media`, `university_images` | P1 |
 | D. Leads (CRM) | `leads`, `lead_enquiries`, `lead_activities`, `lead_assignments`, `lead_contact_events`, `lead_import_batches`, `import_column_mappings`, `click_events`, `consent_texts` | P1 |
@@ -106,7 +106,9 @@ Common columns on every table unless stated: `id uuid PK`, `created_at`, `update
 | **status** | enum `active, suspended` | Suspended = instant lock-out (PRT-10) |
 | last_login_at | timestamptz | |
 
-Sessions, password-reset links and OTP codes live in the auth library's own tables (Better Auth), linked to `users.id`.
+**`sessions`** — one row per signed-in browser: **token_hash** 🔑 (the hash only, never the token) · **user_id** · **expires_at** · last_seen_at · ip · user_agent.
+
+Decided 2026-09-17: sessions are ours rather than an auth library's, so suspending an account (PRT-10) takes effect on that person's next request instead of whenever their cookie happens to expire. Password-reset links and OTP codes join them in later steps.
 
 **`audit_logs`** — who changed what (NFR-03)
 `actor_user_id` → users · **action** (e.g. `lead.assign`, `university.show_on_website`) · **entity_type** · **entity_id** · `changes jsonb` (before / after) · `ip` · `user_agent`. Append-only.

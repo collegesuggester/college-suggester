@@ -44,6 +44,7 @@ export default defineConfig({
       HOSTNAME: HOST,
       // The tests submit many enquiries from one address on purpose.
       LEAD_RATE_LIMIT: "1000",
+      SIGN_IN_RATE_LIMIT: "1000",
     },
   },
 });

@@ -1,0 +1,279 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { paginate, type Page } from "@/lib/catalogue/university-list";
+
+import type { LeadStatus } from "./lead-status";
+
+/**
+ * Reading leads for the admin panel (ADM-04, LEAD-06).
+ *
+ * The counsellor's working list: newest first, because a lead that came in an
+ * hour ago is the one worth calling. Filters live in the address bar so a
+ * particular view — "new leads from Instagram" — can be bookmarked and shared
+ * between the people working them.
+ */
+
+export type LeadFilters = {
+  q: string;
+  status: LeadStatus | null;
+  page: number;
+};
+
+export type LeadRow = {
+  code: string;
+  name: string;
+  phone: string | null;
+  status: LeadStatus;
+  sourceChannel: string;
+  course: string | null;
+  enquiryCount: number;
+  createdAt: Date;
+  lastEnquiredAt: Date;
+  nextFollowUpAt: Date | null;
+  assignedPartnerName: string | null;
+};
+
+const PAGE_SIZE = 25;
+/** The working list; older leads are reached by filtering, not by scrolling. */
+const MAX_ROWS = 1000;
+
+function whereFrom(filters: LeadFilters): Prisma.LeadWhereInput {
+  const where: Prisma.LeadWhereInput = { archivedAt: null };
+
+  if (filters.status) where.status = filters.status;
+
+  if (filters.q) {
+    const text = filters.q;
+    // A counsellor pastes a number, a name, or the code from an email.
+    where.OR = [
+      { name: { contains: text, mode: "insensitive" } },
+      { phone: { contains: text.replace(/\D/g, "") } },
+      { code: { contains: text, mode: "insensitive" } },
+      { email: { contains: text, mode: "insensitive" } },
+    ];
+  }
+
+  return where;
+}
+
+export const listLeads = cache(
+  async (filters: LeadFilters): Promise<Page<LeadRow>> => {
+    const rows = await db.lead.findMany({
+      where: whereFrom(filters),
+      orderBy: { createdAt: "desc" },
+      take: MAX_ROWS,
+      select: {
+        code: true,
+        name: true,
+        phone: true,
+        status: true,
+        sourceChannel: true,
+        enquiryCount: true,
+        createdAt: true,
+        lastEnquiredAt: true,
+        nextFollowUpAt: true,
+        preferredCourseText: true,
+        preferredCourse: {
+          select: {
+            translations: { where: { locale: "en" }, select: { name: true } },
+          },
+        },
+        assignedPartner: { select: { name: true } },
+      },
+    });
+
+    const leads: LeadRow[] = rows.map((lead) => ({
+      code: lead.code,
+      name: lead.name,
+      phone: lead.phone,
+      status: lead.status,
+      sourceChannel: lead.sourceChannel,
+      course:
+        lead.preferredCourse?.translations[0]?.name ?? lead.preferredCourseText,
+      enquiryCount: lead.enquiryCount,
+      createdAt: lead.createdAt,
+      lastEnquiredAt: lead.lastEnquiredAt,
+      nextFollowUpAt: lead.nextFollowUpAt,
+      assignedPartnerName: lead.assignedPartner?.name ?? null,
+    }));
+
+    return paginate(leads, filters.page, PAGE_SIZE);
+  },
+);
+
+export type LeadDetail = LeadRow & {
+  whatsappPhone: string | null;
+  email: string | null;
+  classQualification: string | null;
+  city: string | null;
+  state: string | null;
+  percentage: number | null;
+  budgetMin: number | null;
+  budgetMax: number | null;
+  entranceExam: string | null;
+  locale: string;
+  origin: string;
+  firstSourcePage: string | null;
+  campaign: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  referrer: string | null;
+  lastRemark: string | null;
+  consentText: string;
+  consentAt: Date;
+  enquiries: {
+    id: string;
+    formType: string;
+    occurredAt: Date;
+    sourcePage: string | null;
+    payload: unknown;
+  }[];
+  activities: {
+    id: string;
+    type: string;
+    note: string | null;
+    fromStatus: string | null;
+    toStatus: string | null;
+    actorName: string | null;
+    createdAt: Date;
+  }[];
+};
+
+/** One lead, with everything a counsellor needs before picking up the phone. */
+export const getLeadForAdmin = cache(
+  async (code: string): Promise<LeadDetail | null> => {
+    const lead = await db.lead.findUnique({
+      where: { code },
+      select: {
+        code: true,
+        name: true,
+        phone: true,
+        whatsappPhone: true,
+        email: true,
+        status: true,
+        sourceChannel: true,
+        origin: true,
+        enquiryCount: true,
+        createdAt: true,
+        lastEnquiredAt: true,
+        nextFollowUpAt: true,
+        lastRemark: true,
+        classQualification: true,
+        preferredCityText: true,
+        percentage: true,
+        budgetMin: true,
+        budgetMax: true,
+        entranceExam: true,
+        locale: true,
+        firstSourcePage: true,
+        campaign: true,
+        utmSource: true,
+        utmMedium: true,
+        referrer: true,
+        consentAt: true,
+        preferredCourseText: true,
+        preferredCourse: {
+          select: {
+            translations: { where: { locale: "en" }, select: { name: true } },
+          },
+        },
+        preferredState: { select: { nameI18n: true } },
+        assignedPartner: { select: { name: true } },
+        consentText: { select: { text: true } },
+        enquiries: {
+          orderBy: { occurredAt: "desc" },
+          select: {
+            id: true,
+            formType: true,
+            occurredAt: true,
+            sourcePage: true,
+            payload: true,
+          },
+        },
+        activities: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            type: true,
+            note: true,
+            fromStatus: true,
+            toStatus: true,
+            createdAt: true,
+            actor: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    if (!lead) return null;
+
+    const state = lead.preferredState?.nameI18n;
+    const stateName =
+      state && typeof state === "object" && "en" in state
+        ? String((state as Record<string, unknown>).en)
+        : null;
+
+    return {
+      code: lead.code,
+      name: lead.name,
+      phone: lead.phone,
+      whatsappPhone: lead.whatsappPhone,
+      email: lead.email,
+      status: lead.status,
+      sourceChannel: lead.sourceChannel,
+      origin: lead.origin,
+      course:
+        lead.preferredCourse?.translations[0]?.name ?? lead.preferredCourseText,
+      classQualification: lead.classQualification,
+      city: lead.preferredCityText,
+      state: stateName,
+      percentage: lead.percentage === null ? null : Number(lead.percentage),
+      budgetMin: lead.budgetMin,
+      budgetMax: lead.budgetMax,
+      entranceExam: lead.entranceExam,
+      locale: lead.locale,
+      enquiryCount: lead.enquiryCount,
+      createdAt: lead.createdAt,
+      lastEnquiredAt: lead.lastEnquiredAt,
+      nextFollowUpAt: lead.nextFollowUpAt,
+      lastRemark: lead.lastRemark,
+      firstSourcePage: lead.firstSourcePage,
+      campaign: lead.campaign,
+      utmSource: lead.utmSource,
+      utmMedium: lead.utmMedium,
+      referrer: lead.referrer,
+      assignedPartnerName: lead.assignedPartner?.name ?? null,
+      consentText: lead.consentText.text,
+      consentAt: lead.consentAt,
+      enquiries: lead.enquiries,
+      activities: lead.activities.map((activity) => ({
+        id: activity.id,
+        type: activity.type,
+        note: activity.note,
+        fromStatus: activity.fromStatus,
+        toStatus: activity.toStatus,
+        actorName: activity.actor?.name ?? null,
+        createdAt: activity.createdAt,
+      })),
+    };
+  },
+);
+
+/** Counts for the status tabs, so a counsellor sees the shape of the day. */
+export const countLeadsByStatus = cache(
+  async (): Promise<Record<string, number>> => {
+    const counts = await db.lead.groupBy({
+      by: ["status"],
+      where: { archivedAt: null },
+      _count: { _all: true },
+    });
+
+    const result: Record<string, number> = {};
+    for (const row of counts) result[row.status] = row._count._all;
+    return result;
+  },
+);

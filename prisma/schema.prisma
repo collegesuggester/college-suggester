@@ -161,6 +161,25 @@ enum PlanTier {
   @@map("plan_tier")
 }
 
+/// Everyone who can sign in (docs/04 §A)
+enum UserRole {
+  super_admin
+  admin
+  content_editor
+  partner
+  student
+
+  @@map("user_role")
+}
+
+/// Suspended is an instant lock-out: sessions are dropped too (PRT-10)
+enum UserStatus {
+  active
+  suspended
+
+  @@map("user_status")
+}
+
 /// Where a student has reached in the counselling pipeline (LEAD-02)
 enum LeadStatus {
   new
@@ -271,6 +290,7 @@ model Language {
   landingPageTranslations      LandingPageTranslation[]
   planTranslations             PlanTranslation[]
   consentTexts                 ConsentText[]
+  users                        User[]
   leads                        Lead[]
   leadEnquiries                LeadEnquiry[]
 
@@ -1022,6 +1042,15 @@ model Lead {
   gclid               String?
   fbclid              String?
   referrer            String?
+  /// Null until an admin assigns the student to a partner (LEAD-06).
+  assignedPartnerId   String?       @map("assigned_partner_id") @db.Uuid
+  assignedAt          DateTime?     @map("assigned_at") @db.Timestamptz(6)
+  /// Null shows the NEW badge in the partner's sheet (PRT-14).
+  partnerSeenAt       DateTime?     @map("partner_seen_at") @db.Timestamptz(6)
+  /// The partner or admin who added this student by hand (PRT-15).
+  addedByUserId       String?       @map("added_by_user_id") @db.Uuid
+  /// Linked when the student signs up with OTP (LEAD-07).
+  studentUserId       String?       @unique @map("student_user_id") @db.Uuid
   /// Set when the student verifies the number by OTP (Phase 2).
   phoneVerified       Boolean       @default(false) @map("phone_verified")
   enquiryCount        Int           @default(1) @map("enquiry_count")
@@ -1035,6 +1064,11 @@ model Lead {
   createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  /// Restrict, not SetNull: a partner who holds leads is suspended and their
+  /// leads reassigned (PRT-10), never deleted out from under them.
+  assignedPartner User?          @relation("LeadAssignedPartner", fields: [assignedPartnerId], references: [id], onDelete: Restrict)
+  addedBy         User?          @relation("LeadAddedBy", fields: [addedByUserId], references: [id], onDelete: Restrict)
+  studentUser     User?          @relation("LeadStudentUser", fields: [studentUserId], references: [id], onDelete: SetNull)
   preferredCourse Course?        @relation(fields: [preferredCourseId], references: [id], onDelete: SetNull)
   preferredState  State?         @relation(fields: [preferredStateId], references: [id], onDelete: SetNull)
   language        Language       @relation(fields: [locale], references: [code], onDelete: Restrict)
@@ -1042,6 +1076,7 @@ model Lead {
   enquiries       LeadEnquiry[]
   activities      LeadActivity[]
 
+  @@index([assignedPartnerId, status])
   @@index([status, createdAt])
   @@index([sourceChannel, createdAt])
   @@index([lastEnquiredAt])
@@ -1086,16 +1121,78 @@ model LeadEnquiry {
 /// Append-only history of what happened to a lead (PRT-11). Rows are never
 /// edited or deleted. `actor_user_id` is added with the users table.
 model LeadActivity {
-  id         String           @id @default(uuid(7)) @db.Uuid
-  leadId     String           @map("lead_id") @db.Uuid
-  type       LeadActivityType
-  fromStatus LeadStatus?      @map("from_status")
-  toStatus   LeadStatus?      @map("to_status")
-  note       String?
-  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  id          String           @id @default(uuid(7)) @db.Uuid
+  leadId      String           @map("lead_id") @db.Uuid
+  /// Null when the website itself recorded it, e.g. "enquired again".
+  actorUserId String?          @map("actor_user_id") @db.Uuid
+  type        LeadActivityType
+  fromStatus  LeadStatus?      @map("from_status")
+  toStatus    LeadStatus?      @map("to_status")
+  note        String?
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  lead  Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([leadId, createdAt])
   @@map("lead_activities")
+}
+
+// ============================================================ A. Users & access
+
+/// Everyone who signs in: staff, partners and (from Phase 2) students.
+/// Students sign in with an OTP and have no password; staff and partners have
+/// a password and no OTP. The check constraints in the migration hold that line.
+model User {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  role               UserRole
+  name               String
+  /// Required for staff and partners (sign-in, password reset).
+  email              String?    @unique
+  /// Required for students (SMS OTP sign-in). Digits with country code.
+  phone              String?    @unique
+  phoneVerifiedAt    DateTime?  @map("phone_verified_at") @db.Timestamptz(6)
+  /// argon2id. Never for students.
+  passwordHash       String?    @map("password_hash")
+  /// New partners must choose their own password on first sign-in (PRT-12).
+  mustChangePassword Boolean    @default(false) @map("must_change_password")
+  preferredLocale    String     @default("en") @map("preferred_locale") @db.VarChar(10)
+  status             UserStatus @default(active)
+  lastLoginAt        DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  language       Language       @relation(fields: [preferredLocale], references: [code], onDelete: Restrict)
+  sessions       Session[]
+  leadActivities LeadActivity[]
+  assignedLeads  Lead[]         @relation("LeadAssignedPartner")
+  addedLeads     Lead[]         @relation("LeadAddedBy")
+  studentLead    Lead?          @relation("LeadStudentUser")
+
+  @@index([role, status])
+  @@map("users")
+}
+
+/// One row per signed-in browser.
+///
+/// Sessions live in our own table rather than only in a cookie, so suspending
+/// someone (PRT-10) or signing out everywhere takes effect on their next
+/// request instead of whenever their cookie happens to expire. The cookie holds
+/// a random token; only its hash is stored, so a copy of the table is not a
+/// set of working sessions.
+model Session {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }
