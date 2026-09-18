@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { hash, verify } from "@node-rs/argon2";
 
 /**
@@ -51,4 +53,12 @@ export function passwordProblem(
   if (password.length < MIN_PASSWORD_LENGTH) return "tooShort";
   if (password.length > MAX_PASSWORD_LENGTH) return "tooLong";
   return null;
+}
+
+/**
+ * A temporary password for a new account: long, random, and useless after the
+ * first sign-in, because the person must choose their own (PRT-12).
+ */
+export function generateTemporaryPassword(): string {
+  return randomBytes(12).toString("base64url");
 }

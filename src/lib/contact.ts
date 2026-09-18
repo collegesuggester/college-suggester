@@ -83,3 +83,24 @@ export function normaliseIndianMobile(
   const digits = normalisePhone(phone);
   return digits && /^91[6-9][0-9]{9}$/.test(digits) ? digits : null;
 }
+
+/**
+ * How a partner sees a number on a lead the client gave them: enough to
+ * recognise it, not enough to copy it into a phone book (PRT-16).
+ *   919876543210 → "+91 98••• ••210"
+ * Dialling goes through the Call button, which records the tap.
+ */
+export function maskPhone(phone: string | null | undefined): string | null {
+  const digits = normalisePhone(phone);
+  if (!digits) return null;
+
+  const isIndianMobile =
+    digits.startsWith(INDIA_CODE) &&
+    digits.length === INDIA_CODE.length + NATIONAL_DIGITS;
+
+  if (isIndianMobile) {
+    const national = digits.slice(INDIA_CODE.length);
+    return `+${INDIA_CODE} ${national.slice(0, 2)}••• ••${national.slice(7)}`;
+  }
+  return `+${digits.slice(0, 2)}${"•".repeat(Math.max(0, digits.length - 5))}${digits.slice(-3)}`;
+}

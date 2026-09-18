@@ -6,12 +6,14 @@ import type { ReactNode } from "react";
 import { PhoneIcon } from "@/components/icons/phone-icon";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { buttonVariants } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
+import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { formatFee } from "@/lib/catalogue/format";
 import { formatPhone, telHref, whatsAppHref } from "@/lib/contact";
 import { getLeadForAdmin } from "@/lib/leads/admin-leads";
+import { listAssignablePartners } from "@/lib/partners/admin-partners";
 
+import { AssignForm } from "../../assign-form";
 import { WorkLeadForm } from "./work-lead-form";
 
 const dateTime = new Intl.DateTimeFormat("en-IN", {
@@ -60,7 +62,9 @@ export default async function AdminLeadPage({
   params,
 }: PageProps<"/admin/leads/[code]">) {
   const user = await getSignedInUser();
-  if (!user || !can(user.role, "leads.read")) {
+  // Checked here as well as in the layout: a layout is not re-run on
+  // client-side navigation, and partners hold "leads.read" for their own leads.
+  if (!user || !isStaff(user.role) || !can(user.role, "leads.read")) {
     notFound();
   }
 
@@ -69,6 +73,10 @@ export default async function AdminLeadPage({
   if (!lead) {
     notFound();
   }
+
+  const partners = can(user.role, "leads.assign")
+    ? await listAssignablePartners()
+    : [];
 
   const call = telHref(lead.phone);
   const whatsApp = whatsAppHref(lead.whatsappPhone ?? lead.phone);
@@ -230,6 +238,11 @@ export default async function AdminLeadPage({
               </Fact>
               <Fact label="Latest remark">{lead.lastRemark}</Fact>
             </dl>
+            {can(user.role, "leads.assign") && (
+              <div className="mt-4 border-t border-gray-100 pt-4">
+                <AssignForm codes={[lead.code]} partners={partners} />
+              </div>
+            )}
           </Panel>
 
           {/* DPDP evidence: the exact words this student agreed to. */}

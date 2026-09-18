@@ -146,6 +146,21 @@ npm run admin:create -- --email owner@example.in --name "Owner"
 
 It generates a password and prints it once. There is no default password anywhere in this repository. `npm run db:fixtures` adds two throwaway accounts for development and the browser tests, and refuses to run against production.
 
+### Partners
+
+| Step           | Where                                  | The rule                                                                                                                                                                    |
+| -------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apply          | `/join-as-partner` (4 languages)       | An application is never shown on the site and never becomes an account by itself. One open application per email                                                            |
+| Review         | `/admin/partners`                      | **Approve stays disabled until "Documents verified" is ticked** — PAN, ID proof and the signed agreement are checked offline, and only the tick is stored (PRT-13)          |
+| Credentials    | Approving                              | Creates the account and shows a temporary password **once**, to pass on by WhatsApp or a call. The partner must choose their own on first sign-in (PRT-12)                  |
+| Suspend        | `/admin/partners/PT-…`                 | Ends every session at once; the partner's leads stay put until an admin reassigns them, and the page says so (PRT-10)                                                       |
+| Assign         | Lead page, or ticked rows in the inbox | Only a person moves a lead. Every move is kept in `lead_assignments`, and a lead has one live assignment at a time                                                          |
+| Lead Sheet     | `/partner` (English)                   | One list, no tabs: new first, then soonest follow-up. The partner's own leads only — scoped in the query, not the page                                                      |
+| Masked numbers | `src/lib/partners/contact-action.ts`   | The client's leads never carry their number in the page. Tapping Call or WhatsApp fetches it and **records the tap first** (PRT-16)                                         |
+| Own students   | "+ Add student"                        | Full number shown. A number already in the CRM is blocked with a neutral message and the office is alerted — the partner learns nothing about who has that student (PRT-15) |
+
+Staff and partner areas each check the role **in every page as well as the layout**: a Next.js layout isn't re-run on client-side navigation, and partners hold `leads.read` for their own leads, so a layout-only check would have let a partner open the full inbox.
+
 ### Compare, finder, plans and the client's own pages
 
 | What                  | Where                                                                                                                                                                                  |

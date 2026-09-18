@@ -42,9 +42,20 @@ export async function updateLead(
   const code = String(formData.get("code") ?? "");
   const lead = await db.lead.findUnique({
     where: { code },
-    select: { id: true, status: true, nextFollowUpAt: true },
+    select: {
+      id: true,
+      status: true,
+      nextFollowUpAt: true,
+      assignedPartnerId: true,
+    },
   });
-  if (!lead) {
+
+  // A partner works their own leads and nobody else's (PRT-07). The same
+  // answer as "not found", so the check can't be used to discover codes.
+  if (
+    !lead ||
+    (user.role === "partner" && lead.assignedPartnerId !== user.id)
+  ) {
     return { status: "error", message: "That lead no longer exists." };
   }
 
@@ -78,6 +89,8 @@ export async function updateLead(
         ...(statusChanged ? { status: nextStatus } : {}),
         ...(followUpChanged ? { nextFollowUpAt: followUp } : {}),
         ...(remark ? { lastRemark: remark } : {}),
+        // Working a lead is the partner having seen it: the NEW badge goes.
+        ...(user.role === "partner" ? { partnerSeenAt: new Date() } : {}),
       },
     });
 
@@ -120,5 +133,6 @@ export async function updateLead(
 
   revalidatePath(`/admin/leads/${code}`);
   revalidatePath("/admin");
+  revalidatePath("/partner");
   return { status: "saved" };
 }

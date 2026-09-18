@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  generateTemporaryPassword,
   hashPassword,
   MIN_PASSWORD_LENGTH,
   passwordProblem,
@@ -64,5 +65,22 @@ describe("passwordProblem", () => {
 
   it("rejects an absurdly long one, which is a denial-of-service, not a password", () => {
     expect(passwordProblem("a".repeat(500))).toBe("tooLong");
+  });
+});
+
+describe("generateTemporaryPassword", () => {
+  it("is long enough to pass our own rules", () => {
+    expect(passwordProblem(generateTemporaryPassword())).toBeNull();
+  });
+
+  it("is different every time", () => {
+    const passwords = new Set(
+      Array.from({ length: 50 }, () => generateTemporaryPassword()),
+    );
+    expect(passwords.size).toBe(50);
+  });
+
+  it("uses only characters that survive being read out or pasted", () => {
+    expect(generateTemporaryPassword()).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 });

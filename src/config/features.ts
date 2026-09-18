@@ -8,7 +8,7 @@
  */
 export const features = {
   /** Join as Partner, partner login and the Partner Panel (PRT-01…16). */
-  partnerPortal: false,
+  partnerPortal: true,
   /** Student mobile-OTP sign-up and dashboard (DASH-01…03) — Phase 2. */
   studentPortal: false,
 } as const;

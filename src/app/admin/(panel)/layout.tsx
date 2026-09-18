@@ -1,9 +1,10 @@
 import Link from "next/link";
+import type { Route } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { signOut } from "@/lib/auth/sign-in-action";
-import { can } from "@/lib/auth/permissions";
+import { can, homePathFor, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 
 /**
@@ -22,8 +23,19 @@ export default async function AdminPanelLayout({
   const user = await getSignedInUser();
   if (!user) redirect("/admin/login");
 
+  // Staff only. A partner can read leads — their own — so "signed in" alone
+  // would let one open the whole inbox. Send everyone else to their own area.
+  if (!isStaff(user.role)) redirect(homePathFor(user.role) as Route);
+
+  // A temporary password is for signing in once, not for working (PRT-12).
+  if (user.mustChangePassword) redirect("/admin/change-password");
+
   const links = [
     can(user.role, "leads.read") && { href: "/admin" as const, label: "Leads" },
+    can(user.role, "partners.manage") && {
+      href: "/admin/partners" as const,
+      label: "Partners",
+    },
   ].filter((link) => link !== false);
 
   return (
