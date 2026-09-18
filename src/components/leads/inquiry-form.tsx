@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { FEE_BANDS } from "@/lib/catalogue/fee-bands";
@@ -120,6 +121,8 @@ export function InquiryForm({
   return (
     <form
       action={formAction}
+      // A rejected enquiry must not empty the form (see keepValuesOnSubmit).
+      onSubmit={keepValuesOnSubmit(formAction)}
       noValidate
       className={cn(
         "rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:p-6",

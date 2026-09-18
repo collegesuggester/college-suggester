@@ -1,7 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 
+import {
+  keepValuesOnSubmit,
+  useResetAfterSuccess,
+} from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   addOwnStudent,
@@ -21,6 +25,10 @@ export function AddStudentForm({ consentText }: { consentText: string }) {
     AddStudentState,
     FormData
   >(addOwnStudent, { status: "idle" });
+  // Kept after a refusal (a mistyped number shouldn't cost the name);
+  // emptied once a student is added, ready for the next.
+  const formRef = useRef<HTMLFormElement>(null);
+  useResetAfterSuccess(formRef, state, (result) => result.status === "added");
 
   if (!open) {
     return (
@@ -32,7 +40,9 @@ export function AddStudentForm({ consentText }: { consentText: string }) {
 
   return (
     <form
+      ref={formRef}
       action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
       className="grid gap-3 rounded-lg border border-gray-200 bg-white p-4"
     >
       <h2 className="font-semibold text-ink">Add a student you found</h2>

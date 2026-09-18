@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import { languageNames } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
@@ -70,6 +71,8 @@ export function PartnerApplicationForm({
   return (
     <form
       action={formAction}
+      // A rejected application must not empty the form.
+      onSubmit={keepValuesOnSubmit(formAction)}
       noValidate
       className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
     >

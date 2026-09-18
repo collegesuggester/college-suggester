@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   setPartnerSuspended,
@@ -21,7 +22,11 @@ export function SuspendForm({
   );
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      className="grid gap-3"
+    >
       <input type="hidden" name="code" value={code} />
       <input
         type="hidden"

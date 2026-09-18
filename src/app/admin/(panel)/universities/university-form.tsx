@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  type FormEvent,
-  type ReactNode,
-  startTransition,
-  useActionState,
-} from "react";
+import { type ReactNode, useActionState } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   saveUniversity,
@@ -54,9 +50,8 @@ function Section({
 /**
  * The university editor (ADM-02).
  *
- * Submitted by hand rather than through <form action>: React empties a form
- * after an action runs, and losing a page of typing to one wrong PIN code is
- * not acceptable. The server checks everything again.
+ * Losing a page of typing to one wrong PIN code is not acceptable, so it
+ * submits through keepValuesOnSubmit. The server checks everything again.
  */
 export function UniversityForm({
   id,
@@ -74,12 +69,6 @@ export function UniversityForm({
     FormData
   >(saveUniversity, { status: "idle" });
   const errors = state.status === "error" ? (state.errors ?? {}) : {};
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    startTransition(() => formAction(formData));
-  }
 
   /** Label, input and error, wired together for screen readers. */
   function field(
@@ -154,7 +143,12 @@ export function UniversityForm({
     };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5">
+    <form
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      noValidate
+      className="grid gap-5"
+    >
       {id && <input type="hidden" name="id" value={id} />}
 
       <Section title="Basics">

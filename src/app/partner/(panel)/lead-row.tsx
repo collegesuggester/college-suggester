@@ -1,9 +1,13 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState, useTransition, useRef } from "react";
 
 import { PhoneIcon } from "@/components/icons/phone-icon";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import {
+  keepValuesOnSubmit,
+  useResetAfterSuccess,
+} from "@/components/forms/keep-values-on-submit";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -53,6 +57,9 @@ export function LeadRow({ row }: { row: Row }) {
     updateLead,
     { status: "idle" },
   );
+  // A refused save keeps the remark; a saved one clears the box.
+  const formRef = useRef<HTMLFormElement>(null);
+  useResetAfterSuccess(formRef, state, (result) => result.status === "saved");
 
   function contact(channel: "call" | "whatsapp") {
     setContactError(null);
@@ -152,7 +159,9 @@ export function LeadRow({ row }: { row: Row }) {
 
       {editing && (
         <form
+          ref={formRef}
           action={formAction}
+          onSubmit={keepValuesOnSubmit(formAction)}
           className="mt-4 grid gap-3 border-t border-gray-100 pt-4"
         >
           <input type="hidden" name="code" value={row.code} />

@@ -1,7 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 
+import {
+  keepValuesOnSubmit,
+  useResetAfterSuccess,
+} from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   LEAD_STATUS_LABELS,
@@ -35,9 +39,17 @@ export function WorkLeadForm({
     UpdateLeadState,
     FormData
   >(updateLead, { status: "idle" });
+  // A refused save keeps the remark; a saved one clears the box.
+  const formRef = useRef<HTMLFormElement>(null);
+  useResetAfterSuccess(formRef, state, (result) => result.status === "saved");
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      className="grid gap-4"
+    >
       <input type="hidden" name="code" value={code} />
 
       <div className="grid gap-4 sm:grid-cols-2">

@@ -42,7 +42,9 @@ export default defineConfig({
     // in the development database, and every run starts from the same place.
     // The build runs before Playwright (npm run test:e2e = build + test; CI
     // builds in its own step), which is far more reliable than building here.
-    command: "npx tsx scripts/prepare-e2e-database.ts && npm start",
+    // Plain node, not npx: npx may wait on the npm registry (see the script).
+    command:
+      "node --import tsx scripts/prepare-e2e-database.ts && node .next/standalone/server.js",
     url: baseURL,
     // Always a fresh server: reusing one would skip the database rebuild and
     // could be serving an older build.

@@ -82,6 +82,14 @@ test.describe("Join as Partner", () => {
     await expect(
       page.getByText("An application from this email is already with us."),
     ).toBeVisible();
+
+    // What they typed is still there, so a typo in the email costs one field,
+    // not the whole form.
+    await expect(page.getByLabel("Full name")).toHaveValue("Applicant Twice");
+    await expect(page.getByLabel("City")).toHaveValue("Cuttack");
+    await expect(
+      page.getByRole("checkbox", { name: "Engineering" }),
+    ).toBeChecked();
   });
 
   test("the login page offers Partner now and Student later (PRT-06)", async ({
@@ -292,6 +300,10 @@ test.describe("The Lead Sheet", () => {
       page.getByText(/This student is already with College Suggester/),
     ).toBeVisible();
     await expect(page.getByText("Somebody Else's Student")).toHaveCount(0);
+    // The partner may simply have mistyped the number: the name stays.
+    await expect(page.getByLabel(/Student.s name/)).toHaveValue(
+      "Poach Attempt",
+    );
   });
 
   test("a partner cannot reach the admin panel (it holds every lead)", async ({

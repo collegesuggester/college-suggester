@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   reviewApplication,
@@ -66,7 +67,11 @@ export function ReviewForm({
   if (decided) return null;
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      className="grid gap-4"
+    >
       <input type="hidden" name="id" value={id} />
 
       <div>

@@ -10,7 +10,8 @@
  */
 import "dotenv/config";
 
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 import pg from "pg";
 
@@ -38,13 +39,27 @@ async function main() {
     await client.end();
   }
 
+  // Each step runs with this same Node and the project's own packages. Not
+  // npx: it can stop to ask the npm registry first, and on a slow connection
+  // that turned a rebuild of seconds into twenty minutes. Tests shouldn't need
+  // the internet.
   const env = { ...process.env, DATABASE_URL: url };
-  const run = (command: string) =>
-    execSync(command, { env, stdio: ["ignore", "ignore", "inherit"] });
+  const node = (args: string[]) =>
+    execFileSync(process.execPath, args, {
+      env,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  const prismaCli = path.join(
+    process.cwd(),
+    "node_modules",
+    "prisma",
+    "build",
+    "index.js",
+  );
 
-  run("npx prisma migrate deploy");
-  run("npx tsx prisma/seed.ts");
-  run("npx tsx prisma/fixtures.ts");
+  node([prismaCli, "migrate", "deploy"]);
+  node(["--import", "tsx", "prisma/seed.ts"]);
+  node(["--import", "tsx", "prisma/fixtures.ts"]);
 
   console.log(`Browser-test database "${name}" rebuilt.`);
 }

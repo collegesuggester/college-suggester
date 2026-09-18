@@ -96,6 +96,32 @@ test.describe("Enquiry form", () => {
     await expect(page.getByLabel("Mobile number")).toBeVisible();
   });
 
+  test("keeps everything the student typed when one thing is wrong", async ({
+    page,
+  }) => {
+    // Regression: React empties a <form action> after every submission, so a
+    // rejected enquiry used to lose the course, city and number as well.
+    await page.goto("/");
+    await page.getByLabel("Course", { exact: true }).selectOption("btech-cse");
+    await page.getByLabel("Preferred city").fill("Bhubaneswar");
+    await page.getByRole("button", { name: "Find my colleges" }).click();
+
+    await fillContactStep(page, "9000000015", "A");
+    await page.getByRole("button", { name: "Get free counselling" }).click();
+    await expect(page.getByText("Please enter your name.")).toBeVisible();
+
+    await expect(page.getByLabel("Your name")).toHaveValue("A");
+    await expect(page.getByLabel("Mobile number")).toHaveValue("9000000015");
+    await expect(
+      page.getByRole("checkbox", { name: /College Suggester/ }),
+    ).toBeChecked();
+
+    // Fixing the one mistake is enough to send it.
+    await page.getByLabel("Your name").fill("Kept Values");
+    await page.getByRole("button", { name: "Get free counselling" }).click();
+    await expect(page).toHaveURL(/\/thank-you\?ref=LD-\d+/);
+  });
+
   test("accepts the same student enquiring again (LEAD-05)", async ({
     page,
   }) => {

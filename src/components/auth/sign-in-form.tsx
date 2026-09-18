@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
+import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import { signIn, type SignInState } from "@/lib/auth/sign-in-action";
 
@@ -20,9 +21,23 @@ export function SignInForm() {
     signIn,
     { status: "idle" },
   );
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  // The usual sign-in manners: a refused attempt keeps the email and clears
+  // only the password, ready to be typed again.
+  useEffect(() => {
+    if (state.status === "error" && passwordRef.current) {
+      passwordRef.current.value = "";
+      passwordRef.current.focus();
+    }
+  }, [state]);
 
   return (
-    <form action={formAction} className="mt-6 grid gap-4">
+    <form
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      className="mt-6 grid gap-4"
+    >
       <div>
         <label
           className="block text-sm font-medium text-gray-700"
@@ -49,6 +64,7 @@ export function SignInForm() {
           Password
         </label>
         <input
+          ref={passwordRef}
           id="password"
           name="password"
           type="password"
