@@ -156,12 +156,21 @@ test.describe("Working a lead", () => {
   test("filtering by status narrows the list and stays in the address", async ({
     page,
   }) => {
-    await createLead(page, "9000000032", "Filter Test");
+    // Unique per run: a fixed number becomes an old repeat enquiry on a
+    // database that has seen earlier runs, and falls off the first page.
+    const stamp = String(Date.now());
+    const name = `Filter Test ${stamp}`;
+    await createLead(page, `9007${stamp.slice(-6)}`, name);
     await signIn(page, ADMIN);
 
     await page.getByRole("link", { name: /^New/ }).click();
     await expect(page).toHaveURL(/status=new/);
-    await expect(page.getByText("Filter Test", { exact: true })).toBeVisible();
+
+    // The search keeps the status that is already on.
+    await page.getByLabel("Search leads").fill(name);
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/status=new/);
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
   });
 
   test("an unknown lead code is a real 404", async ({ page }) => {
@@ -184,6 +193,68 @@ test.describe("Working a lead", () => {
 
     await expect(page.getByText("1 shown")).toBeVisible();
     await expect(page.getByText(name, { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("Searching the inbox", () => {
+  async function search(page: Page, text: string) {
+    await page.getByLabel("Search leads").fill(text);
+    await page.getByRole("button", { name: "Search" }).click();
+  }
+
+  test("finds a name whatever order the words are typed in", async ({
+    page,
+  }) => {
+    const stamp = String(Date.now());
+    const name = `Kaushal Order${stamp}`;
+    await createLead(page, `9004${stamp.slice(-6)}`, name);
+    await signIn(page, ADMIN);
+
+    await search(page, `order${stamp}   kaushal`);
+
+    await expect(page.getByText("1 shown")).toBeVisible();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  });
+
+  test("finds a number however it is written", async ({ page }) => {
+    const stamp = String(Date.now()).slice(-6);
+    const mobile = `9005${stamp}`;
+    const name = `Number Format ${stamp}`;
+    await createLead(page, mobile, name);
+    await signIn(page, ADMIN);
+
+    // With a trunk zero and a space, as it is often read out.
+    await search(page, `0${mobile.slice(0, 5)} ${mobile.slice(5)}`);
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+
+    // With the country code and a dash.
+    await search(page, `+91 ${mobile.slice(0, 5)}-${mobile.slice(5)}`);
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  });
+
+  test("finds a lead code typed without its zeros", async ({ page }) => {
+    const name = `Short Code ${Date.now()}`;
+    const code = await createLead(
+      page,
+      `9006${String(Date.now()).slice(-6)}`,
+      name,
+    );
+    await signIn(page, ADMIN);
+
+    // LD-000042 → "ld 42"
+    await search(page, `ld ${Number(code.slice(3))}`);
+
+    await expect(page.getByText("1 shown")).toBeVisible();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  });
+
+  test("asks for more digits rather than guessing", async ({ page }) => {
+    await signIn(page, ADMIN);
+
+    await search(page, "98");
+
+    await expect(page.getByText("0 shown")).toBeVisible();
+    await expect(page.getByText("Type a few more digits")).toBeVisible();
   });
 });
 
