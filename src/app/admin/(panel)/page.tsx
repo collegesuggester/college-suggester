@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { can } from "@/lib/auth/permissions";
+import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { formatPhone } from "@/lib/contact";
 import { countLeadsByStatus, listLeads } from "@/lib/leads/admin-leads";
+import { listAssignablePartners } from "@/lib/partners/admin-partners";
+
+import { AssignForm } from "./assign-form";
 import {
   isLeadStatus,
   LEAD_STATUSES,
@@ -55,7 +58,9 @@ export default async function AdminLeadsPage({
   const user = await getSignedInUser();
 
   // Content editors work on the catalogue and never see students' details.
-  if (!user || !can(user.role, "leads.read")) {
+  // Checked here as well as in the layout: a layout is not re-run on
+  // client-side navigation, and partners hold "leads.read" for their own leads.
+  if (!user || !isStaff(user.role) || !can(user.role, "leads.read")) {
     return (
       <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
         <h1 className="text-lg font-semibold">Leads</h1>
@@ -71,9 +76,11 @@ export default async function AdminLeadsPage({
   const status = isLeadStatus(query.status) ? query.status : null;
   const page = Number.parseInt(String(query.page ?? "1"), 10);
 
-  const [leads, counts] = await Promise.all([
+  const canAssign = can(user.role, "leads.assign");
+  const [leads, counts, partners] = await Promise.all([
     listLeads({ q, status, page: Number.isFinite(page) ? page : 1 }),
     countLeadsByStatus(),
+    canAssign ? listAssignablePartners() : Promise.resolve([]),
   ]);
 
   /**
@@ -168,48 +175,68 @@ export default async function AdminLeadsPage({
           </p>
         </div>
       ) : (
-        <ul className="mt-4 grid gap-2">
-          {leads.items.map((lead) => (
-            <li key={lead.code}>
-              {/* One markup for both: a card on a phone, a row on a desktop. */}
-              <Link
-                href={`/admin/leads/${lead.code}`}
-                className="grid gap-1 rounded-lg border border-gray-200 bg-white p-3 hover:border-primary-300 hover:bg-primary-50/40 lg:grid-cols-[1fr_11rem_9rem_9rem_10rem] lg:items-center lg:gap-3"
-              >
-                <div>
-                  <p className="font-medium text-ink">{lead.name}</p>
-                  <p className="text-xs text-gray-500">
-                    {lead.code}
-                    {lead.enquiryCount > 1 && (
-                      <span className="ms-2 text-amber-800">
-                        Enquired {lead.enquiryCount}×
-                      </span>
-                    )}
+        <>
+          {canAssign && (
+            <div className="mt-4 rounded-lg border border-gray-200 bg-white p-3">
+              <AssignForm formId="bulk-assign" partners={partners} compact />
+            </div>
+          )}
+          <ul className="mt-4 grid gap-2">
+            {leads.items.map((lead) => (
+              <li key={lead.code} className="flex items-stretch gap-2">
+                {canAssign && (
+                  // Joins the bulk form above through the `form` attribute.
+                  <label className="flex min-w-11 items-center justify-center rounded-lg border border-gray-200 bg-white">
+                    <span className="sr-only">Select {lead.name}</span>
+                    <input
+                      type="checkbox"
+                      name="codes"
+                      value={lead.code}
+                      form="bulk-assign"
+                      className="size-4"
+                    />
+                  </label>
+                )}
+                {/* One markup for both: a card on a phone, a row on a desktop. */}
+                <Link
+                  href={`/admin/leads/${lead.code}`}
+                  className="grid flex-1 gap-1 rounded-lg border border-gray-200 bg-white p-3 hover:border-primary-300 hover:bg-primary-50/40 lg:grid-cols-[1fr_11rem_9rem_9rem_10rem] lg:items-center lg:gap-3"
+                >
+                  <div>
+                    <p className="font-medium text-ink">{lead.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {lead.code}
+                      {lead.enquiryCount > 1 && (
+                        <span className="ms-2 text-amber-800">
+                          Enquired {lead.enquiryCount}×
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-gray-700 tabular-nums">
+                    {formatPhone(lead.phone) ?? "—"}
                   </p>
-                </div>
 
-                <p className="text-sm text-gray-700 tabular-nums">
-                  {formatPhone(lead.phone) ?? "—"}
-                </p>
+                  <p className="text-sm text-gray-600">{lead.course ?? "—"}</p>
 
-                <p className="text-sm text-gray-600">{lead.course ?? "—"}</p>
+                  <p className="text-sm text-gray-600">
+                    {lead.sourceChannel.replace("_", " ")}
+                  </p>
 
-                <p className="text-sm text-gray-600">
-                  {lead.sourceChannel.replace("_", " ")}
-                </p>
-
-                <div className="flex items-center justify-between gap-2">
-                  <Badge tone={STATUS_TONES[lead.status]} dot>
-                    {STATUS_LABELS[lead.status]}
-                  </Badge>
-                  <span className="text-xs text-gray-500">
-                    {dateFormat.format(lead.createdAt)}
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone={STATUS_TONES[lead.status]} dot>
+                      {STATUS_LABELS[lead.status]}
+                    </Badge>
+                    <span className="text-xs text-gray-500">
+                      {dateFormat.format(lead.createdAt)}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {leads.pageCount > 1 && (

@@ -120,9 +120,13 @@ test.describe("Working a lead", () => {
     // It is findable by the code from the alert email.
     await page.getByLabel("Search leads").fill(code);
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page.getByText("Inbox Test")).toBeVisible();
+    // Exact: the row's checkbox is labelled "Select Inbox Test".
+    await expect(page.getByText("Inbox Test", { exact: true })).toBeVisible();
 
-    await page.getByRole("link", { name: /Inbox Test/ }).click();
+    await page
+      .getByRole("link", { name: /Inbox Test/ })
+      .first()
+      .click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Inbox Test" }),
     ).toBeVisible();
@@ -157,7 +161,7 @@ test.describe("Working a lead", () => {
 
     await page.getByRole("link", { name: /^New/ }).click();
     await expect(page).toHaveURL(/status=new/);
-    await expect(page.getByText("Filter Test")).toBeVisible();
+    await expect(page.getByText("Filter Test", { exact: true })).toBeVisible();
   });
 
   test("an unknown lead code is a real 404", async ({ page }) => {

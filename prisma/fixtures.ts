@@ -434,7 +434,13 @@ async function fixtures() {
   // A development convenience: a database seeded before these pages existed
   // still has their menu links switched off. On a fresh seed this is already
   // correct, and in production the client decides in the admin panel.
-  const built = ["/universities", "/compare", "/college-finder", "/plans"];
+  const built = [
+    "/universities",
+    "/compare",
+    "/college-finder",
+    "/plans",
+    "/join-as-partner",
+  ];
   await db.menuItem.updateMany({
     where: { url: { in: built }, isVisible: false },
     data: { isVisible: true },
@@ -463,6 +469,33 @@ const TEST_STAFF = [
   },
 ] as const;
 
+/** A partner for the Lead Sheet tests, with their own profile and code. */
+const TEST_PARTNER = {
+  email: "partner@example.test",
+  name: "Test Partner",
+  password: "test-partner-password",
+};
+
+async function fixturePartner() {
+  const passwordHash = await hashPassword(TEST_PARTNER.password);
+  const user = await db.user.upsert({
+    where: { email: TEST_PARTNER.email },
+    update: { passwordHash, status: "active", mustChangePassword: false },
+    create: {
+      email: TEST_PARTNER.email,
+      name: TEST_PARTNER.name,
+      role: "partner",
+      passwordHash,
+    },
+    select: { id: true },
+  });
+  await db.partnerProfile.upsert({
+    where: { userId: user.id },
+    update: { suspendedAt: null, suspendedReason: null },
+    create: { userId: user.id, languages: ["en", "or"] },
+  });
+}
+
 async function fixtureStaff() {
   for (const person of TEST_STAFF) {
     const passwordHash = await hashPassword(person.password);
@@ -488,6 +521,7 @@ async function main() {
 
   await fixtures();
   await fixtureStaff();
+  await fixturePartner();
 
   console.log("Fixtures loaded:", {
     liveUniversities: await db.university.count({

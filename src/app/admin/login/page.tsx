@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { getSignedInUser } from "@/lib/auth/session";
 
-import { SignInForm } from "./sign-in-form";
+import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 

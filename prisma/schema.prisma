@@ -161,6 +161,24 @@ enum PlanTier {
   @@map("plan_tier")
 }
 
+/// How far a "Join as Partner" application has got (PRT-04)
+enum PartnerApplicationStatus {
+  new
+  on_hold
+  approved
+  rejected
+
+  @@map("partner_application_status")
+}
+
+/// How a partner reached out to a student (PRT-16)
+enum ContactChannel {
+  call
+  whatsapp
+
+  @@map("contact_channel")
+}
+
 /// Everyone who can sign in (docs/04 §A)
 enum UserRole {
   super_admin
@@ -290,6 +308,7 @@ model Language {
   landingPageTranslations      LandingPageTranslation[]
   planTranslations             PlanTranslation[]
   consentTexts                 ConsentText[]
+  partnerApplications          PartnerApplication[]
   users                        User[]
   leads                        Lead[]
   leadEnquiries                LeadEnquiry[]
@@ -380,9 +399,10 @@ model State {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  cities       City[]
-  universities University[]
-  leads        Lead[]
+  cities              City[]
+  universities        University[]
+  leads               Lead[]
+  partnerApplications PartnerApplication[]
 
   @@map("states")
 }
@@ -995,8 +1015,9 @@ model ConsentText {
   isCurrent Boolean        @default(true) @map("is_current")
   createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  language Language @relation(fields: [locale], references: [code], onDelete: Restrict)
-  leads    Lead[]
+  language            Language             @relation(fields: [locale], references: [code], onDelete: Restrict)
+  leads               Lead[]
+  partnerApplications PartnerApplication[]
 
   @@unique([purpose, locale, version])
   @@index([purpose, locale, isCurrent])
@@ -1066,15 +1087,17 @@ model Lead {
 
   /// Restrict, not SetNull: a partner who holds leads is suspended and their
   /// leads reassigned (PRT-10), never deleted out from under them.
-  assignedPartner User?          @relation("LeadAssignedPartner", fields: [assignedPartnerId], references: [id], onDelete: Restrict)
-  addedBy         User?          @relation("LeadAddedBy", fields: [addedByUserId], references: [id], onDelete: Restrict)
-  studentUser     User?          @relation("LeadStudentUser", fields: [studentUserId], references: [id], onDelete: SetNull)
-  preferredCourse Course?        @relation(fields: [preferredCourseId], references: [id], onDelete: SetNull)
-  preferredState  State?         @relation(fields: [preferredStateId], references: [id], onDelete: SetNull)
-  language        Language       @relation(fields: [locale], references: [code], onDelete: Restrict)
-  consentText     ConsentText    @relation(fields: [consentTextId], references: [id], onDelete: Restrict)
+  assignedPartner User?              @relation("LeadAssignedPartner", fields: [assignedPartnerId], references: [id], onDelete: Restrict)
+  addedBy         User?              @relation("LeadAddedBy", fields: [addedByUserId], references: [id], onDelete: Restrict)
+  studentUser     User?              @relation("LeadStudentUser", fields: [studentUserId], references: [id], onDelete: SetNull)
+  preferredCourse Course?            @relation(fields: [preferredCourseId], references: [id], onDelete: SetNull)
+  preferredState  State?             @relation(fields: [preferredStateId], references: [id], onDelete: SetNull)
+  language        Language           @relation(fields: [locale], references: [code], onDelete: Restrict)
+  consentText     ConsentText        @relation(fields: [consentTextId], references: [id], onDelete: Restrict)
   enquiries       LeadEnquiry[]
   activities      LeadActivity[]
+  assignments     LeadAssignment[]
+  contactEvents   LeadContactEvent[]
 
   @@index([assignedPartnerId, status])
   @@index([status, createdAt])
@@ -1162,12 +1185,19 @@ model User {
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  language       Language       @relation(fields: [preferredLocale], references: [code], onDelete: Restrict)
-  sessions       Session[]
-  leadActivities LeadActivity[]
-  assignedLeads  Lead[]         @relation("LeadAssignedPartner")
-  addedLeads     Lead[]         @relation("LeadAddedBy")
-  studentLead    Lead?          @relation("LeadStudentUser")
+  language             Language             @relation(fields: [preferredLocale], references: [code], onDelete: Restrict)
+  sessions             Session[]
+  leadActivities       LeadActivity[]
+  assignedLeads        Lead[]               @relation("LeadAssignedPartner")
+  addedLeads           Lead[]               @relation("LeadAddedBy")
+  studentLead          Lead?                @relation("LeadStudentUser")
+  partnerProfile       PartnerProfile?
+  partnerApplication   PartnerApplication?  @relation("ApplicationAccount")
+  reviewedApplications PartnerApplication[] @relation("ApplicationReviewer")
+  verifiedApplications PartnerApplication[] @relation("ApplicationDocumentChecker")
+  leadAssignments      LeadAssignment[]     @relation("AssignmentPartner")
+  assignmentsMade      LeadAssignment[]     @relation("AssignmentAssignedBy")
+  contactEvents        LeadContactEvent[]
 
   @@index([role, status])
   @@map("users")
@@ -1195,4 +1225,122 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+// ============================================================ E. Partners
+
+/// The public "Join as Partner" form (PRT-01…03).
+///
+/// An application is never shown on the website and never becomes an account
+/// on its own: an admin reviews it, ticks that the documents were checked
+/// offline, and only then are credentials created (PRT-04, PRT-13).
+model PartnerApplication {
+  id                     String                   @id @default(uuid(7)) @db.Uuid
+  name                   String
+  /// Digits with the country code, like a lead's.
+  phone                  String
+  email                  String
+  city                   String
+  stateId                String?                  @map("state_id") @db.Uuid
+  qualification          String?
+  experienceYears        Int?                     @map("experience_years") @db.SmallInt
+  /// Streams they counsel for, e.g. Engineering, Management.
+  streams                String[]
+  /// Languages they can counsel in.
+  languages              String[]
+  organisation           String?
+  studentsPerYear        Int?                     @map("students_per_year")
+  universitiesWorkedWith String?                  @map("universities_worked_with")
+  linkedinUrl            String?                  @map("linkedin_url")
+  availability           String?
+  /// DPDP evidence, exactly as for a lead.
+  consentTextId          String                   @map("consent_text_id") @db.Uuid
+  consentAt              DateTime                 @map("consent_at") @db.Timestamptz(6)
+  status                 PartnerApplicationStatus @default(new)
+  reviewedById           String?                  @map("reviewed_by") @db.Uuid
+  reviewedAt             DateTime?                @map("reviewed_at") @db.Timestamptz(6)
+  rejectionReason        String?                  @map("rejection_reason")
+  adminNotes             String?                  @map("admin_notes")
+  /// PAN, ID proof and the signed agreement are checked offline; only the tick
+  /// is stored, so no identity documents sit on our server (PRT-13).
+  documentsVerified      Boolean                  @default(false) @map("documents_verified")
+  documentsVerifiedById  String?                  @map("documents_verified_by") @db.Uuid
+  documentsVerifiedAt    DateTime?                @map("documents_verified_at") @db.Timestamptz(6)
+  /// Set when the application is approved and an account is created.
+  userId                 String?                  @unique @map("user_id") @db.Uuid
+  createdAt              DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  state               State?          @relation(fields: [stateId], references: [id], onDelete: SetNull)
+  consentText         ConsentText     @relation(fields: [consentTextId], references: [id], onDelete: Restrict)
+  reviewedBy          User?           @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  documentsVerifiedBy User?           @relation("ApplicationDocumentChecker", fields: [documentsVerifiedById], references: [id], onDelete: SetNull)
+  user                User?           @relation("ApplicationAccount", fields: [userId], references: [id], onDelete: Restrict)
+  partnerProfile      PartnerProfile?
+  language            Language?       @relation(fields: [languageCode], references: [code])
+  languageCode        String?         @db.VarChar(10)
+
+  @@index([status, createdAt])
+  @@map("partner_applications")
+}
+
+/// What makes a user a partner: their code, and whether they are suspended.
+model PartnerProfile {
+  userId          String    @id @map("user_id") @db.Uuid
+  /// PT-012 — generated by a database sequence.
+  code            String    @unique @default(dbgenerated("('PT-'::text || lpad((nextval('partner_code_seq'::regclass))::text, 3, '0'::text))"))
+  applicationId   String?   @unique @map("application_id") @db.Uuid
+  languages       String[]
+  /// Suspension is an instant lock-out; their leads are reassigned (PRT-10).
+  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz(6)
+  suspendedReason String?   @map("suspended_reason")
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application PartnerApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@map("partner_profiles")
+}
+
+/// Who had this student, and when (docs/04 §D).
+///
+/// Append-only, alongside the lead's current assignee, so "who was working
+/// this in June" still has an answer after a reassignment.
+model LeadAssignment {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  leadId       String    @map("lead_id") @db.Uuid
+  partnerId    String    @map("partner_id") @db.Uuid
+  assignedById String    @map("assigned_by") @db.Uuid
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  unassignedAt DateTime? @map("unassigned_at") @db.Timestamptz(6)
+  reason       String?
+
+  lead       Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  partner    User @relation("AssignmentPartner", fields: [partnerId], references: [id], onDelete: Restrict)
+  assignedBy User @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([leadId, assignedAt])
+  @@index([partnerId, unassignedAt])
+  @@map("lead_assignments")
+}
+
+/// Every tap on Call or WhatsApp in the Partner Panel (PRT-16).
+///
+/// This is how the client sees effort without paying for telephony. It records
+/// that a partner tried to reach a student — never that a call connected.
+model LeadContactEvent {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  leadId    String         @map("lead_id") @db.Uuid
+  partnerId String         @map("partner_id") @db.Uuid
+  channel   ContactChannel
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  lead    Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  partner User @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, createdAt])
+  @@index([leadId, createdAt])
+  @@map("lead_contact_events")
 }

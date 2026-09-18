@@ -9,7 +9,12 @@ import { createRateLimiter } from "@/lib/security/rate-limit";
 
 import { verifyPassword } from "./password";
 import { homePathFor } from "./permissions";
-import { endSession, removeExpiredSessions, startSession } from "./session";
+import {
+  endSession,
+  getSignedInUser,
+  removeExpiredSessions,
+  startSession,
+} from "./session";
 
 /**
  * Signing in (PRT-05, PRT-12).
@@ -108,7 +113,9 @@ export async function signIn(
   redirect(homePathFor(user.role) as Route);
 }
 
+/** Back to the sign-in page the person came from: partners and staff differ. */
 export async function signOut(): Promise<void> {
+  const user = await getSignedInUser();
   await endSession();
-  redirect("/admin/login");
+  redirect(user?.role === "partner" ? "/partner/login" : "/admin/login");
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatPhone,
+  maskPhone,
   normaliseIndianMobile,
   normalisePhone,
   telHref,
@@ -97,5 +98,26 @@ describe("normaliseIndianMobile", () => {
     ["", "empty"],
   ])("rejects %s (%s)", (input) => {
     expect(normaliseIndianMobile(input)).toBeNull();
+  });
+});
+
+describe("maskPhone", () => {
+  it("keeps the first two and last three digits of an Indian mobile", () => {
+    expect(maskPhone("919876543210")).toBe("+91 98••• ••210");
+    expect(maskPhone("9876543210")).toBe("+91 98••• ••210");
+  });
+
+  it("never shows the full number", () => {
+    const masked = maskPhone("919876543210") ?? "";
+    expect(masked.replace(/\D/g, "")).not.toContain("9876543210");
+  });
+
+  it("masks an overseas number too", () => {
+    expect(maskPhone("+1 202 555 0143")).toBe("+12••••••143");
+  });
+
+  it("returns null when there is nothing to show", () => {
+    expect(maskPhone(null)).toBeNull();
+    expect(maskPhone("12345")).toBeNull();
   });
 });

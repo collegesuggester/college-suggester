@@ -453,6 +453,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/join-as-partner",
+      live: true,
       labels: {
         en: "Join as Partner",
         hi: "पार्टनर बनें",
@@ -554,15 +555,37 @@ async function seedContentPages() {
   }
 }
 
+/** The wording shown under the "Join as Partner" form (PRT-02). */
+const PARTNER_APPLICATION_CONSENT: Record<string, string> = {
+  en: "I agree that College Suggester may keep the details in this application, contact me about it by phone, email or WhatsApp, and check the documents I provide. I can ask for my application to be withdrawn and my details deleted at any time.",
+  hi: "मैं सहमत हूं कि College Suggester इस आवेदन की जानकारी सुरक्षित रख सकता है, इस बारे में मुझसे फोन, ईमेल या WhatsApp पर संपर्क कर सकता है, और मेरे दिए दस्तावेज़ों की जांच कर सकता है। मैं कभी भी अपना आवेदन वापस लेने और जानकारी हटाने के लिए कह सकता/सकती हूं।",
+  bn: "আমি সম্মত যে College Suggester এই আবেদনের তথ্য সংরক্ষণ করতে পারে, এ বিষয়ে আমার সঙ্গে ফোন, ইমেল বা WhatsApp-এ যোগাযোগ করতে পারে এবং আমার দেওয়া নথি যাচাই করতে পারে। আমি যেকোনো সময় আবেদন প্রত্যাহার ও তথ্য মুছে ফেলার অনুরোধ করতে পারি।",
+  or: "ମୁଁ ସହମତ ଯେ College Suggester ଏହି ଆବେଦନର ସୂଚନା ସଂରକ୍ଷଣ କରିପାରିବ, ଏ ବିଷୟରେ ମୋ ସହ ଫୋନ, ଇମେଲ କିମ୍ବା WhatsApp ମାଧ୍ୟମରେ ଯୋଗାଯୋଗ କରିପାରିବ ଏବଂ ମୁଁ ଦେଇଥିବା ଦଲିଲ ଯାଞ୍ଚ କରିପାରିବ। ମୁଁ ଯେକୌଣସି ସମୟରେ ଆବେଦନ ପ୍ରତ୍ୟାହାର ଓ ସୂଚନା ହଟାଇବାକୁ କହିପାରିବି।",
+};
+
+/**
+ * What a partner confirms when adding a student they found themselves
+ * (PRT-15). The Partner Panel is in English, so this is English only for now.
+ */
+const PARTNER_ADDED_STUDENT_CONSENT: Record<string, string> = {
+  en: "I confirm that this student (or their parent) has agreed to be contacted by College Suggester and its counsellors about college admissions, and to College Suggester keeping these details. They can ask for their details to be deleted at any time.",
+};
+
 async function seedConsentTexts() {
-  for (const [locale, text] of Object.entries(LEAD_FORM_CONSENT)) {
-    await db.consentText.upsert({
-      where: {
-        purpose_locale_version: { purpose: "lead_form", locale, version: 1 },
-      },
-      update: {},
-      create: { purpose: "lead_form", locale, version: 1, text },
-    });
+  const byPurpose = [
+    ["lead_form", LEAD_FORM_CONSENT],
+    ["partner_application", PARTNER_APPLICATION_CONSENT],
+    ["partner_added_student", PARTNER_ADDED_STUDENT_CONSENT],
+  ] as const;
+
+  for (const [purpose, texts] of byPurpose) {
+    for (const [locale, text] of Object.entries(texts)) {
+      await db.consentText.upsert({
+        where: { purpose_locale_version: { purpose, locale, version: 1 } },
+        update: {},
+        create: { purpose, locale, version: 1, text },
+      });
+    }
   }
 }
 
