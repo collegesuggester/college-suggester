@@ -26,6 +26,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:fixtures": "tsx prisma/fixtures.ts",
+    "db:e2e": "tsx scripts/prepare-e2e-database.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "db:studio": "prisma studio --port 5555",
     "db:reset": "prisma migrate reset",

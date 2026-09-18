@@ -98,11 +98,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx prisma migrate deploy
-      - run: npm run db:seed
-      # Sample colleges, so the catalogue pages have something to show.
-      - run: npm run db:fixtures
       - run: npm run build
+      # Playwright builds its own college_suggester_e2e database first
+      # (migrations, seed, sample colleges and accounts), exactly as locally.
       - run: npx playwright test # build already done above
       - uses: actions/upload-artifact@v7
         if: failure()
