@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import type { Metadata, Route } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -7,12 +7,14 @@ import { UniversityDetailView } from "@/components/catalogue/university-detail";
 import { EnquirySection } from "@/components/leads/enquiry-section";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
+import { universityPath } from "@/lib/catalogue/university-paths";
 import { getUniversityBySlug } from "@/lib/catalogue/universities";
+import { findRedirect } from "@/lib/content/redirects";
 
 /**
  * One university's page (UNI-01). Hidden and unknown universities both return a
  * real 404, so a college the client is still preparing never leaks out through
- * a guessed address.
+ * a guessed address. A renamed or archived one redirects instead.
  */
 export async function generateMetadata({
   params,
@@ -47,6 +49,10 @@ export default async function UniversityPage({
 
   const university = await getUniversityBySlug(slug, locale);
   if (!university) {
+    // Renamed or archived: send the visitor where the page went, permanently,
+    // so old links from Google and WhatsApp keep working (ADM-09).
+    const target = await findRedirect(universityPath(slug));
+    if (target) permanentRedirect(localizedPath(locale, target) as Route);
     notFound();
   }
 

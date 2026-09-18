@@ -60,7 +60,7 @@ Unit tests live next to the code (`src/**/*.test.tsx`); end-to-end tests live in
 
 **Pages render per request** (`export const dynamic = "force-dynamic"` in the locale layout). The header, footer and menus come from the database and the client expects an admin edit to be live immediately, so pre-rendering would freeze them into the build. Worth revisiting when next-intl supports Next's Cache Components.
 
-Because of that, **the app needs a seeded database to build and to run the e2e tests** — CI starts PostgreSQL, migrates and seeds before `npm run test:e2e`.
+Because of that, **the e2e tests need a database.** They get their own, `college_suggester_e2e`, rebuilt from nothing before every run (migrations, seed, fixtures — `scripts/prepare-e2e-database.ts`), so the data they create never appears in the development database and every run starts the same.
 
 ### Languages (i18n)
 
@@ -112,6 +112,7 @@ Rules:
 
 - **Never change a database by hand.** Every change is a migration in a pull request. CI fails if `schema.prisma` and the migrations disagree.
 - `npm run test:db` wipes and rebuilds only a database whose name ends in `_test`. Prisma blocks `migrate reset` when an AI assistant runs it until the user explicitly agrees.
+- The e2e run rebuilds only a database whose name ends in `_e2e` (`npm run db:e2e` does it by hand).
 
 ### Catalogue pages
 
@@ -145,6 +146,19 @@ npm run admin:create -- --email owner@example.in --name "Owner"
 ```
 
 It generates a password and prints it once. There is no default password anywhere in this repository. `npm run db:fixtures` adds two throwaway accounts for development and the browser tests, and refuses to run against production.
+
+### Managing universities
+
+`/admin/universities` — for admins and content editors.
+
+| Rule                                  | Where                                                                                                                                                                   |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New = Hidden                          | A new university is never on the website until someone makes it live                                                                                                    |
+| No guessed data (ADM-10)              | **Make live** is refused until it has a "Last verified" date and at least one source link — `liveBlockers()` in `src/lib/catalogue/university-schema.ts` (pure, tested) |
+| The form's rules match the database's | Same file: PIN code, years, fee ranges, "without donation" needs proof. Indian number formats ("1,20,000", "₹ 80,000") are read                                         |
+| Delete = Archive (ADM-09)             | Archive hides it and sends its address to the city, state or all-universities page; Restore brings it back as Hidden. The database refuses an archived row that is live |
+| Addresses never break                 | Changing a university's address leaves a permanent redirect behind. Old addresses are followed to the end in one hop, loops are refused — `src/lib/content/`            |
+| Typing is never lost                  | The editor submits without `<form action>`, because React empties such a form after every submit — including one the server rejected                                    |
 
 ### Partners
 

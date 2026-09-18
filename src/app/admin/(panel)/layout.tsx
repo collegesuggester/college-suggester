@@ -36,6 +36,10 @@ export default async function AdminPanelLayout({
       href: "/admin/partners" as const,
       label: "Partners",
     },
+    can(user.role, "content.write") && {
+      href: "/admin/universities" as const,
+      label: "Universities",
+    },
   ].filter((link) => link !== false);
 
   return (

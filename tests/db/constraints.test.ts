@@ -105,6 +105,21 @@ describe("universities", () => {
     ).rejects.toThrow(/universities_slug_format/);
   });
 
+  it("rejects an archived university that is still live (ADM-09)", async () => {
+    await expect(
+      db.university.create({
+        data: universityData({ visibility: "live", archivedAt: new Date() }),
+      }),
+    ).rejects.toThrow(/universities_archived_is_hidden/);
+  });
+
+  it("accepts an archived university that is hidden", async () => {
+    const created = await db.university.create({
+      data: universityData({ visibility: "hidden", archivedAt: new Date() }),
+    });
+    expect(created.archivedAt).not.toBeNull();
+  });
+
   it("rejects a PIN code that isn't 6 digits", async () => {
     await expect(
       db.university.create({ data: universityData({ pincode: "12345" }) }),
