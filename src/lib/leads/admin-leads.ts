@@ -17,9 +17,13 @@ import type { LeadStatus } from "./lead-status";
  * between the people working them.
  */
 
+/** "unassigned", or a partner's user id. */
+export type AssigneeFilter = "unassigned" | (string & {});
+
 export type LeadFilters = {
   q: string;
   status: LeadStatus | null;
+  assignee: AssigneeFilter | null;
   page: number;
 };
 
@@ -35,6 +39,10 @@ export type LeadRow = {
   lastEnquiredAt: Date;
   nextFollowUpAt: Date | null;
   assignedPartnerName: string | null;
+  /** PT-012, to link to the partner's page. */
+  assignedPartnerCode: string | null;
+  /** A suspended partner's leads need moving; the inbox flags them. */
+  assignedPartnerSuspended: boolean;
 };
 
 const PAGE_SIZE = 25;
@@ -46,14 +54,24 @@ function whereFrom(filters: LeadFilters): Prisma.LeadWhereInput {
 
   if (filters.status) where.status = filters.status;
 
+  if (filters.assignee === "unassigned") {
+    where.assignedPartnerId = null;
+  } else if (filters.assignee) {
+    where.assignedPartnerId = filters.assignee;
+  }
+
   if (filters.q) {
     const text = filters.q;
+    const digits = text.replace(/\D/g, "");
     // A counsellor pastes a number, a name, or the code from an email.
     where.OR = [
       { name: { contains: text, mode: "insensitive" } },
-      { phone: { contains: text.replace(/\D/g, "") } },
       { code: { contains: text, mode: "insensitive" } },
       { email: { contains: text, mode: "insensitive" } },
+      // Only when the search has digits in it. Stripping the digits out of a
+      // name leaves "", and every number "contains" "" — which made a search
+      // for a name return every lead.
+      ...(digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
     ];
   }
 
@@ -82,7 +100,13 @@ export const listLeads = cache(
             translations: { where: { locale: "en" }, select: { name: true } },
           },
         },
-        assignedPartner: { select: { name: true } },
+        assignedPartner: {
+          select: {
+            name: true,
+            status: true,
+            partnerProfile: { select: { code: true } },
+          },
+        },
       },
     });
 
@@ -99,6 +123,10 @@ export const listLeads = cache(
       lastEnquiredAt: lead.lastEnquiredAt,
       nextFollowUpAt: lead.nextFollowUpAt,
       assignedPartnerName: lead.assignedPartner?.name ?? null,
+      assignedPartnerCode: lead.assignedPartner?.partnerProfile?.code ?? null,
+      assignedPartnerSuspended:
+        lead.assignedPartner !== null &&
+        lead.assignedPartner.status !== "active",
     }));
 
     return paginate(leads, filters.page, PAGE_SIZE);
@@ -182,7 +210,13 @@ export const getLeadForAdmin = cache(
           },
         },
         preferredState: { select: { nameI18n: true } },
-        assignedPartner: { select: { name: true } },
+        assignedPartner: {
+          select: {
+            name: true,
+            status: true,
+            partnerProfile: { select: { code: true } },
+          },
+        },
         consentText: { select: { text: true } },
         enquiries: {
           orderBy: { occurredAt: "desc" },
@@ -247,6 +281,10 @@ export const getLeadForAdmin = cache(
       utmMedium: lead.utmMedium,
       referrer: lead.referrer,
       assignedPartnerName: lead.assignedPartner?.name ?? null,
+      assignedPartnerCode: lead.assignedPartner?.partnerProfile?.code ?? null,
+      assignedPartnerSuspended:
+        lead.assignedPartner !== null &&
+        lead.assignedPartner.status !== "active",
       consentText: lead.consentText.text,
       consentAt: lead.consentAt,
       enquiries: lead.enquiries,
@@ -277,3 +315,10 @@ export const countLeadsByStatus = cache(
     return result;
   },
 );
+
+/** How many leads nobody is working yet — the number an admin clears first. */
+export const countUnassignedLeads = cache(async (): Promise<number> => {
+  return db.lead.count({
+    where: { archivedAt: null, assignedPartnerId: null },
+  });
+});
