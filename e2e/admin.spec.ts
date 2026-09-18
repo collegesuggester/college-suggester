@@ -65,6 +65,10 @@ test.describe("Signing in", () => {
       page.getByText("That email and password don't match an account."),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/login$/);
+
+    // The email stays; only the password has to be typed again.
+    await expect(page.getByLabel("Email")).toHaveValue(ADMIN.email);
+    await expect(page.getByLabel("Password")).toHaveValue("");
   });
 
   test("gives the same answer for an account that doesn't exist", async ({
@@ -142,6 +146,8 @@ test.describe("Working a lead", () => {
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByText("Saved.")).toBeVisible();
+    // A saved remark leaves the box empty, so it can't be sent twice.
+    await expect(page.getByLabel("Add a remark")).toHaveValue("");
     await page.reload();
 
     // The history keeps who did what, and the remark can't be edited away.
