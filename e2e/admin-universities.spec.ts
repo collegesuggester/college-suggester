@@ -157,6 +157,8 @@ test.describe("A university's life on the website", () => {
   test("checked, made live, renamed, archived and restored — links never break", async ({
     page,
   }) => {
+    // A whole life story in one test: give it three times the usual time.
+    test.slow();
     const slug = uniqueSlug("e2e-journey");
     const renamed = `${slug}-campus`;
     const name = `Journey College ${slug}`;

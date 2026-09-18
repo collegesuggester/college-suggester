@@ -178,6 +178,14 @@ describe("university courses", () => {
     ).rejects.toThrow(/university_courses_fees_non_negative/);
   });
 
+  it("rejects an archived course that is still live (ADM-09)", async () => {
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({ visibility: "live", archivedAt: new Date() }),
+      }),
+    ).rejects.toThrow(/university_courses_archived_is_hidden/);
+  });
+
   it("rejects the same course twice at one university (no specialisation)", async () => {
     const data = await courseData();
     await db.universityCourse.create({ data });

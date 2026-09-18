@@ -22,7 +22,16 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  ...(isCI ? { workers: 1 } : {}),
+  // One server handles every browser, and signing in is deliberately heavy
+  // (argon2). Playwright's default — half the CPU threads, 8 on a 16-thread
+  // laptop — overloaded it when the machine was busy, and tests timed out
+  // waiting for a sign-in. Four keeps runs reliable and still quick.
+  workers: isCI ? 1 : 4,
+  // 10s, not Playwright's default 5s, for each check. The first use of each
+  // page loads its code from disk — slow on a laptop whose antivirus scans
+  // every newly built file — and a sign-in or save right after a fresh build
+  // sometimes took longer than 5s. A broken page still fails, just later.
+  expect: { timeout: 10_000 },
   reporter: isCI
     ? [["github"], ["html", { open: "never" }]]
     : [["list"], ["html", { open: "never" }]],

@@ -151,14 +151,15 @@ It generates a password and prints it once. There is no default password anywher
 
 `/admin/universities` — for admins and content editors.
 
-| Rule                                  | Where                                                                                                                                                                   |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New = Hidden                          | A new university is never on the website until someone makes it live                                                                                                    |
-| No guessed data (ADM-10)              | **Make live** is refused until it has a "Last verified" date and at least one source link — `liveBlockers()` in `src/lib/catalogue/university-schema.ts` (pure, tested) |
-| The form's rules match the database's | Same file: PIN code, years, fee ranges, "without donation" needs proof. Indian number formats ("1,20,000", "₹ 80,000") are read                                         |
-| Delete = Archive (ADM-09)             | Archive hides it and sends its address to the city, state or all-universities page; Restore brings it back as Hidden. The database refuses an archived row that is live |
-| Addresses never break                 | Changing a university's address leaves a permanent redirect behind. Old addresses are followed to the end in one hop, loops are refused — `src/lib/content/`            |
-| Typing is never lost                  | The editor submits without `<form action>`, because React empties such a form after every submit — including one the server rejected                                    |
+| Rule                                  | Where                                                                                                                                                                                                                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New = Hidden                          | A new university is never on the website until someone makes it live                                                                                                                                                                                                              |
+| No guessed data (ADM-10)              | **Make live** is refused until it has a "Last verified" date and at least one source link — `liveBlockers()` in `src/lib/catalogue/university-schema.ts` (pure, tested)                                                                                                           |
+| The form's rules match the database's | Same file: PIN code, years, fee ranges, "without donation" needs proof. Indian number formats ("1,20,000", "₹ 80,000") are read                                                                                                                                                   |
+| Delete = Archive (ADM-09)             | Archive hides it and sends its address to the city, state or all-universities page; Restore brings it back as Hidden. The database refuses an archived row that is live                                                                                                           |
+| Addresses never break                 | Changing a university's address leaves a permanent redirect behind. Old addresses are followed to the end in one hop, loops are refused — `src/lib/content/`                                                                                                                      |
+| Courses and fees                      | The "Courses and fees" tab. Each course row has its own Live/Hidden: a course only goes live with the date its fees were checked and a source link — `courseLiveBlockers()` in `src/lib/catalogue/university-course-schema.ts`. The same course is listed once per specialisation |
+| Typing is never lost (every form)     | React empties a `<form action>` after every submit, even a rejected one. Forms use `keepValuesOnSubmit` (and `useResetAfterSuccess` where a saved form should clear) from `src/components/forms/`                                                                                 |
 
 ### Partners
 
