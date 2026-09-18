@@ -169,6 +169,80 @@ test.describe("Working a lead", () => {
     const response = await page.goto("/admin/leads/LD-000000");
     expect(response?.status()).toBe(404);
   });
+
+  test("searching by name finds that student, not every lead", async ({
+    page,
+  }) => {
+    // Regression: stripping the digits out of a name left an empty phone
+    // search, and every number "contains" an empty string.
+    const name = `Findable ${Date.now()}`;
+    await createLead(page, `9002${String(Date.now()).slice(-6)}`, name);
+    await signIn(page, ADMIN);
+
+    await page.getByLabel("Search leads").fill(name);
+    await page.getByRole("button", { name: "Search" }).click();
+
+    await expect(page.getByText("1 shown")).toBeVisible();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("Who is working each lead", () => {
+  function uniqueMobile() {
+    return `9003${String(Date.now()).slice(-6)}`;
+  }
+
+  test("an unassigned lead says so in the inbox", async ({ page }) => {
+    const name = `Nobody Yet ${Date.now()}`;
+    await createLead(page, uniqueMobile(), name);
+    await signIn(page, ADMIN);
+
+    await page.getByLabel("Search leads").fill(name);
+    await page.getByRole("button", { name: "Search" }).click();
+
+    const row = page.getByRole("listitem").filter({ hasText: name });
+    await expect(row.getByText("Unassigned")).toBeVisible();
+  });
+
+  test("an assigned lead shows the partner's name and code in the inbox", async ({
+    page,
+  }) => {
+    const name = `Given Out ${Date.now()}`;
+    const code = await createLead(page, uniqueMobile(), name);
+    await signIn(page, ADMIN);
+
+    await page.goto(`/admin/leads/${code}`);
+    const option = page
+      .getByLabel("Partner")
+      .locator("option", { hasText: "Test Partner" })
+      .first();
+    await page
+      .getByLabel("Partner")
+      .selectOption((await option.getAttribute("value")) ?? "");
+    await page.getByRole("button", { name: "Assign" }).click();
+    await expect(page.getByText(/assigned to Test Partner/)).toBeVisible();
+
+    await page.goto("/admin");
+    await page.getByLabel("Search leads").fill(name);
+    await page.getByRole("button", { name: "Search" }).click();
+
+    const row = page.getByRole("listitem").filter({ hasText: name });
+    await expect(row.getByText("Test Partner")).toBeVisible();
+    await expect(row.getByText(/PT-\d+/)).toBeVisible();
+    await expect(row.getByText("Unassigned")).toHaveCount(0);
+  });
+
+  test("the list narrows to the leads nobody is working", async ({ page }) => {
+    await signIn(page, ADMIN);
+
+    await page.getByLabel("Assigned to").selectOption("unassigned");
+    await page.getByRole("button", { name: "Search" }).click();
+
+    await expect(page).toHaveURL(/assignee=unassigned/);
+    // Every row shown is unassigned; none names a partner. (Scoped to the rows:
+    // the filter's own options list the partners' codes.)
+    await expect(page.getByRole("listitem").getByText(/PT-\d+/)).toHaveCount(0);
+  });
 });
 
 test.describe("A content editor", () => {

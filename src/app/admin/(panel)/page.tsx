@@ -5,15 +5,23 @@ import { Badge } from "@/components/ui/badge";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { formatPhone } from "@/lib/contact";
-import { countLeadsByStatus, listLeads } from "@/lib/leads/admin-leads";
-import { listAssignablePartners } from "@/lib/partners/admin-partners";
-
-import { AssignForm } from "./assign-form";
+import {
+  type AssigneeFilter,
+  countLeadsByStatus,
+  countUnassignedLeads,
+  listLeads,
+} from "@/lib/leads/admin-leads";
 import {
   isLeadStatus,
   LEAD_STATUSES,
   type LeadStatus,
 } from "@/lib/leads/lead-status";
+import {
+  listAssignablePartners,
+  listPartners,
+} from "@/lib/partners/admin-partners";
+
+import { AssignForm } from "./assign-form";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -39,18 +47,48 @@ const STATUS_TONES: Record<LeadStatus, "blue" | "green" | "amber" | "gray"> = {
   not_interested: "gray",
 };
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium",
-  timeStyle: "short",
+const THIS_YEAR = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
   timeZone: "Asia/Kolkata",
 });
+const OTHER_YEAR = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+
+/** "17 Sept, 9:26 am" — the year only when it isn't this one. */
+function whenReceived(date: Date): string {
+  const sameYear =
+    new Intl.DateTimeFormat("en", {
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(date) ===
+    new Intl.DateTimeFormat("en", {
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+  return (sameYear ? THIS_YEAR : OTHER_YEAR).format(date);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseAssignee(value: unknown): AssigneeFilter | null {
+  if (value === "unassigned") return "unassigned";
+  return typeof value === "string" && UUID.test(value) ? value : null;
+}
 
 /**
  * The leads inbox (ADM-04).
  *
  * Newest first, because the lead that came in an hour ago is the one worth
- * calling. The filters live in the address, so "new leads" can be bookmarked
- * and shared between the people working them.
+ * calling. Every row says who is working it, and the list can be narrowed to
+ * one partner or to the leads nobody has yet. The filters live in the
+ * address, so a view can be bookmarked and shared.
  */
 export default async function AdminLeadsPage({
   searchParams,
@@ -74,19 +112,28 @@ export default async function AdminLeadsPage({
   const query = await searchParams;
   const q = typeof query.q === "string" ? query.q.slice(0, 100) : "";
   const status = isLeadStatus(query.status) ? query.status : null;
+  const assignee = parseAssignee(query.assignee);
   const page = Number.parseInt(String(query.page ?? "1"), 10);
 
   const canAssign = can(user.role, "leads.assign");
-  const [leads, counts, partners] = await Promise.all([
-    listLeads({ q, status, page: Number.isFinite(page) ? page : 1 }),
-    countLeadsByStatus(),
-    canAssign ? listAssignablePartners() : Promise.resolve([]),
-  ]);
+  const [leads, counts, unassigned, allPartners, assignable] =
+    await Promise.all([
+      listLeads({
+        q,
+        status,
+        assignee,
+        page: Number.isFinite(page) ? page : 1,
+      }),
+      countLeadsByStatus(),
+      countUnassignedLeads(),
+      listPartners(),
+      canAssign ? listAssignablePartners() : Promise.resolve([]),
+    ]);
 
   /**
-   * Links keep the search and status that are already on, so paging and
-   * filtering don't undo each other. Built as an object rather than a string
-   * so the router can type-check the address.
+   * Links keep the search, status and partner that are already on, so paging
+   * and filtering don't undo each other. Built as an object rather than a
+   * string so the router can type-check the address.
    */
   const listHref = (
     changes: {
@@ -100,6 +147,7 @@ export default async function AdminLeadsPage({
       query: {
         ...(q ? { q } : {}),
         ...(nextStatus ? { status: nextStatus } : {}),
+        ...(assignee ? { assignee } : {}),
         ...(changes.page && changes.page > 1 ? { page: changes.page } : {}),
       },
     };
@@ -113,9 +161,21 @@ export default async function AdminLeadsPage({
         <h1 className="text-xl font-bold">Leads</h1>
         <p className="text-sm text-gray-600">
           {leads.total} shown · {total} in total
+          {unassigned > 0 && (
+            <>
+              {" · "}
+              <Link
+                href={{ pathname: "/admin", query: { assignee: "unassigned" } }}
+                className="font-medium text-amber-800 underline underline-offset-2"
+              >
+                {unassigned} unassigned
+              </Link>
+            </>
+          )}
         </p>
       </div>
 
+      {/* Search and partner filter: plain GET, so the view is in the address. */}
       <form action="/admin" method="get" className="mt-4 flex flex-wrap gap-2">
         {status && <input type="hidden" name="status" value={status} />}
         <input
@@ -126,6 +186,21 @@ export default async function AdminLeadsPage({
           aria-label="Search leads"
           className="min-h-11 w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 text-[15px]"
         />
+        <select
+          name="assignee"
+          defaultValue={assignee ?? ""}
+          aria-label="Assigned to"
+          className="min-h-11 rounded-md border border-gray-300 bg-white px-3 text-[15px]"
+        >
+          <option value="">Any partner</option>
+          <option value="unassigned">Unassigned ({unassigned})</option>
+          {allPartners.map((partner) => (
+            <option key={partner.userId} value={partner.userId}>
+              {partner.code} — {partner.name} ({partner.openLeads})
+              {partner.suspended ? " — suspended" : ""}
+            </option>
+          ))}
+        </select>
         <button
           type="submit"
           className="inline-flex min-h-11 items-center rounded-md bg-primary-700 px-4 text-sm font-semibold text-white hover:bg-primary-800"
@@ -169,8 +244,8 @@ export default async function AdminLeadsPage({
         <div className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
           <p className="font-semibold text-ink">No leads here yet</p>
           <p className="mt-1 text-gray-600">
-            {q || status
-              ? "Try a different search or status."
+            {q || status || assignee
+              ? "Try a different search, status or partner."
               : "Enquiries from the website will appear here as they arrive."}
           </p>
         </div>
@@ -178,10 +253,25 @@ export default async function AdminLeadsPage({
         <>
           {canAssign && (
             <div className="mt-4 rounded-lg border border-gray-200 bg-white p-3">
-              <AssignForm formId="bulk-assign" partners={partners} compact />
+              <AssignForm formId="bulk-assign" partners={assignable} compact />
             </div>
           )}
-          <ul className="mt-4 grid gap-2">
+
+          {/* Column headings for the desktop row layout. */}
+          <div
+            aria-hidden="true"
+            className="mt-4 hidden gap-3 px-3 text-xs font-medium tracking-wide text-gray-500 uppercase lg:grid lg:grid-cols-[1fr_10rem_7rem_6rem_10rem_8rem]"
+            style={{ marginInlineStart: canAssign ? "3.25rem" : undefined }}
+          >
+            <span>Student</span>
+            <span>Mobile</span>
+            <span>Course</span>
+            <span>Channel</span>
+            <span>Assigned to</span>
+            <span>Status</span>
+          </div>
+
+          <ul className="mt-2 grid gap-2">
             {leads.items.map((lead) => (
               <li key={lead.code} className="flex items-stretch gap-2">
                 {canAssign && (
@@ -200,7 +290,7 @@ export default async function AdminLeadsPage({
                 {/* One markup for both: a card on a phone, a row on a desktop. */}
                 <Link
                   href={`/admin/leads/${lead.code}`}
-                  className="grid flex-1 gap-1 rounded-lg border border-gray-200 bg-white p-3 hover:border-primary-300 hover:bg-primary-50/40 lg:grid-cols-[1fr_11rem_9rem_9rem_10rem] lg:items-center lg:gap-3"
+                  className="grid flex-1 gap-1 rounded-lg border border-gray-200 bg-white p-3 hover:border-primary-300 hover:bg-primary-50/40 lg:grid-cols-[1fr_10rem_7rem_6rem_10rem_8rem] lg:items-center lg:gap-3"
                 >
                   <div>
                     <p className="font-medium text-ink">{lead.name}</p>
@@ -214,22 +304,53 @@ export default async function AdminLeadsPage({
                     </p>
                   </div>
 
-                  <p className="text-sm text-gray-700 tabular-nums">
+                  <p className="text-sm whitespace-nowrap text-gray-700 tabular-nums">
                     {formatPhone(lead.phone) ?? "—"}
                   </p>
 
-                  <p className="text-sm text-gray-600">{lead.course ?? "—"}</p>
+                  <p className="truncate text-sm text-gray-600">
+                    {lead.course ?? "—"}
+                  </p>
 
                   <p className="text-sm text-gray-600">
                     {lead.sourceChannel.replace("_", " ")}
                   </p>
 
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="text-sm">
+                    {lead.assignedPartnerName ? (
+                      <>
+                        <span className="text-gray-500 lg:hidden">
+                          Assigned to{" "}
+                        </span>
+                        <span
+                          className={
+                            lead.assignedPartnerSuspended
+                              ? "text-red-700"
+                              : "text-gray-800"
+                          }
+                        >
+                          {lead.assignedPartnerName}
+                        </span>
+                        <span className="block text-xs text-gray-500">
+                          {lead.assignedPartnerCode}
+                          {lead.assignedPartnerSuspended && (
+                            <span className="ms-1 font-medium text-red-700">
+                              · suspended — reassign
+                            </span>
+                          )}
+                        </span>
+                      </>
+                    ) : (
+                      <Badge tone="amber">Unassigned</Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 lg:flex-col lg:items-start lg:gap-1">
                     <Badge tone={STATUS_TONES[lead.status]} dot>
                       {STATUS_LABELS[lead.status]}
                     </Badge>
-                    <span className="text-xs text-gray-500">
-                      {dateFormat.format(lead.createdAt)}
+                    <span className="text-xs whitespace-nowrap text-gray-500">
+                      {whenReceived(lead.createdAt)}
                     </span>
                   </div>
                 </Link>
