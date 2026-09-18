@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { paginate, type Page } from "@/lib/catalogue/university-list";
 
+import { leadSearchWhere } from "./lead-search";
 import type { LeadStatus } from "./lead-status";
 
 /**
@@ -60,20 +61,10 @@ function whereFrom(filters: LeadFilters): Prisma.LeadWhereInput {
     where.assignedPartnerId = filters.assignee;
   }
 
-  if (filters.q) {
-    const text = filters.q;
-    const digits = text.replace(/\D/g, "");
-    // A counsellor pastes a number, a name, or the code from an email.
-    where.OR = [
-      { name: { contains: text, mode: "insensitive" } },
-      { code: { contains: text, mode: "insensitive" } },
-      { email: { contains: text, mode: "insensitive" } },
-      // Only when the search has digits in it. Stripping the digits out of a
-      // name leaves "", and every number "contains" "" — which made a search
-      // for a name return every lead.
-      ...(digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
-    ];
-  }
+  // A counsellor pastes a number, a name, an email or the code from an alert;
+  // lead-search works out which, and searches only the columns that fit.
+  const search = leadSearchWhere(filters.q);
+  if (search) where.AND = [search];
 
   return where;
 }

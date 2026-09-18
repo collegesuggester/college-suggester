@@ -11,6 +11,7 @@ import {
   countUnassignedLeads,
   listLeads,
 } from "@/lib/leads/admin-leads";
+import { classifyLeadQuery, MAX_QUERY_LENGTH } from "@/lib/leads/lead-search";
 import {
   isLeadStatus,
   LEAD_STATUSES,
@@ -110,7 +111,9 @@ export default async function AdminLeadsPage({
   }
 
   const query = await searchParams;
-  const q = typeof query.q === "string" ? query.q.slice(0, 100) : "";
+  const q =
+    typeof query.q === "string" ? query.q.slice(0, MAX_QUERY_LENGTH) : "";
+  const searchKind = classifyLeadQuery(q).kind;
   const status = isLeadStatus(query.status) ? query.status : null;
   const assignee = parseAssignee(query.assignee);
   const page = Number.parseInt(String(query.page ?? "1"), 10);
@@ -182,8 +185,9 @@ export default async function AdminLeadsPage({
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Name, mobile number or LD- code"
+          placeholder="Name, mobile, email or LD- code"
           aria-label="Search leads"
+          maxLength={MAX_QUERY_LENGTH}
           className="min-h-11 w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 text-[15px]"
         />
         <select
@@ -242,12 +246,23 @@ export default async function AdminLeadsPage({
 
       {leads.items.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
-          <p className="font-semibold text-ink">No leads here yet</p>
-          <p className="mt-1 text-gray-600">
-            {q || status || assignee
-              ? "Try a different search, status or partner."
-              : "Enquiries from the website will appear here as they arrive."}
-          </p>
+          {searchKind === "tooShort" ? (
+            <>
+              <p className="font-semibold text-ink">Type a few more digits</p>
+              <p className="mt-1 text-gray-600">
+                To search by mobile number, type at least three digits.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-ink">No leads here yet</p>
+              <p className="mt-1 text-gray-600">
+                {q || status || assignee
+                  ? "Try a different search, status or partner."
+                  : "Enquiries from the website will appear here as they arrive."}
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <>
