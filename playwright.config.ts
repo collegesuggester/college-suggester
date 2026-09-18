@@ -1,4 +1,8 @@
+import "dotenv/config";
+
 import { defineConfig, devices } from "@playwright/test";
+
+import { e2eDatabaseUrl } from "./src/lib/db/e2e-database";
 
 const PORT = 3100;
 // Use "localhost", not "127.0.0.1": Next.js's URL helper renames 127.0.0.1 to
@@ -32,16 +36,22 @@ export default defineConfig({
     { name: "desktop-chrome", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    // Only starts the already-built production server (~1s). The build runs
-    // before Playwright (npm run test:e2e = build + test; CI builds in its own step),
-    // which is far more reliable than building inside the web-server step.
-    command: "npm start",
+    // Rebuilds the browser tests' own database (college_suggester_e2e), then
+    // starts the already-built production server. The tests create leads and
+    // partners as they go; with their own database that data never shows up
+    // in the development database, and every run starts from the same place.
+    // The build runs before Playwright (npm run test:e2e = build + test; CI
+    // builds in its own step), which is far more reliable than building here.
+    command: "npx tsx scripts/prepare-e2e-database.ts && npm start",
     url: baseURL,
-    reuseExistingServer: !isCI,
-    timeout: 60_000,
+    // Always a fresh server: reusing one would skip the database rebuild and
+    // could be serving an older build.
+    reuseExistingServer: false,
+    timeout: 180_000,
     env: {
       PORT: String(PORT),
       HOSTNAME: HOST,
+      DATABASE_URL: e2eDatabaseUrl(process.env),
       // The tests submit many enquiries from one address on purpose.
       LEAD_RATE_LIMIT: "1000",
       SIGN_IN_RATE_LIMIT: "1000",
