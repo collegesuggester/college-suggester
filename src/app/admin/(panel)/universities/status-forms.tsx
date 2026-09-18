@@ -11,7 +11,8 @@ import {
 } from "@/lib/catalogue/university-actions";
 import type { RedirectOption } from "@/lib/catalogue/university-paths";
 
-function Outcome({ state }: { state: UniversityStatusState }) {
+/** What happened, or what stands in the way. */
+export function Outcome({ state }: { state: UniversityStatusState }) {
   if (state.status === "error") {
     return (
       <div

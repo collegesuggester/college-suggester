@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Badge } from "@/components/ui/badge";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import {
@@ -54,36 +52,15 @@ export default async function AdminUniversityPage({
 
   return (
     <div className="grid gap-6">
-      <div>
-        <Link
-          href="/admin/universities"
-          className="text-sm font-medium text-primary-700"
+      {query.created === "1" && (
+        <p
+          role="status"
+          className="rounded-md bg-green-50 p-3 text-sm text-green-800"
         >
-          ← All universities
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-bold">{university.name}</h1>
-          {archived ? (
-            <Badge tone="gray">Archived</Badge>
-          ) : live ? (
-            <Badge tone="green">Live</Badge>
-          ) : (
-            <Badge tone="amber">Hidden</Badge>
-          )}
-        </div>
-        <p className="mt-1 text-sm text-gray-600">
-          {publicPath} · {university._count.courses} courses ·{" "}
-          {university._count.faqs} FAQs · {university._count.images} images
+          Added. It&rsquo;s hidden until you make it live. Next, add its courses
+          and fees.
         </p>
-        {query.created === "1" && (
-          <p
-            role="status"
-            className="mt-3 rounded-md bg-green-50 p-3 text-sm text-green-800"
-          >
-            Added. It&rsquo;s hidden until you make it live.
-          </p>
-        )}
-      </div>
+      )}
 
       <section
         aria-labelledby="on-website"

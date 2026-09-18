@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { can, isStaff } from "@/lib/auth/permissions";
-import { getSignedInUser } from "@/lib/auth/session";
+import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 import { slugify, universitySlug } from "@/lib/slug";
 
@@ -43,13 +42,6 @@ export type UniversityStatusState =
   | { status: "idle" }
   | { status: "done"; message: string }
   | { status: "error"; message: string; blockers?: string[] };
-
-async function requireEditor() {
-  const user = await getSignedInUser();
-  return user && isStaff(user.role) && can(user.role, "content.write")
-    ? user
-    : null;
-}
 
 /** The list and the university's own page both show its status. */
 function refreshAdmin(id: string) {
@@ -151,7 +143,7 @@ export async function saveUniversity(
   _previous: UniversityFormState,
   formData: FormData,
 ): Promise<UniversityFormState> {
-  const editor = await requireEditor();
+  const editor = await requireContentEditor();
   if (!editor) {
     return { status: "error", message: "You can't edit universities." };
   }
@@ -314,7 +306,7 @@ export async function setUniversityVisibility(
   _previous: UniversityStatusState,
   formData: FormData,
 ): Promise<UniversityStatusState> {
-  const editor = await requireEditor();
+  const editor = await requireContentEditor();
   if (!editor) {
     return { status: "error", message: "You can't edit universities." };
   }
@@ -365,7 +357,7 @@ export async function archiveUniversity(
   _previous: UniversityStatusState,
   formData: FormData,
 ): Promise<UniversityStatusState> {
-  const editor = await requireEditor();
+  const editor = await requireContentEditor();
   if (!editor) {
     return { status: "error", message: "You can't edit universities." };
   }
@@ -430,7 +422,7 @@ export async function restoreUniversity(
   _previous: UniversityStatusState,
   formData: FormData,
 ): Promise<UniversityStatusState> {
-  const editor = await requireEditor();
+  const editor = await requireContentEditor();
   if (!editor) {
     return { status: "error", message: "You can't edit universities." };
   }
