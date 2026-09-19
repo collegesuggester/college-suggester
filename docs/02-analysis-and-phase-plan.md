@@ -339,7 +339,7 @@ Durations are **indicative** for a team of ~2 full-stack developers + part-time 
 - next-intl setup, EN default + `/hi` `/bn` `/or`, language switcher, hreflang + per-language sitemaps, script fonts (I18N-01…03, 07)
 - **Languages driven by configuration** — adding any other Indian language later = enable in settings + translation file + font, no code change (I18N-12)
 - All fixed UI text + forms + legal/consent pages in 4 languages; English fallback for untranslated content (I18N-04, 06, 09)
-- Admin language tabs + "Auto-translate from English" for university / course / FAQ / plan content (I18N-05)
+- ~~Admin language tabs + "Auto-translate from English" for university / course / FAQ / plan content (I18N-05)~~ — **deferred (decided 2026-09-19):** the client keeps university, course, FAQ and plan content in English for now, with no paid translation service. The site's own words (menus, buttons, forms) stay in all four languages, and content falls back to English (I18N-06). The database already stores content per language, so language tabs — and optionally Azure Translator's free F0 tier for auto-translate — can be added later without rework
 - Works correctly with the browser's built-in "Translate this page" for unsupported languages (I18N-13)
 
 *Public site*
