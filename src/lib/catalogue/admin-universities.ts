@@ -144,7 +144,15 @@ async function loadUniversity(id: string) {
       state: { select: { slug: true, nameI18n: true } },
       city: { select: { slug: true, nameI18n: true } },
       translations: { where: { locale: "en" } },
-      _count: { select: { courses: true, faqs: true, images: true } },
+      _count: {
+        select: {
+          courses: true,
+          importantDates: true,
+          scholarships: true,
+          faqs: true,
+          images: true,
+        },
+      },
     },
   });
   if (!row) return null;
