@@ -1,16 +1,16 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import type { Prisma } from "@/generated/prisma/client";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 import { slugify, universitySlug } from "@/lib/slug";
 
+import { resolveCity } from "./cities";
+import { universityEnglishText, universityRecord } from "./catalogue-records";
 import {
   archiveRedirectOptions,
-  citySlugFor,
   isCatalogueRedirectTarget,
   universityPath,
 } from "./university-paths";
@@ -18,7 +18,6 @@ import {
   liveBlockers,
   parseUniversity,
   type UniversityErrors,
-  type UniversityValues,
 } from "./university-schema";
 import { localizedName } from "./format";
 
@@ -55,88 +54,6 @@ function formObject(formData: FormData): Record<string, string> {
     if (typeof value === "string") values[key] = value;
   }
   return values;
-}
-
-/** Finds the city in that state, or adds it — keeping city slugs unique. */
-async function resolveCity(
-  tx: Prisma.TransactionClient,
-  cityName: string,
-  state: { id: string; slug: string },
-) {
-  const base = slugify(cityName);
-  const withState = `${base}-${state.slug}`;
-
-  const existing = await tx.city.findFirst({
-    where: { stateId: state.id, slug: { in: [base, withState] } },
-    select: { id: true },
-  });
-  if (existing) return existing.id;
-
-  const elsewhere = await tx.city.findUnique({
-    where: { slug: base },
-    select: { id: true },
-  });
-  const created = await tx.city.create({
-    data: {
-      slug: citySlugFor(cityName, state.slug, {
-        takenByAnotherState: elsewhere !== null,
-      }),
-      stateId: state.id,
-      nameI18n: { en: cityName },
-    },
-    select: { id: true },
-  });
-  return created.id;
-}
-
-function universityData(values: UniversityValues) {
-  return {
-    name: values.name,
-    shortName: values.shortName,
-    type: values.type,
-    establishedYear: values.establishedYear,
-    address: values.address,
-    pincode: values.pincode,
-    websiteUrl: values.websiteUrl,
-    approvals: values.approvals,
-    naacGrade: values.naacGrade,
-    nirfRank: values.nirfRank,
-    nirfCategory: values.nirfCategory,
-    nirfYear: values.nirfYear,
-    campusAcres: values.campusAcres,
-    hostel: values.hostel,
-    hostelFeeMin: values.hostelFeeMin,
-    hostelFeeMax: values.hostelFeeMax,
-    admissionStatus: values.admissionStatus,
-    placementYear: values.placementYear,
-    placementPercent: values.placementPercent,
-    highestPackageLpa: values.highestPackageLpa,
-    averagePackageLpa: values.averagePackageLpa,
-    medianPackageLpa: values.medianPackageLpa,
-    topRecruiters: values.topRecruiters,
-    withoutDonationClaim: values.withoutDonationClaim,
-    claimProofUrl: values.claimProofUrl,
-    dataSourceUrls: values.dataSourceUrls,
-    lastVerifiedOn: values.lastVerifiedOn
-      ? new Date(`${values.lastVerifiedOn}T00:00:00Z`)
-      : null,
-    verifiedBy: values.verifiedBy,
-    adminNotes: values.adminNotes,
-  };
-}
-
-function englishText(values: UniversityValues) {
-  return {
-    overviewShort: values.overviewShort,
-    about: values.about,
-    highlights: values.highlights,
-    facilities: values.facilities,
-    admissionProcess: values.admissionProcess,
-    otherRankings: values.otherRankings,
-    seoTitle: values.seoTitle,
-    seoDescription: values.seoDescription,
-    translationStatus: "reviewed" as const,
-  };
 }
 
 export async function saveUniversity(
@@ -237,7 +154,7 @@ export async function saveUniversity(
   const saved = await db.$transaction(async (tx) => {
     const cityId = await resolveCity(tx, values.city, state);
     const data = {
-      ...universityData(values),
+      ...universityRecord(values),
       slug,
       stateId: state.id,
       cityId,
@@ -259,11 +176,11 @@ export async function saveUniversity(
       where: {
         universityId_locale: { universityId: university.id, locale: "en" },
       },
-      update: englishText(values),
+      update: universityEnglishText(values),
       create: {
         universityId: university.id,
         locale: "en",
-        ...englishText(values),
+        ...universityEnglishText(values),
       },
     });
 

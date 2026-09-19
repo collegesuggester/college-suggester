@@ -47,6 +47,10 @@ afterAll(async () => {
   await db.university.deleteMany({ where: { cityId } });
   await db.city.deleteMany({ where: { slug: "test-city" } });
   await db.language.deleteMany({ where: { code: "ta" } });
+  await db.catalogueImport.deleteMany({
+    where: { createdBy: { email: { startsWith: "import-" } } },
+  });
+  await db.user.deleteMany({ where: { email: { startsWith: "import-" } } });
   await db.$disconnect();
 });
 
@@ -214,6 +218,50 @@ describe("FAQs", () => {
     await expect(
       db.faq.create({ data: { universityId: uni.id } }),
     ).resolves.toBeTruthy();
+  });
+});
+
+describe("catalogue imports", () => {
+  async function importData(overrides: Record<string, unknown> = {}) {
+    const user = await db.user.create({
+      data: {
+        role: "content_editor",
+        name: "Import Tester",
+        email: `import-${Date.now()}-${Math.random()}@example.test`,
+        passwordHash: "not-a-real-hash",
+      },
+    });
+    return {
+      fileName: "batch.xlsx",
+      plan: {},
+      issues: [],
+      summary: {},
+      createdById: user.id,
+      ...overrides,
+    };
+  }
+
+  it("rejects an import marked applied without the time it was applied", async () => {
+    await expect(
+      db.catalogueImport.create({
+        data: await importData({ status: "applied" }),
+      }),
+    ).rejects.toThrow(/catalogue_imports_applied_has_time/);
+  });
+
+  it("rejects an applied time on an import that wasn't applied", async () => {
+    await expect(
+      db.catalogueImport.create({
+        data: await importData({ appliedAt: new Date() }),
+      }),
+    ).rejects.toThrow(/catalogue_imports_applied_has_time/);
+  });
+
+  it("accepts an applied import with its time", async () => {
+    const created = await db.catalogueImport.create({
+      data: await importData({ status: "applied", appliedAt: new Date() }),
+    });
+    expect(created.status).toBe("applied");
   });
 });
 
