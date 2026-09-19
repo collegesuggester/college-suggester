@@ -49,3 +49,7 @@ desktop.ini
 
 # ---- Office lock files (created while a file is open) ----
 ~$*
+
+# Uploaded images (UPLOADS_DIR); the e2e run keeps its own
+/uploads/
+/.e2e-uploads/

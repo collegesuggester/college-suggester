@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Links to routes that don't exist become type errors.
   typedRoutes: true,
+  experimental: {
+    serverActions: {
+      // Image uploads in the admin panel: 5 MB per photo (the app checks
+      // it again) plus the rest of the form. Next's default is 1 MB.
+      bodySizeLimit: "6mb",
+    },
+  },
 };
 
 // Connects next-intl (reads src/i18n/request.ts).

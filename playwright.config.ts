@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { defineConfig, devices } from "@playwright/test";
 
-import { e2eDatabaseUrl } from "./src/lib/db/e2e-database";
+import { E2E_UPLOADS_DIR, e2eDatabaseUrl } from "./src/lib/db/e2e-database";
 
 const PORT = 3100;
 // Use "localhost", not "127.0.0.1": Next.js's URL helper renames 127.0.0.1 to
@@ -63,6 +63,8 @@ export default defineConfig({
       PORT: String(PORT),
       HOSTNAME: HOST,
       DATABASE_URL: e2eDatabaseUrl(process.env),
+      // Uploaded test images: their own folder, emptied with the database.
+      UPLOADS_DIR: E2E_UPLOADS_DIR,
       // The tests submit many enquiries from one address on purpose.
       LEAD_RATE_LIMIT: "1000",
       SIGN_IN_RATE_LIMIT: "1000",

@@ -14,6 +14,12 @@
 
 const E2E_SUFFIX = "_e2e";
 
+/**
+ * Where the e2e server keeps uploaded images: never the development
+ * uploads. A fixed name, so the clean-up can't be pointed anywhere else.
+ */
+export const E2E_UPLOADS_DIR = ".e2e-uploads";
+
 /** Only a database named like this may be wiped by the test run. */
 const E2E_NAME = /^[a-z0-9_]+_e2e$/;
 

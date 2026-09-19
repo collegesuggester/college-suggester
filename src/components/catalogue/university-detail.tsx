@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { MediaImage } from "@/components/media/media-image";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import {
@@ -128,6 +129,7 @@ export async function UniversityDetailView({
     },
     { id: "placements", title: t("placements"), show: hasPlacements },
     { id: "hostel", title: t("hostel"), show: hasHostel },
+    { id: "campus", title: t("campus"), show: university.photos.length > 0 },
     {
       id: "scholarships",
       title: t("scholarships"),
@@ -167,8 +169,25 @@ export async function UniversityDetailView({
       </nav>
 
       <header className="mt-4">
-        <h1 className="text-2xl font-bold sm:text-3xl">{university.name}</h1>
-        <p className="mt-1 text-gray-600">{university.location}</p>
+        <div className="flex items-center gap-4">
+          {university.logo && (
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 sm:size-20">
+              <MediaImage
+                variants={university.logo}
+                alt={tc("logoAlt", { name: university.name })}
+                sizes="80px"
+                priority
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+          )}
+          <div>
+            <h1 className="text-2xl font-bold sm:text-3xl">
+              {university.name}
+            </h1>
+            <p className="mt-1 text-gray-600">{university.location}</p>
+          </div>
+        </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge tone="blue">{tc(`universityType.${university.type}`)}</Badge>
@@ -435,6 +454,32 @@ export async function UniversityDetailView({
                 },
               ])}
             />
+          </Section>
+        )}
+
+        {university.photos.length > 0 && (
+          <Section id="campus" title={t("campus")}>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {university.photos.map((photo, index) => (
+                <li key={index}>
+                  <figure>
+                    {/* The caption says what it shows; repeating it as alt
+                        text would make screen readers read it twice. */}
+                    <MediaImage
+                      variants={photo.variants}
+                      alt={photo.alt ? "" : t("campus")}
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+                      className="aspect-video w-full rounded-lg bg-gray-100 object-cover"
+                    />
+                    {photo.alt && (
+                      <figcaption className="mt-1.5 text-sm text-gray-600">
+                        {photo.alt}
+                      </figcaption>
+                    )}
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
 
