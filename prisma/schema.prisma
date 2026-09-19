@@ -1198,6 +1198,7 @@ model User {
   leadAssignments      LeadAssignment[]     @relation("AssignmentPartner")
   assignmentsMade      LeadAssignment[]     @relation("AssignmentAssignedBy")
   contactEvents        LeadContactEvent[]
+  catalogueImports     CatalogueImport[]
 
   @@index([role, status])
   @@map("users")
@@ -1343,4 +1344,35 @@ model LeadContactEvent {
   @@index([partnerId, createdAt])
   @@index([leadId, createdAt])
   @@map("lead_contact_events")
+}
+
+enum CatalogueImportStatus {
+  previewed
+  applied
+  discarded
+
+  @@map("catalogue_import_status")
+}
+
+/// One upload of the University Data Template (ADM-02). The preview is kept,
+/// so Confirm applies exactly what was shown — and every bulk change to the
+/// catalogue stays on record: who, when, which file, what it did.
+model CatalogueImport {
+  id          String                @id @default(uuid(7)) @db.Uuid
+  fileName    String                @map("file_name")
+  status      CatalogueImportStatus @default(previewed)
+  /// What the import would do (import/plan.ts ImportPlan)
+  plan        Json
+  /// Every problem found, with sheet, row and column
+  issues      Json
+  /// Counts shown in the preview and the history
+  summary     Json
+  createdById String                @map("created_by") @db.Uuid
+  appliedAt   DateTime?             @map("applied_at") @db.Timestamptz(6)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@map("catalogue_imports")
 }

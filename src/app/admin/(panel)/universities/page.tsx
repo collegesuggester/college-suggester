@@ -74,12 +74,20 @@ export default async function AdminUniversitiesPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Universities</h1>
-        <Link
-          href="/admin/universities/new"
-          className={buttonVariants({ variant: "primary" })}
-        >
-          Add university
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/universities/import"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Import from Excel
+          </Link>
+          <Link
+            href="/admin/universities/new"
+            className={buttonVariants({ variant: "primary" })}
+          >
+            Add university
+          </Link>
+        </div>
       </div>
 
       <form

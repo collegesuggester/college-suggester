@@ -8,11 +8,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
+import { courseEnglishText, courseRecord } from "./catalogue-records";
 import {
   courseLiveBlockers,
   parseUniversityCourse,
   type UniversityCourseErrors,
-  type UniversityCourseValues,
 } from "./university-course-schema";
 
 /**
@@ -55,41 +55,6 @@ function formObject(formData: FormData): Record<string, string | string[]> {
     values[key] = key === "exams" ? all : (all[0] ?? "");
   }
   return values;
-}
-
-function rowData(values: UniversityCourseValues, courseId: string) {
-  return {
-    courseId,
-    specialisation: values.specialisation,
-    durationYears: values.durationYears,
-    mode: values.mode,
-    totalFee: values.totalFee,
-    feePerYear: values.feePerYear,
-    applicationFee: values.applicationFee,
-    minPercentGeneral: values.minPercentGeneral,
-    minPercentReserved: values.minPercentReserved,
-    requiredSubjects: values.requiredSubjects,
-    directAdmission: values.directAdmission,
-    seats: values.seats,
-    admissionStatus: values.admissionStatus,
-    applicationLastDate: values.applicationLastDate
-      ? new Date(`${values.applicationLastDate}T00:00:00Z`)
-      : null,
-    placementPercent: values.placementPercent,
-    averagePackageLpa: values.averagePackageLpa,
-    isPopular: values.isPopular,
-    dataSourceUrl: values.dataSourceUrl,
-    lastVerifiedOn: values.lastVerifiedOn
-      ? new Date(`${values.lastVerifiedOn}T00:00:00Z`)
-      : null,
-  };
-}
-
-function englishText(values: UniversityCourseValues) {
-  return {
-    eligibilityText: values.eligibilityText,
-    feeNotes: values.feeNotes,
-  };
 }
 
 export async function saveUniversityCourse(
@@ -165,7 +130,7 @@ export async function saveUniversityCourse(
   let savedId: string;
   try {
     savedId = await db.$transaction(async (tx) => {
-      const data = rowData(values, course.id);
+      const data = courseRecord(values, course.id);
       const row = current
         ? await tx.universityCourse.update({
             where: { id: current.id },
@@ -185,11 +150,11 @@ export async function saveUniversityCourse(
             locale: "en",
           },
         },
-        update: englishText(values),
+        update: courseEnglishText(values),
         create: {
           universityCourseId: row.id,
           locale: "en",
-          ...englishText(values),
+          ...courseEnglishText(values),
         },
       });
 
