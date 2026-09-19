@@ -71,6 +71,7 @@ describe("seeded menus", () => {
     expect(buildMenuTree(visible, "en").map((link) => link.href)).toEqual([
       "/",
       "/universities",
+      "/courses",
       "/compare",
       "/college-finder",
       "/plans",
@@ -88,6 +89,7 @@ describe("seeded menus", () => {
     const footer = await readMenu("footer_quick_links", "en");
     expect(buildMenuTree(footer, "en").map((link) => link.href)).toEqual([
       "/universities",
+      "/courses",
       "/compare",
       "/college-finder",
       "/plans",

@@ -5,12 +5,15 @@ import { MediaImage } from "@/components/media/media-image";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import {
-  formatFee,
   formatPackage,
   formatPercent,
   formatRupees,
 } from "@/lib/catalogue/format";
+import { universityCoursePath } from "@/lib/catalogue/course-pages";
 import type { UniversityDetail } from "@/lib/catalogue/universities";
+
+import { CourseOffering } from "./course-offering";
+import { Facts, facts } from "./facts";
 
 const STATUS_TONE = {
   open: "green",
@@ -33,33 +36,6 @@ function Section({
       <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
-  );
-}
-
-type Fact = { label: string; value: ReactNode };
-
-/**
- * Keeps the facts worth showing. A row whose value is missing disappears
- * completely, rather than becoming a label with a dash after it.
- */
-function facts(items: (Fact | false | null | undefined)[]): Fact[] {
-  return items.filter(
-    (item): item is Fact => Boolean(item) && Boolean((item as Fact).value),
-  );
-}
-
-function Facts({ items }: { items: Fact[] }) {
-  if (items.length === 0) return null;
-
-  return (
-    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <div key={item.label}>
-          <dt className="text-sm text-gray-500">{item.label}</dt>
-          <dd className="mt-0.5 font-medium text-ink">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -280,78 +256,14 @@ export async function UniversityDetailView({
           <Section id="courses" title={t("coursesAndFees")}>
             <ul className="grid gap-4">
               {university.courses.map((course) => (
-                <li
-                  key={`${course.courseSlug}-${course.specialisation}`}
-                  className="rounded-lg border border-gray-200 p-4"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-semibold text-ink">
-                      {course.name}
-                      {course.specialisation && ` — ${course.specialisation}`}
-                    </h3>
-                    <p className="font-semibold text-ink">
-                      {formatFee(course.totalFee)}
-                    </p>
-                  </div>
-
-                  <div className="mt-3">
-                    <Facts
-                      items={facts([
-                        course.durationYears !== null && {
-                          label: t("duration"),
-                          value: t("durationYears", {
-                            years: course.durationYears,
-                          }),
-                        },
-                        course.feePerYear !== null && {
-                          label: t("totalFee"),
-                          value: t("perYear", {
-                            fee: formatFee(course.feePerYear),
-                          }),
-                        },
-                        course.minPercentGeneral !== null && {
-                          label: t("minPercent"),
-                          value: t("generalPercent", {
-                            percent:
-                              formatPercent(course.minPercentGeneral) ?? "",
-                          }),
-                        },
-                        course.exams.length > 0 && {
-                          label: t("entranceExams"),
-                          value: course.exams.join(", "),
-                        },
-                        course.seats !== null && {
-                          label: t("seats"),
-                          value: String(course.seats),
-                        },
-                        course.applicationFee !== null && {
-                          label: t("applicationFee"),
-                          value: formatRupees(course.applicationFee),
-                        },
-                        course.applicationLastDate && {
-                          label: t("lastDate"),
-                          value: format.dateTime(course.applicationLastDate, {
-                            dateStyle: "medium",
-                          }),
-                        },
-                      ])}
-                    />
-                  </div>
-
-                  {(course.eligibilityText ?? course.requiredSubjects) && (
-                    <p className="mt-3 text-sm text-gray-700">
-                      <span className="text-gray-500">
-                        {t("eligibility")}:{" "}
-                      </span>
-                      {course.eligibilityText ?? course.requiredSubjects}
-                    </p>
-                  )}
-
-                  {course.feeNotes && (
-                    <p className="mt-2 text-sm text-gray-600">
-                      {course.feeNotes}
-                    </p>
-                  )}
+                <li key={`${course.courseSlug}-${course.specialisation}`}>
+                  <CourseOffering
+                    course={course}
+                    href={universityCoursePath(
+                      university.slug,
+                      course.courseSlug,
+                    )}
+                  />
                 </li>
               ))}
             </ul>

@@ -43,6 +43,8 @@ export type InquiryFormProps = {
   sourcePage: string;
   universitySlug?: string;
   planSlug?: string;
+  /** Pre-selects the course, on a course page. */
+  courseSlug?: string;
   /** Marketing parameters from the current address, carried through the form. */
   attribution?: Record<string, string>;
   turnstileSiteKey?: string | null;
@@ -71,6 +73,7 @@ export function InquiryForm({
   sourcePage,
   universitySlug,
   planSlug,
+  courseSlug,
   attribution = {},
   turnstileSiteKey = null,
   successPath = "/thank-you",
@@ -157,6 +160,7 @@ export function InquiryForm({
             <select
               id={field("course")}
               name="courseSlug"
+              defaultValue={courseSlug ?? ""}
               className={`${fieldClasses} mt-1`}
             >
               <option value="">{t("courseAny")}</option>

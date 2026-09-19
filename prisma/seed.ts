@@ -302,6 +302,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/courses",
+      live: true,
       labels: {
         en: "Courses",
         hi: "कोर्स",
@@ -357,6 +358,7 @@ const MENUS: Record<string, SeedMenuItem[]> = {
     },
     {
       url: "/courses",
+      live: true,
       labels: { en: "Courses", hi: "कोर्स", bn: "কোর্স", or: "ପାଠ୍ୟକ୍ରମ" },
     },
     {
