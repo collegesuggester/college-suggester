@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Details · Courses and fees · Dates · Scholarships · FAQs */
+/** Details · Courses and fees · Dates · Scholarships · FAQs · Images */
 export function UniversityTabs({
   id,
   counts,
@@ -14,6 +14,7 @@ export function UniversityTabs({
     importantDates: number;
     scholarships: number;
     faqs: number;
+    images: number;
   };
 }) {
   const pathname = usePathname();
@@ -29,6 +30,7 @@ export function UniversityTabs({
     part("dates", "Dates", counts.importantDates),
     part("scholarships", "Scholarships", counts.scholarships),
     part("faqs", "FAQs", counts.faqs),
+    part("images", "Images", counts.images),
   ];
 
   return (

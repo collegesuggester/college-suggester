@@ -11,11 +11,16 @@
 import "dotenv/config";
 
 import { execFileSync } from "node:child_process";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 
 import pg from "pg";
 
-import { assertWipeable, e2eDatabaseUrl } from "../src/lib/db/e2e-database";
+import {
+  assertWipeable,
+  E2E_UPLOADS_DIR,
+  e2eDatabaseUrl,
+} from "../src/lib/db/e2e-database";
 
 async function main() {
   if (process.env.NODE_ENV === "production") {
@@ -33,7 +38,20 @@ async function main() {
   await client.connect();
   try {
     // FORCE: a server left running from an earlier run may still be connected.
-    await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+    try {
+      await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+    } catch (error) {
+      // 42501: someone else holds a connection we may not close — usually
+      // pgAdmin, signed in as the "postgres" administrator.
+      if ((error as { code?: string }).code === "42501") {
+        throw new Error(
+          `Another program is connected to "${name}" as a different database user, ` +
+            `usually pgAdmin. In pgAdmin, right-click "${name}" → Disconnect Database ` +
+            `(or close pgAdmin), then run the tests again.`,
+        );
+      }
+      throw error;
+    }
     await client.query(`CREATE DATABASE "${name}"`);
   } finally {
     await client.end();
@@ -56,6 +74,12 @@ async function main() {
     "build",
     "index.js",
   );
+
+  // Images uploaded by the last run go with its data.
+  await rm(path.join(process.cwd(), E2E_UPLOADS_DIR), {
+    recursive: true,
+    force: true,
+  });
 
   node([prismaCli, "migrate", "deploy"]);
   node(["--import", "tsx", "prisma/seed.ts"]);

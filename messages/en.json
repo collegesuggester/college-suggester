@@ -91,7 +91,8 @@
     "placementLabel": "Placement",
     "averagePackageLabel": "Average package",
     "askCounsellor": "Ask a Counsellor",
-    "getAdmissionHelp": "Get admission help"
+    "getAdmissionHelp": "Get admission help",
+    "logoAlt": "{name} logo"
   },
   "Universities": {
     "title": "Universities & colleges",
@@ -197,7 +198,8 @@
     "backToList": "All universities",
     "noticeTitle": "Details are checked with the college",
     "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply.",
-    "needHelp": "Need help choosing this university?"
+    "needHelp": "Need help choosing this university?",
+    "campus": "Campus"
   },
   "Compare": {
     "title": "Compare colleges",

@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { readVariants, type StoredVariants } from "@/lib/media/image-rules";
 import { slugify } from "@/lib/slug";
 
 import { feeRange } from "./fee-bands";
@@ -81,6 +82,10 @@ export type UniversityCard = {
   averagePackageLpa: number | null;
   hostel: HostelKind | null;
   nirfRank: number | null;
+  /** Shown in a white square on the card; null until one is uploaded. */
+  logo: StoredVariants | null;
+  /** The first photo, 16:9 on the card. */
+  cover: { variants: StoredVariants; alt: string } | null;
 };
 
 /** Live universities, with just enough of each course row to build a card. */
@@ -96,6 +101,12 @@ const cardSelect = {
   averagePackageLpa: true,
   city: { select: { nameI18n: true } },
   state: { select: { nameI18n: true } },
+  logo: { select: { variants: true } },
+  images: {
+    orderBy: [{ sortOrder: "asc" as const }, { mediaId: "asc" as const }],
+    take: 1,
+    select: { media: { select: { variants: true, altI18n: true } } },
+  },
   translations: { select: { locale: true, overviewShort: true } },
   courses: {
     where: { visibility: "live" as const },
@@ -168,6 +179,13 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
     averagePackageLpa: num(row.averagePackageLpa),
     hostel: row.hostel,
     nirfRank: row.nirfRank,
+    logo: row.logo ? readVariants(row.logo.variants) : null,
+    cover: row.images[0]
+      ? {
+          variants: readVariants(row.images[0].media.variants),
+          alt: localizedName(row.images[0].media.altI18n, locale),
+        }
+      : null,
   };
 }
 
@@ -380,6 +398,8 @@ export type UniversityCourseRow = {
 export type UniversityDetail = {
   slug: string;
   name: string;
+  logo: StoredVariants | null;
+  photos: { variants: StoredVariants; alt: string }[];
   shortName: string | null;
   type: UniversityTypeFilter;
   establishedYear: number | null;
@@ -519,6 +539,11 @@ export const getUniversityBySlug = cache(
           orderBy: { sortOrder: "asc" },
           select: { translations: { ...translationsIn } },
         },
+        logo: { select: { variants: true } },
+        images: {
+          orderBy: [{ sortOrder: "asc" }, { mediaId: "asc" }],
+          select: { media: { select: { variants: true, altI18n: true } } },
+        },
       },
     });
 
@@ -616,6 +641,11 @@ export const getUniversityBySlug = cache(
           question: translation.question,
           answer: translation.answer,
         })),
+      logo: row.logo ? readVariants(row.logo.variants) : null,
+      photos: row.images.map((image) => ({
+        variants: readVariants(image.media.variants),
+        alt: localizedName(image.media.altI18n, locale),
+      })),
     };
   },
 );

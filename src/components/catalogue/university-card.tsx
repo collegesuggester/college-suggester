@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { MediaImage } from "@/components/media/media-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -38,17 +39,39 @@ export function UniversityCard({ university }: { university: CardData }) {
 
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm">
+      {university.cover && (
+        <MediaImage
+          variants={university.cover.variants}
+          alt={university.cover.alt}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          className="-mx-4 -mt-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-t-lg bg-gray-100 object-cover"
+        />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-semibold">
-            <Link
-              href={`/universities/${university.slug}`}
-              className="hover:text-primary-700 hover:underline"
-            >
-              {university.name}
-            </Link>
-          </h3>
-          <p className="mt-0.5 text-sm text-gray-500">{university.location}</p>
+        <div className="flex min-w-0 items-start gap-3">
+          {university.logo && (
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white p-1">
+              <MediaImage
+                variants={university.logo}
+                alt={t("logoAlt", { name: university.name })}
+                sizes="48px"
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold">
+              <Link
+                href={`/universities/${university.slug}`}
+                className="hover:text-primary-700 hover:underline"
+              >
+                {university.name}
+              </Link>
+            </h3>
+            <p className="mt-0.5 text-sm text-gray-500">
+              {university.location}
+            </p>
+          </div>
         </div>
         {university.admissionStatus && (
           <Badge tone={STATUS_TONE[university.admissionStatus]} dot>
