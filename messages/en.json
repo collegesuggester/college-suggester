@@ -199,7 +199,8 @@
     "noticeTitle": "Details are checked with the college",
     "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply.",
     "needHelp": "Need help choosing this university?",
-    "campus": "Campus"
+    "campus": "Campus",
+    "feePerYear": "Fee per year"
   },
   "Compare": {
     "title": "Compare colleges",
@@ -405,5 +406,40 @@
     "title": "Page not found",
     "description": "The page you're looking for doesn't exist or has moved.",
     "backHome": "Go to the home page"
+  },
+  "Courses": {
+    "title": "Courses",
+    "metaDescription": "Courses after Class 12 — engineering, management, medical and more — with the colleges that offer them, their fees and eligibility.",
+    "intro": "Choose a field to see its courses, which colleges offer them, and what they cost.",
+    "courseCount": "{count, plural, =1 {# course} other {# courses}}",
+    "collegeCount": "{count, plural, =0 {No colleges listed yet} =1 {# college} other {# colleges}}",
+    "level": {
+      "ug": "Undergraduate",
+      "pg": "Postgraduate",
+      "diploma": "Diploma",
+      "integrated": "Integrated (UG + PG)",
+      "phd": "PhD"
+    },
+    "levelLabel": "Level",
+    "feeRange": "Fees across colleges",
+    "feeFrom": "From {fee}",
+    "minPercentRange": "Minimum % in Class 12",
+    "modes": "How it is taught",
+    "aboutCourse": "About the course",
+    "careerScope": "Career scope",
+    "collegesOffering": "Colleges offering {course}",
+    "seeAllColleges": "See all {count} colleges",
+    "noCollegesYet": "No college offering this course is listed yet. Ask a counsellor — they know the colleges we are still adding.",
+    "backToCourses": "All courses",
+    "needHelp": "Not sure this course is right for you?",
+    "needHelpBody": "A counsellor can suggest colleges that fit your marks, budget and city — free.",
+    "atUniversity": "{course} at {university}",
+    "courseDetails": "Course details",
+    "aboutThisCourse": "About {course}",
+    "otherCourses": "Other courses at {university}",
+    "metaCategory": "{category} courses after Class 12: fees, eligibility and colleges",
+    "metaCourse": "{course}: fees, eligibility and colleges",
+    "metaCourseDescription": "{course} is offered by {count, plural, =1 {# listed college} other {# listed colleges}}. Compare fees, eligibility and admission details.",
+    "metaUniversityCourse": "{course} at {university}: fees, eligibility and admission"
   }
 }

@@ -127,7 +127,7 @@ const cardSelect = {
 type UniversityRow = Prisma.UniversityGetPayload<{ select: typeof cardSelect }>;
 
 /** The visitor's language, falling back to English (I18N-06). */
-function pickTranslation<T extends { locale: string }>(
+export function pickTranslation<T extends { locale: string }>(
   translations: T[],
   locale: string,
 ): T | undefined {
@@ -440,6 +440,8 @@ export type UniversityDetail = {
     date: Date;
     isTentative: boolean;
     notes: string | null;
+    /** The course it is for, or null for every course. */
+    courseSlug: string | null;
   }[];
   scholarships: {
     name: string;
@@ -527,6 +529,9 @@ export const getUniversityBySlug = cache(
             event: true,
             date: true,
             isTentative: true,
+            universityCourse: {
+              select: { course: { select: { slug: true } } },
+            },
             translations: { ...translationsIn },
           },
         },
@@ -623,6 +628,7 @@ export const getUniversityBySlug = cache(
         date: date.date,
         isTentative: date.isTentative,
         notes: pickTranslation(date.translations, locale)?.notes ?? null,
+        courseSlug: date.universityCourse?.course.slug ?? null,
       })),
       scholarships: row.scholarships
         .map((scholarship) => pickTranslation(scholarship.translations, locale))
