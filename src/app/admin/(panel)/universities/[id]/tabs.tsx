@@ -3,23 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Details · Courses and fees — the parts of one university. */
+/** Details · Courses and fees · Dates · Scholarships · FAQs */
 export function UniversityTabs({
   id,
-  courseCount,
+  counts,
 }: {
   id: string;
-  courseCount: number;
+  counts: {
+    courses: number;
+    importantDates: number;
+    scholarships: number;
+    faqs: number;
+  };
 }) {
   const pathname = usePathname();
   const base = `/admin/universities/${id}`;
+  const part = (path: string, label: string, count: number) => ({
+    href: `${base}/${path}`,
+    label: `${label} (${count})`,
+    current: pathname.startsWith(`${base}/${path}`),
+  });
   const tabs = [
     { href: base, label: "Details", current: pathname === base },
-    {
-      href: `${base}/courses`,
-      label: `Courses and fees (${courseCount})`,
-      current: pathname.startsWith(`${base}/courses`),
-    },
+    part("courses", "Courses and fees", counts.courses),
+    part("dates", "Dates", counts.importantDates),
+    part("scholarships", "Scholarships", counts.scholarships),
+    part("faqs", "FAQs", counts.faqs),
   ];
 
   return (
