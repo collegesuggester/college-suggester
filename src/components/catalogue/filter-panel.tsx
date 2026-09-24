@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { FilterOptions } from "@/lib/catalogue/universities";
+import { REGIONS } from "@/lib/catalogue/regions";
 import {
   ADMISSION_STATUSES,
   activeFilterCount,
@@ -10,6 +11,7 @@ import {
   HOSTEL_CHOICES,
   PLACEMENT_BANDS,
   RANK_BANDS,
+  ROUTES,
   SORT_OPTIONS,
   UNIVERSITY_TYPES,
   type UniversityFilters,
@@ -158,6 +160,34 @@ export function FilterPanel({
             anyLabel={t("any")}
             options={band(FEE_BANDS, (value) => t(`feeBand.${value}`))}
           />
+          <Field
+            label={t("region")}
+            name="region"
+            value={filters.region}
+            anyLabel={t("any")}
+            options={band(REGIONS, (value) => t(`regionOption.${value}`))}
+          />
+          <Field
+            label={t("route")}
+            name="route"
+            value={filters.route}
+            anyLabel={t("any")}
+            options={band(ROUTES, (value) => t(`routeOption.${value}`))}
+          />
+          <div>
+            <label className={labelClasses} htmlFor="filter-marks">
+              {t("marks")}
+            </label>
+            <input
+              id="filter-marks"
+              type="text"
+              inputMode="decimal"
+              name="marks"
+              defaultValue={filters.marks ?? ""}
+              placeholder={t("marksPlaceholder")}
+              className={`${fieldClasses} mt-1`}
+            />
+          </div>
           <Field
             label={t("ranking")}
             name="rank"

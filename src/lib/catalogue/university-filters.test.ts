@@ -38,6 +38,9 @@ describe("parseFilters", () => {
       course: "btech-cse",
       type: "private",
       fee: "1l-3l",
+      region: null,
+      route: null,
+      marks: null,
       rank: "top-100",
       placement: "80",
       hostel: "yes",
@@ -208,5 +211,33 @@ describe("hasActiveFilters / activeFilterCount", () => {
     };
     expect(hasActiveFilters(filters)).toBe(true);
     expect(activeFilterCount(filters)).toBe(3);
+  });
+});
+
+describe("region, admission route and 12th % filters", () => {
+  it("reads them and writes them back", () => {
+    const filters = parseFilters({
+      region: "delhi-ncr",
+      route: "university-exam",
+      marks: "72.5",
+    });
+    expect(filters.region).toBe("delhi-ncr");
+    expect(filters.route).toBe("university-exam");
+    expect(filters.marks).toBe(72.5);
+    expect(filtersToQuery(filters)).toEqual({
+      region: "delhi-ncr",
+      route: "university-exam",
+      marks: "72.5",
+    });
+    expect(activeFilterCount(filters)).toBe(3);
+  });
+
+  it("ignores values that aren't allowed", () => {
+    const filters = parseFilters({ region: "north", route: "x", marks: "150" });
+    expect(filters.region).toBeNull();
+    expect(filters.route).toBeNull();
+    expect(filters.marks).toBeNull();
+    expect(parseFilters({ marks: "abc" }).marks).toBeNull();
+    expect(parseFilters({ marks: "0" }).marks).toBeNull();
   });
 });

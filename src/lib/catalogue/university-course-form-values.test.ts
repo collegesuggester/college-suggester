@@ -13,6 +13,8 @@ const saved: SavedUniversityCourse = {
   durationYears: { toString: () => "4.0" },
   mode: "full_time",
   totalFee: 1_600_000,
+  totalFeeMax: 1_800_000,
+  feeIsStartingFrom: false,
   feePerYear: 400_000,
   applicationFee: 1_500,
   minPercentGeneral: { toString: () => "60.00" },
@@ -50,6 +52,8 @@ describe("courseFormValues", () => {
     const values = parsed.values;
 
     expect(values.totalFee).toBe(1_600_000);
+    expect(values.totalFeeMax).toBe(1_800_000);
+    expect(values.feeIsStartingFrom).toBe(false);
     expect(values.minPercentReserved).toBe(55.5);
     expect(values.specialisation).toBe("AI and ML");
     expect(values.exams).toEqual(["jee-main"]);

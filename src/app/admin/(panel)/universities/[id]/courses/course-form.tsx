@@ -137,6 +137,20 @@ export function CourseForm({
         {field("totalFee", "Total fee for the whole course (₹)", numeric, {
           hint: "Tuition only. This is what the fee filter and compare use.",
         })}
+        {field("totalFeeMax", "Highest total fee (₹)", numeric, {
+          hint: "Only when the university quotes a range, such as ₹22–25 L: put ₹22 L above and ₹25 L here.",
+        })}
+        <div className="flex items-end">
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-gray-700">
+            <input
+              type="checkbox"
+              name="feeIsStartingFrom"
+              defaultChecked={defaults.feeIsStartingFrom === "on"}
+              className="size-5"
+            />
+            Fee is “starting from” (shown as ₹16 L+)
+          </label>
+        </div>
         {field("feePerYear", "Fee per year (₹)", numeric)}
         {field("applicationFee", "Application fee (₹)", numeric)}
         {field(

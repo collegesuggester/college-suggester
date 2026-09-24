@@ -10,12 +10,21 @@
  */
 
 import { FEE_BANDS, type FeeBand } from "./fee-bands";
+import { REGIONS, type Region } from "./regions";
 
 // The fee filter and the lead form's budget question share one set of bands.
 export { FEE_BANDS, type FeeBand };
 
 export const RANK_BANDS = ["top-100", "top-200", "ranked"] as const;
 export const PLACEMENT_BANDS = ["70", "80", "90"] as const;
+/** How a student gets in: the client's "Admission" filter. */
+export const ROUTES = [
+  "jee-main",
+  "university-exam",
+  "merit",
+  "counselling",
+] as const;
+export type Route = (typeof ROUTES)[number];
 export const HOSTEL_CHOICES = ["yes", "no"] as const;
 export const ADMISSION_STATUSES = [
   "open",
@@ -54,6 +63,10 @@ export type UniversityFilters = {
   course: string | null;
   type: UniversityTypeFilter | null;
   fee: FeeBand | null;
+  region: Region | null;
+  route: Route | null;
+  /** "My 12th %": colleges whose stated minimum is at or below it. */
+  marks: number | null;
   rank: RankBand | null;
   placement: PlacementBand | null;
   hostel: HostelChoice | null;
@@ -69,6 +82,9 @@ export const EMPTY_FILTERS: UniversityFilters = {
   course: null,
   type: null,
   fee: null,
+  region: null,
+  route: null,
+  marks: null,
   rank: null,
   placement: null,
   hostel: null,
@@ -102,6 +118,14 @@ function slug(value: string | string[] | undefined): string | null {
 /** Free text is capped: a very long "search" is a mistake or an attack, not a query. */
 export const MAX_QUERY_LENGTH = 100;
 
+/** A percentage from 1 to 100, one decimal at most; anything else is ignored. */
+function marks(value: string | string[] | undefined): number | null {
+  const text = single(value);
+  if (!/^\d{1,3}(\.\d)?$/.test(text)) return null;
+  const parsed = Number(text);
+  return parsed >= 1 && parsed <= 100 ? parsed : null;
+}
+
 export function parseFilters(params: RawSearchParams): UniversityFilters {
   const pageNumber = Number.parseInt(single(params.page), 10);
 
@@ -112,6 +136,9 @@ export function parseFilters(params: RawSearchParams): UniversityFilters {
     course: slug(params.course),
     type: oneOf(params.type, UNIVERSITY_TYPES),
     fee: oneOf(params.fee, FEE_BANDS),
+    region: oneOf(params.region, REGIONS),
+    route: oneOf(params.route, ROUTES),
+    marks: marks(params.marks),
     rank: oneOf(params.rank, RANK_BANDS),
     placement: oneOf(params.placement, PLACEMENT_BANDS),
     hostel: oneOf(params.hostel, HOSTEL_CHOICES),
@@ -136,6 +163,9 @@ export function filtersToQuery(
   if (filters.course) query.course = filters.course;
   if (filters.type) query.type = filters.type;
   if (filters.fee) query.fee = filters.fee;
+  if (filters.region) query.region = filters.region;
+  if (filters.route) query.route = filters.route;
+  if (filters.marks !== null) query.marks = String(filters.marks);
   if (filters.rank) query.rank = filters.rank;
   if (filters.placement) query.placement = filters.placement;
   if (filters.hostel) query.hostel = filters.hostel;
@@ -176,6 +206,9 @@ const NARROWING_KEYS = [
   "course",
   "type",
   "fee",
+  "region",
+  "route",
+  "marks",
   "rank",
   "placement",
   "hostel",
@@ -202,5 +235,7 @@ export function toUrlValue(value: string): string {
 
 /** How many filters are on — shown on the mobile "Filters" button. */
 export function activeFilterCount(filters: UniversityFilters): number {
-  return NARROWING_KEYS.filter((key) => Boolean(filters[key])).length;
+  return NARROWING_KEYS.filter(
+    (key) => filters[key] !== null && filters[key] !== "",
+  ).length;
 }

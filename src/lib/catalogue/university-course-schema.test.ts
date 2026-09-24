@@ -79,6 +79,32 @@ describe("parseUniversityCourse: the database's rules", () => {
     ).toMatch(/can't be above the general/);
   });
 
+  it("takes a fee range, or a “starting from” fee", () => {
+    const range = valuesFor({
+      totalFee: "22,00,000",
+      totalFeeMax: "25,00,000",
+    });
+    expect(range.totalFeeMax).toBe(2_500_000);
+    expect(range.feeIsStartingFrom).toBe(false);
+
+    const open = valuesFor({ totalFee: "16,00,000", feeIsStartingFrom: "on" });
+    expect(open.feeIsStartingFrom).toBe(true);
+    expect(open.totalFeeMax).toBeNull();
+  });
+
+  it("refuses a highest fee below the total, and a top on a “starting from” fee", () => {
+    expect(
+      errorsFor({ totalFee: "2200000", totalFeeMax: "2000000" }).totalFeeMax,
+    ).toMatch(/can't be below/);
+    expect(
+      errorsFor({
+        totalFee: "1600000",
+        totalFeeMax: "1800000",
+        feeIsStartingFrom: "on",
+      }).totalFeeMax,
+    ).toMatch(/starting from/);
+  });
+
   it("refuses a yearly fee above the total", () => {
     expect(
       errorsFor({ totalFee: "300000", feePerYear: "400000" }).feePerYear,

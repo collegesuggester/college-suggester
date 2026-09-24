@@ -14,6 +14,8 @@ export type SavedUniversityCourse = {
   durationYears: Numberish;
   mode: string;
   totalFee: number;
+  totalFeeMax: number | null;
+  feeIsStartingFrom: boolean;
   feePerYear: number | null;
   applicationFee: number | null;
   minPercentGeneral: Numberish;
@@ -44,6 +46,8 @@ export const EMPTY_COURSE_FORM: CourseFormValues = {
   durationYears: "",
   mode: "full_time",
   totalFee: "",
+  totalFeeMax: "",
+  feeIsStartingFrom: "",
   feePerYear: "",
   applicationFee: "",
   minPercentGeneral: "",
@@ -75,6 +79,8 @@ export function courseFormValues(row: SavedUniversityCourse): CourseFormValues {
     durationYears: number(row.durationYears),
     mode: row.mode,
     totalFee: String(row.totalFee),
+    totalFeeMax: number(row.totalFeeMax),
+    feeIsStartingFrom: row.feeIsStartingFrom ? "on" : "",
     feePerYear: number(row.feePerYear),
     applicationFee: number(row.applicationFee),
     minPercentGeneral: number(row.minPercentGeneral),

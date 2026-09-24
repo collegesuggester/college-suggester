@@ -35,7 +35,11 @@ type Catalogue = {
     level: CourseLevel;
     typicalDurationYears: number;
   }[];
-  entranceExams: { slug: string; name: string }[];
+  entranceExams: {
+    slug: string;
+    name: string;
+    kind?: "national" | "state" | "university" | "merit";
+  }[];
 };
 
 type StarterUniversity = {
@@ -139,8 +143,8 @@ async function seedEntranceExams() {
   for (const exam of catalogue.entranceExams) {
     await db.entranceExam.upsert({
       where: { slug: exam.slug },
-      update: {},
-      create: { slug: exam.slug, name: exam.name },
+      update: { kind: exam.kind ?? "national" },
+      create: { slug: exam.slug, name: exam.name, kind: exam.kind },
     });
   }
 }

@@ -1,7 +1,12 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
-import { formatFee, formatPercent, formatRupees } from "@/lib/catalogue/format";
+import {
+  formatCourseFee,
+  formatFee,
+  formatPercent,
+  formatRupees,
+} from "@/lib/catalogue/format";
 import type { UniversityCourseRow } from "@/lib/catalogue/universities";
 
 import { Facts, facts } from "./facts";
@@ -49,7 +54,7 @@ export async function CourseOffering({
             title
           )}
         </Heading>
-        <p className="font-semibold text-ink">{formatFee(course.totalFee)}</p>
+        <p className="font-semibold text-ink">{formatCourseFee(course)}</p>
       </div>
 
       <div className="mt-3">

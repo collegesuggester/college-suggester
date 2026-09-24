@@ -134,6 +134,15 @@ export const universityCourseSchema = z
       toNumber,
       numberRule("Total fee", { min: 0, max: MAX_FEE, whole: true }),
     ),
+    totalFeeMax: optionalNumber("Highest total fee", {
+      min: 0,
+      max: MAX_FEE,
+      whole: true,
+    }),
+    feeIsStartingFrom: z.preprocess(
+      (value) => value === true || value === "on" || value === "true",
+      z.boolean(),
+    ),
     feePerYear: optionalNumber("Fee per year", {
       min: 0,
       max: MAX_FEE,
@@ -241,6 +250,21 @@ export const universityCourseSchema = z
         path: ["minPercentReserved"],
         message:
           "The reserved-category minimum can't be above the general one.",
+      });
+    }
+    if (values.totalFeeMax !== null && values.totalFeeMax < values.totalFee) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["totalFeeMax"],
+        message: "The highest fee can't be below the total fee.",
+      });
+    }
+    if (values.feeIsStartingFrom && values.totalFeeMax !== null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["totalFeeMax"],
+        message:
+          "Leave the highest fee empty when the fee is shown as “starting from”.",
       });
     }
     if (values.feePerYear !== null && values.feePerYear > values.totalFee) {

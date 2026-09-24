@@ -6,7 +6,16 @@
  * form and then filters the list by the same band must see the same colleges.
  */
 
-export const FEE_BANDS = ["under-1l", "1l-3l", "3l-5l", "above-5l"] as const;
+export const FEE_BANDS = [
+  "under-1l",
+  "1l-3l",
+  "3l-5l",
+  "5l-8l",
+  "8l-12l",
+  "12l-16l",
+  "16l-20l",
+  "above-20l",
+] as const;
 
 export type FeeBand = (typeof FEE_BANDS)[number];
 
@@ -23,7 +32,12 @@ const RANGES: Record<FeeBand, FeeRange> = {
   "under-1l": { min: null, max: LAKH },
   "1l-3l": { min: LAKH, max: 3 * LAKH },
   "3l-5l": { min: 3 * LAKH, max: 5 * LAKH },
-  "above-5l": { min: 5 * LAKH, max: null },
+  "5l-8l": { min: 5 * LAKH, max: 8 * LAKH },
+  // From here the bands are the client's (private B.Tech fees run ₹8–25 L).
+  "8l-12l": { min: 8 * LAKH, max: 12 * LAKH },
+  "12l-16l": { min: 12 * LAKH, max: 16 * LAKH },
+  "16l-20l": { min: 16 * LAKH, max: 20 * LAKH },
+  "above-20l": { min: 20 * LAKH, max: null },
 };
 
 export function isFeeBand(value: unknown): value is FeeBand {
