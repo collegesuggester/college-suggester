@@ -89,6 +89,8 @@
       "other": "অন্যান্য"
     },
     "placementLabel": "প্লেসমেন্ট",
+    "placementLevel": "প্লেসমেন্ট স্তর",
+    "placementStars": "৫টির মধ্যে {stars} স্টার",
     "averagePackageLabel": "গড় প্যাকেজ",
     "askCounsellor": "কাউন্সেলরকে জিজ্ঞাসা করুন",
     "getAdmissionHelp": "ভর্তিতে সাহায্য নিন",
@@ -114,6 +116,17 @@
     "ranking": "NIRF র‍্যাঙ্কিং",
     "placement": "প্লেসমেন্ট",
     "hostelFilter": "হোস্টেল",
+    "region": "অঞ্চল",
+    "route": "ভর্তির পথ",
+    "marks": "আমার ১২তম শ্রেণির %",
+    "marksPlaceholder": "যেমন ৭২",
+    "regionOption": { "delhi-ncr": "দিল্লি NCR", "south-india": "দক্ষিণ ভারত" },
+    "routeOption": {
+      "jee-main": "JEE Main",
+      "university-exam": "বিশ্ববিদ্যালয়ের পরীক্ষা",
+      "merit": "মেধা (১২তম শ্রেণির নম্বর)",
+      "counselling": "রাজ্য কাউন্সেলিং"
+    },
     "status": "ভর্তির অবস্থা",
     "any": "যেকোনো",
     "sort": "সাজান",
@@ -127,7 +140,11 @@
       "under-1l": "₹১ লক্ষের কম",
       "1l-3l": "₹১ লক্ষ – ₹৩ লক্ষ",
       "3l-5l": "₹৩ লক্ষ – ₹৫ লক্ষ",
-      "above-5l": "₹৫ লক্ষের বেশি"
+      "5l-8l": "₹৫ লক্ষ – ₹৮ লক্ষ",
+      "8l-12l": "₹৮ লক্ষ – ₹১২ লক্ষ",
+      "12l-16l": "₹১২ লক্ষ – ₹১৬ লক্ষ",
+      "16l-20l": "₹১৬ লক্ষ – ₹২০ লক্ষ",
+      "above-20l": "₹২০ লক্ষের বেশি"
     },
     "rankBand": {
       "top-100": "NIRF শীর্ষ ১০০",

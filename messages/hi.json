@@ -89,6 +89,8 @@
       "other": "अन्य"
     },
     "placementLabel": "प्लेसमेंट",
+    "placementLevel": "प्लेसमेंट स्तर",
+    "placementStars": "5 में से {stars} स्टार",
     "averagePackageLabel": "औसत पैकेज",
     "askCounsellor": "काउंसलर से पूछें",
     "getAdmissionHelp": "एडमिशन में मदद लें",
@@ -114,6 +116,17 @@
     "ranking": "NIRF रैंकिंग",
     "placement": "प्लेसमेंट",
     "hostelFilter": "हॉस्टल",
+    "region": "क्षेत्र",
+    "route": "प्रवेश का तरीका",
+    "marks": "मेरे 12वीं के %",
+    "marksPlaceholder": "जैसे 72",
+    "regionOption": { "delhi-ncr": "दिल्ली NCR", "south-india": "दक्षिण भारत" },
+    "routeOption": {
+      "jee-main": "JEE Main",
+      "university-exam": "यूनिवर्सिटी परीक्षा",
+      "merit": "मेरिट (12वीं के अंक)",
+      "counselling": "राज्य काउंसलिंग"
+    },
     "status": "एडमिशन स्थिति",
     "any": "कोई भी",
     "sort": "क्रम",
@@ -127,7 +140,11 @@
       "under-1l": "₹1 लाख से कम",
       "1l-3l": "₹1 लाख – ₹3 लाख",
       "3l-5l": "₹3 लाख – ₹5 लाख",
-      "above-5l": "₹5 लाख से ज्यादा"
+      "5l-8l": "₹5 लाख – ₹8 लाख",
+      "8l-12l": "₹8 लाख – ₹12 लाख",
+      "12l-16l": "₹12 लाख – ₹16 लाख",
+      "16l-20l": "₹16 लाख – ₹20 लाख",
+      "above-20l": "₹20 लाख से ज्यादा"
     },
     "rankBand": {
       "top-100": "NIRF टॉप 100",

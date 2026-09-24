@@ -19,6 +19,12 @@ describe("fee bands", () => {
     expect(feeRange("1l-3l").min).toBe(100_000);
   });
 
+  it("has the client's private-college bands, ₹8 L to ₹20 L and above", () => {
+    expect(feeRange("8l-12l")).toEqual({ min: 800_000, max: 1_200_000 });
+    expect(feeRange("16l-20l")).toEqual({ min: 1_600_000, max: 2_000_000 });
+    expect(feeRange("above-20l")).toEqual({ min: 2_000_000, max: null });
+  });
+
   it("recognises its own band names and nothing else", () => {
     expect(isFeeBand("3l-5l")).toBe(true);
     expect(isFeeBand("under-2l")).toBe(false);

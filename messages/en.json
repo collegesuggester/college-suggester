@@ -89,6 +89,8 @@
       "other": "Other"
     },
     "placementLabel": "Placement",
+    "placementLevel": "Placement level",
+    "placementStars": "{stars} out of 5 stars",
     "averagePackageLabel": "Average package",
     "askCounsellor": "Ask a Counsellor",
     "getAdmissionHelp": "Get admission help",
@@ -114,6 +116,17 @@
     "ranking": "NIRF ranking",
     "placement": "Placement",
     "hostelFilter": "Hostel",
+    "region": "Region",
+    "route": "Admission route",
+    "marks": "My 12th %",
+    "marksPlaceholder": "For example 72",
+    "regionOption": { "delhi-ncr": "Delhi NCR", "south-india": "South India" },
+    "routeOption": {
+      "jee-main": "JEE Main",
+      "university-exam": "University exam",
+      "merit": "Merit (12th marks)",
+      "counselling": "State counselling"
+    },
     "status": "Admission status",
     "any": "Any",
     "sort": "Sort by",
@@ -127,7 +140,11 @@
       "under-1l": "Under ₹1 L",
       "1l-3l": "₹1 L – ₹3 L",
       "3l-5l": "₹3 L – ₹5 L",
-      "above-5l": "Above ₹5 L"
+      "5l-8l": "₹5 L – ₹8 L",
+      "8l-12l": "₹8 L – ₹12 L",
+      "12l-16l": "₹12 L – ₹16 L",
+      "16l-20l": "₹16 L – ₹20 L",
+      "above-20l": "Above ₹20 L"
     },
     "rankBand": {
       "top-100": "NIRF top 100",

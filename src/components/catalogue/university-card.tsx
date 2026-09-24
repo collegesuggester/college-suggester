@@ -32,10 +32,16 @@ const STATUS_TONE: Record<
  */
 export function UniversityCard({ university }: { university: CardData }) {
   const t = useTranslations("Catalogue");
-  const fee = formatFeeRange(university.feeMin, university.feeMax);
+  const fee = formatFeeRange(
+    university.feeMin,
+    university.feeMax,
+    university.feeOpenEnded,
+  );
   const eligibility = formatPercent(university.minPercent);
   const placement = formatPercent(university.placementPercent);
   const averagePackage = formatPackage(university.averagePackageLpa);
+
+  const stars = university.placementLevel;
 
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm">
@@ -96,6 +102,20 @@ export function UniversityCard({ university }: { university: CardData }) {
         <p className="text-sm">
           <span className="text-gray-500">{t("popularCourses")}: </span>
           {university.popularCourses.join(" · ")}
+        </p>
+      )}
+
+      {stars !== null && (
+        <p className="text-sm">
+          <span className="text-gray-500">{t("placementLevel")}: </span>
+          <span
+            role="img"
+            aria-label={t("placementStars", { stars })}
+            className="text-amber-500"
+          >
+            {"★".repeat(stars)}
+            <span className="text-gray-300">{"★".repeat(5 - stars)}</span>
+          </span>
         </p>
       )}
 

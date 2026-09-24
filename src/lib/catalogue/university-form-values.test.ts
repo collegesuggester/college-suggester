@@ -30,6 +30,7 @@ const saved: SavedUniversity = {
   hostelFeeMax: 120000,
   admissionStatus: "open",
   placementYear: 2025,
+  placementLevel: 4,
   placementPercent: { toString: () => "92.40" },
   highestPackageLpa: { toString: () => "62.00" },
   averagePackageLpa: null,

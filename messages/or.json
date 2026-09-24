@@ -89,6 +89,8 @@
       "other": "ଅନ୍ୟାନ୍ୟ"
     },
     "placementLabel": "ପ୍ଲେସମେଣ୍ଟ",
+    "placementLevel": "ପ୍ଲେସମେଣ୍ଟ ସ୍ତର",
+    "placementStars": "5 ମଧ୍ୟରୁ {stars} ଷ୍ଟାର",
     "averagePackageLabel": "ହାରାହାରି ପ୍ୟାକେଜ",
     "askCounsellor": "କାଉନସେଲରଙ୍କୁ ପଚାରନ୍ତୁ",
     "getAdmissionHelp": "ନାମଲେଖାରେ ସାହାଯ୍ୟ ନିଅନ୍ତୁ",
@@ -114,6 +116,17 @@
     "ranking": "NIRF ର୍ୟାଙ୍କିଂ",
     "placement": "ପ୍ଲେସମେଣ୍ଟ",
     "hostelFilter": "ହଷ୍ଟେଲ",
+    "region": "ଅଞ୍ଚଳ",
+    "route": "ଭର୍ତ୍ତି ପଦ୍ଧତି",
+    "marks": "ମୋର 12ତମ %",
+    "marksPlaceholder": "ଯେପରି 72",
+    "regionOption": { "delhi-ncr": "ଦିଲ୍ଲୀ NCR", "south-india": "ଦକ୍ଷିଣ ଭାରତ" },
+    "routeOption": {
+      "jee-main": "JEE Main",
+      "university-exam": "ବିଶ୍ୱବିଦ୍ୟାଳୟ ପରୀକ୍ଷା",
+      "merit": "ମେରିଟ୍ (12ତମ ନମ୍ବର)",
+      "counselling": "ରାଜ୍ୟ କାଉନସେଲିଂ"
+    },
     "status": "ନାମଲେଖା ସ୍ଥିତି",
     "any": "ଯେକୌଣସି",
     "sort": "ସଜାନ୍ତୁ",
@@ -127,7 +140,11 @@
       "under-1l": "₹1 ଲକ୍ଷରୁ କମ",
       "1l-3l": "₹1 ଲକ୍ଷ – ₹3 ଲକ୍ଷ",
       "3l-5l": "₹3 ଲକ୍ଷ – ₹5 ଲକ୍ଷ",
-      "above-5l": "₹5 ଲକ୍ଷରୁ ଅଧିକ"
+      "5l-8l": "₹5 ଲକ୍ଷ – ₹8 ଲକ୍ଷ",
+      "8l-12l": "₹8 ଲକ୍ଷ – ₹12 ଲକ୍ଷ",
+      "12l-16l": "₹12 ଲକ୍ଷ – ₹16 ଲକ୍ଷ",
+      "16l-20l": "₹16 ଲକ୍ଷ – ₹20 ଲକ୍ଷ",
+      "above-20l": "₹20 ଲକ୍ଷରୁ ଅଧିକ"
     },
     "rankBand": {
       "top-100": "NIRF ଶ୍ରେଷ୍ଠ 100",

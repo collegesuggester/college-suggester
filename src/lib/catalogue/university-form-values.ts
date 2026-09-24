@@ -32,6 +32,7 @@ export type SavedUniversity = {
   admissionStatus: string | null;
   placementYear: number | null;
   placementPercent: Numberish;
+  placementLevel: number | null;
   highestPackageLpa: Numberish;
   averagePackageLpa: Numberish;
   medianPackageLpa: Numberish;
@@ -77,6 +78,7 @@ export const EMPTY_UNIVERSITY_FORM: Record<UniversityField, string> = {
   admissionStatus: "",
   placementYear: "",
   placementPercent: "",
+  placementLevel: "",
   highestPackageLpa: "",
   averagePackageLpa: "",
   medianPackageLpa: "",
@@ -129,6 +131,7 @@ export function universityFormValues(
     admissionStatus: text(university.admissionStatus),
     placementYear: number(university.placementYear),
     placementPercent: number(university.placementPercent),
+    placementLevel: number(university.placementLevel),
     highestPackageLpa: number(university.highestPackageLpa),
     averagePackageLpa: number(university.averagePackageLpa),
     medianPackageLpa: number(university.medianPackageLpa),

@@ -99,6 +99,16 @@ enum AdmissionStatus {
   @@map("admission_status")
 }
 
+/// How admission through an exam works, for the "Admission" filter
+enum ExamKind {
+  national
+  state
+  university
+  merit
+
+  @@map("exam_kind")
+}
+
 enum StudyMode {
   full_time
   part_time
@@ -492,6 +502,8 @@ model EntranceExam {
   slug      String   @unique
   /// Official exam names are the same in every language (JEE Main, CUET-UG, ...)
   name      String
+  /// National (JEE Main), state counselling (KCET), the university's own test, or plain merit
+  kind      ExamKind @default(national)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -529,6 +541,8 @@ model University {
   highestPackageLpa    Decimal?         @map("highest_package_lpa") @db.Decimal(6, 2)
   averagePackageLpa    Decimal?         @map("average_package_lpa") @db.Decimal(6, 2)
   medianPackageLpa     Decimal?         @map("median_package_lpa") @db.Decimal(6, 2)
+  /// The team's placement rating, 1 to 5 stars; null = not rated
+  placementLevel       Int?             @map("placement_level") @db.SmallInt
   topRecruiters        String[]         @map("top_recruiters")
   /// Compliance (PLAN-03): true only with proof (check constraint)
   withoutDonationClaim Boolean          @default(false) @map("without_donation_claim")
@@ -601,6 +615,10 @@ model UniversityCourse {
   mode                StudyMode        @default(full_time)
   /// Full course tuition in rupees: "Fees" filter, cards, compare, finder
   totalFee            Int              @map("total_fee")
+  /// Top of a quoted range ("₹22–25 L"); null = a single figure
+  totalFeeMax         Int?             @map("total_fee_max")
+  /// "₹16 L+": totalFee is where fees start, with no stated top
+  feeIsStartingFrom   Boolean          @default(false) @map("fee_is_starting_from")
   feePerYear          Int?             @map("fee_per_year")
   /// Powers the percentage finder; rows without it are never matched (no guessing)
   minPercentGeneral   Decimal?         @map("min_percent_general") @db.Decimal(5, 2)

@@ -46,14 +46,32 @@ export function formatFee(amount: number): string {
 export function formatFeeRange(
   min: number | null | undefined,
   max: number | null | undefined,
+  /** "₹16 L+": fees start here and the university states no top. */
+  openEnded = false,
 ): string | null {
   const low = typeof min === "number" && min >= 0 ? min : null;
   const high = typeof max === "number" && max >= 0 ? max : null;
 
   if (low === null && high === null) return null;
   if (low === null) return formatFee(high as number);
+  if (openEnded) return `${formatFee(low)}+`;
   if (high === null || high === low) return formatFee(low);
   return `${formatFee(low)} – ${formatFee(high)}`;
+}
+
+/** One course's fee as the university quoted it: "₹22 L – ₹25 L", "₹16 L+", "₹14 L". */
+export function formatCourseFee(course: {
+  totalFee: number;
+  totalFeeMax?: number | null;
+  feeIsStartingFrom?: boolean;
+}): string {
+  return (
+    formatFeeRange(
+      course.totalFee,
+      course.totalFeeMax ?? null,
+      course.feeIsStartingFrom ?? false,
+    ) ?? ""
+  );
 }
 
 /** Salary packages are quoted in lakh per annum: "₹12.5 LPA". */

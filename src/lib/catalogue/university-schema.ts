@@ -276,6 +276,11 @@ export const universitySchema = z
       whole: true,
     }),
     placementPercent: optionalNumber("Students placed", { min: 0, max: 100 }),
+    placementLevel: optionalNumber("Placement level", {
+      min: 1,
+      max: 5,
+      whole: true,
+    }),
     highestPackageLpa: optionalNumber("Highest package", {
       min: 0,
       max: 9999,

@@ -16,6 +16,7 @@ import {
   toDbValue,
   toUrlValue,
 } from "./university-filters";
+import { REGION_RULES } from "./regions";
 import { paginate, type Page, sortUniversities } from "./university-list";
 
 /** The hostel values the database stores, as the page shows them. */
@@ -76,8 +77,12 @@ export type UniversityCard = {
   popularCourses: string[];
   feeMin: number | null;
   feeMax: number | null;
+  /** True when a course is priced "from" a figure with no stated top (₹16 L+). */
+  feeOpenEnded: boolean;
   minPercent: number | null;
   admissionStatus: AdmissionStatusFilter | null;
+  /** The team's 1–5 star placement rating; null when not rated. */
+  placementLevel: number | null;
   placementPercent: number | null;
   averagePackageLpa: number | null;
   hostel: HostelKind | null;
@@ -98,6 +103,7 @@ const cardSelect = {
   hostel: true,
   admissionStatus: true,
   placementPercent: true,
+  placementLevel: true,
   averagePackageLpa: true,
   city: { select: { nameI18n: true } },
   state: { select: { nameI18n: true } },
@@ -112,6 +118,8 @@ const cardSelect = {
     where: { visibility: "live" as const },
     select: {
       totalFee: true,
+      totalFeeMax: true,
+      feeIsStartingFrom: true,
       minPercentGeneral: true,
       isPopular: true,
       course: {
@@ -142,6 +150,11 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
     .map((course) => course.totalFee)
     .filter((fee): fee is number => typeof fee === "number");
 
+  // The dearest a course can cost is its stated top, or its only figure.
+  const tops = row.courses.map(
+    (course) => course.totalFeeMax ?? course.totalFee,
+  );
+
   const percents = row.courses
     .map((course) => num(course.minPercentGeneral))
     .filter((percent): percent is number => percent !== null);
@@ -170,11 +183,13 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
       )
       .filter(Boolean),
     feeMin: fees.length > 0 ? Math.min(...fees) : null,
-    feeMax: fees.length > 0 ? Math.max(...fees) : null,
+    feeMax: tops.length > 0 ? Math.max(...tops) : null,
+    feeOpenEnded: row.courses.some((course) => course.feeIsStartingFrom),
     minPercent: percents.length > 0 ? Math.min(...percents) : null,
     admissionStatus: row.admissionStatus
       ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
       : null,
+    placementLevel: row.placementLevel,
     placementPercent: num(row.placementPercent),
     averagePackageLpa: num(row.averagePackageLpa),
     hostel: row.hostel,
@@ -240,10 +255,55 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
       courses: {
         some: {
           visibility: "live",
-          totalFee: {
-            ...(min === null ? {} : { gte: min }),
-            ...(max === null ? {} : { lt: max }),
-          },
+          // The course's fees, a range or a single figure, overlap the band.
+          ...(max === null ? {} : { totalFee: { lt: max } }),
+          ...(min === null
+            ? {}
+            : {
+                OR: [
+                  { feeIsStartingFrom: true },
+                  { totalFeeMax: { gte: min } },
+                  { totalFeeMax: null, totalFee: { gte: min } },
+                ],
+              }),
+        },
+      },
+    });
+  }
+
+  if (filters.region) {
+    const rule = REGION_RULES[filters.region];
+    and.push({
+      OR: [
+        { state: { slug: { in: rule.stateSlugs } } },
+        { city: { slug: { in: rule.citySlugs } } },
+      ],
+    });
+  }
+
+  if (filters.route) {
+    const exam: Prisma.EntranceExamWhereInput =
+      filters.route === "jee-main"
+        ? { slug: "jee-main" }
+        : filters.route === "university-exam"
+          ? { kind: "university" }
+          : filters.route === "merit"
+            ? { kind: "merit" }
+            : { kind: "state" }; // counselling: state exams and their counselling
+    and.push({
+      courses: {
+        some: { visibility: "live", exams: { some: { entranceExam: exam } } },
+      },
+    });
+  }
+
+  // "My 12th %": a course with no stated minimum is never matched (no guessing).
+  if (filters.marks !== null) {
+    and.push({
+      courses: {
+        some: {
+          visibility: "live",
+          minPercentGeneral: { not: null, lte: filters.marks },
         },
       },
     });
@@ -382,6 +442,8 @@ export type UniversityCourseRow = {
   durationYears: number | null;
   mode: string;
   totalFee: number;
+  totalFeeMax: number | null;
+  feeIsStartingFrom: boolean;
   feePerYear: number | null;
   minPercentGeneral: number | null;
   minPercentReserved: number | null;
@@ -503,6 +565,8 @@ export const getUniversityBySlug = cache(
             durationYears: true,
             mode: true,
             totalFee: true,
+            totalFeeMax: true,
+            feeIsStartingFrom: true,
             feePerYear: true,
             minPercentGeneral: true,
             minPercentReserved: true,
@@ -608,6 +672,8 @@ export const getUniversityBySlug = cache(
           durationYears: num(course.durationYears),
           mode: toUrlValue(course.mode),
           totalFee: course.totalFee,
+          totalFeeMax: course.totalFeeMax,
+          feeIsStartingFrom: course.feeIsStartingFrom,
           feePerYear: course.feePerYear,
           minPercentGeneral: num(course.minPercentGeneral),
           minPercentReserved: num(course.minPercentReserved),

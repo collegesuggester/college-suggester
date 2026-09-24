@@ -311,6 +311,23 @@ export function UniversityForm({
             {...props}
           />
         ))}
+        {field(
+          "placementLevel",
+          "Placement level (1–5 stars)",
+          (props) => (
+            <select className={inputClasses} {...props}>
+              <option value="">Not rated</option>
+              {[5, 4, 3, 2, 1].map((stars) => (
+                <option key={stars} value={stars}>
+                  {"★".repeat(stars)} ({stars})
+                </option>
+              ))}
+            </select>
+          ),
+          {
+            hint: "Our own rating from the placement figures. Shown as stars on the college card.",
+          },
+        )}
         {field("highestPackageLpa", "Highest package (LPA)", (props) => (
           <input
             type="text"
