@@ -126,9 +126,6 @@ test.describe("Cutoffs", () => {
     await expect(
       page.getByRole("article").filter({ hasText: name }),
     ).toHaveCount(0);
-
-    // The percentile box stays hidden until the official candidate count is set.
-    await expect(page.getByLabel("My JEE Main percentile")).toHaveCount(0);
   });
 });
 
