@@ -577,11 +577,17 @@ const PARTNER_ADDED_STUDENT_CONSENT: Record<string, string> = {
   en: "I confirm that this student (or their parent) has agreed to be contacted by College Suggester and its counsellors about college admissions, and to College Suggester keeping these details. They can ask for their details to be deleted at any time.",
 };
 
+/** An admin confirms the student agreed when adding or importing a lead. */
+const ADMIN_IMPORT_CONSENT: Record<string, string> = {
+  en: "I confirm that this student (or their parent) has agreed to be contacted by College Suggester and its counsellors about college admissions, and to College Suggester keeping these details. They can ask for their details to be deleted at any time.",
+};
+
 async function seedConsentTexts() {
   const byPurpose = [
     ["lead_form", LEAD_FORM_CONSENT],
     ["partner_application", PARTNER_APPLICATION_CONSENT],
     ["partner_added_student", PARTNER_ADDED_STUDENT_CONSENT],
+    ["admin_import", ADMIN_IMPORT_CONSENT],
   ] as const;
 
   for (const [purpose, texts] of byPurpose) {

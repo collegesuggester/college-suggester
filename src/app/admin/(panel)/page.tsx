@@ -161,7 +161,17 @@ export default async function AdminLeadsPage({
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-xl font-bold">Leads</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-bold">Leads</h1>
+          {can(user.role, "leads.import") && (
+            <Link
+              href="/admin/leads/new"
+              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            >
+              Add a lead
+            </Link>
+          )}
+        </div>
         <p className="text-sm text-gray-600">
           {leads.total} shown · {total} in total
           {unassigned > 0 && (
