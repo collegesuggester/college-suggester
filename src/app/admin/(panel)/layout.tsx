@@ -40,6 +40,10 @@ export default async function AdminPanelLayout({
       href: "/admin/universities" as const,
       label: "Universities",
     },
+    can(user.role, "content.write") && {
+      href: "/admin/courses" as const,
+      label: "Courses",
+    },
   ].filter((link) => link !== false);
 
   return (

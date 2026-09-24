@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { durationRange, percentRange } from "@/lib/catalogue/course-pages";
+import { findRedirect } from "@/lib/content/redirects";
 import { getCourseDetail } from "@/lib/catalogue/courses";
 import { formatFeeRange } from "@/lib/catalogue/format";
 import { searchUniversities } from "@/lib/catalogue/universities";
@@ -79,7 +80,13 @@ export default async function CoursePage({
   setRequestLocale(locale);
 
   const found = await getCourseDetail(category, slug, locale);
-  if (!found) notFound();
+  if (!found) {
+    // An archived course sends its visitors on, permanently, so links from
+    // Google keep working (ADM-09). Anything else is a real 404.
+    const target = await findRedirect(`/courses/${category}/${slug}`);
+    if (target) permanentRedirect(localizedPath(locale, target) as Route);
+    notFound();
+  }
   if (found.course === null) {
     // The course lives in another category: one real address per page.
     permanentRedirect(localizedPath(locale, found.redirectTo) as Route);

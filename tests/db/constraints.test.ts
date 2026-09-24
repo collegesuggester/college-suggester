@@ -47,6 +47,9 @@ afterAll(async () => {
   await db.university.deleteMany({ where: { cityId } });
   await db.city.deleteMany({ where: { slug: "test-city" } });
   await db.language.deleteMany({ where: { code: "ta" } });
+  await db.course.deleteMany({
+    where: { slug: { startsWith: "test-catalogue-course-" } },
+  });
   await db.catalogueImport.deleteMany({
     where: { createdBy: { email: { startsWith: "import-" } } },
   });
@@ -196,6 +199,49 @@ describe("university courses", () => {
     await expect(db.universityCourse.create({ data })).rejects.toThrow(
       /Unique constraint/i,
     );
+  });
+});
+
+describe("catalogue courses", () => {
+  async function categoryId() {
+    const category = await db.courseCategory.findFirstOrThrow({
+      select: { id: true },
+    });
+    return category.id;
+  }
+
+  function courseData(
+    categoryId: string,
+    overrides: Record<string, unknown> = {},
+  ) {
+    seq += 1;
+    return {
+      slug: `test-catalogue-course-${seq}`,
+      categoryId,
+      level: "ug" as const,
+      ...overrides,
+    };
+  }
+
+  it("rejects an archived course that is still live (ADM-09)", async () => {
+    await expect(
+      db.course.create({
+        data: courseData(await categoryId(), {
+          visibility: "live",
+          archivedAt: new Date(),
+        }),
+      }),
+    ).rejects.toThrow(/courses_archived_is_hidden/);
+  });
+
+  it("accepts an archived course that is hidden", async () => {
+    const created = await db.course.create({
+      data: courseData(await categoryId(), {
+        visibility: "hidden",
+        archivedAt: new Date(),
+      }),
+    });
+    expect(created.archivedAt).not.toBeNull();
   });
 });
 
