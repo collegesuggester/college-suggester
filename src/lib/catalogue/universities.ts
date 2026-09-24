@@ -17,6 +17,7 @@ import {
   toUrlValue,
 } from "./university-filters";
 import { REGION_RULES } from "./regions";
+import { suitableFor, type SuitableTag } from "./suitable-for";
 import { paginate, type Page, sortUniversities } from "./university-list";
 
 /** The hostel values the database stores, as the page shows them. */
@@ -81,6 +82,8 @@ export type UniversityCard = {
   feeOpenEnded: boolean;
   minPercent: number | null;
   admissionStatus: AdmissionStatusFilter | null;
+  /** What the "Suitable for" line is worked out from. */
+  suitableFor: SuitableTag[];
   /** The team's 1–5 star placement rating; null when not rated. */
   placementLevel: number | null;
   placementPercent: number | null;
@@ -122,6 +125,9 @@ const cardSelect = {
       feeIsStartingFrom: true,
       minPercentGeneral: true,
       isPopular: true,
+      exams: {
+        select: { entranceExam: { select: { slug: true, kind: true } } },
+      },
       course: {
         select: {
           slug: true,
@@ -189,6 +195,12 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
     admissionStatus: row.admissionStatus
       ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
       : null,
+    suitableFor: suitableFor({
+      minPercent: percents.length > 0 ? Math.min(...percents) : null,
+      exams: row.courses.flatMap((course) =>
+        course.exams.map((link) => link.entranceExam),
+      ),
+    }),
     placementLevel: row.placementLevel,
     placementPercent: num(row.placementPercent),
     averagePackageLpa: num(row.averagePackageLpa),
@@ -285,11 +297,13 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
     const exam: Prisma.EntranceExamWhereInput =
       filters.route === "jee-main"
         ? { slug: "jee-main" }
-        : filters.route === "university-exam"
-          ? { kind: "university" }
-          : filters.route === "merit"
-            ? { kind: "merit" }
-            : { kind: "state" }; // counselling: state exams and their counselling
+        : filters.route === "no-jee"
+          ? { slug: { not: "jee-main" } }
+          : filters.route === "university-exam"
+            ? { kind: "university" }
+            : filters.route === "merit"
+              ? { kind: "merit" }
+              : { kind: "state" }; // counselling: state exams and their counselling
     and.push({
       courses: {
         some: { visibility: "live", exams: { some: { entranceExam: exam } } },

@@ -90,6 +90,13 @@
     },
     "placementLabel": "प्लेसमेंट",
     "placementLevel": "प्लेसमेंट स्तर",
+    "suitableFor": "किनके लिए सही",
+    "suitable": {
+      "marks": "12वीं में {percent}%+",
+      "noJee": "JEE Main के बिना भी प्रवेश संभव",
+      "ownExam": "अपनी प्रवेश परीक्षा",
+      "merit": "मेरिट पर प्रवेश"
+    },
     "placementStars": "5 में से {stars} स्टार",
     "averagePackageLabel": "औसत पैकेज",
     "askCounsellor": "काउंसलर से पूछें",
@@ -123,6 +130,7 @@
     "regionOption": { "delhi-ncr": "दिल्ली NCR", "south-india": "दक्षिण भारत" },
     "routeOption": {
       "jee-main": "JEE Main",
+      "no-jee": "JEE Main के बिना",
       "university-exam": "यूनिवर्सिटी परीक्षा",
       "merit": "मेरिट (12वीं के अंक)",
       "counselling": "राज्य काउंसलिंग"

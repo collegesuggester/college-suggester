@@ -20,6 +20,7 @@ export const PLACEMENT_BANDS = ["70", "80", "90"] as const;
 /** How a student gets in: the client's "Admission" filter. */
 export const ROUTES = [
   "jee-main",
+  "no-jee",
   "university-exam",
   "merit",
   "counselling",

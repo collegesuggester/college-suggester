@@ -90,6 +90,13 @@
     },
     "placementLabel": "Placement",
     "placementLevel": "Placement level",
+    "suitableFor": "Suitable for",
+    "suitable": {
+      "marks": "{percent}%+ in Class 12",
+      "noJee": "Can be joined without JEE Main",
+      "ownExam": "Has its own entrance exam",
+      "merit": "Merit-based entry"
+    },
     "placementStars": "{stars} out of 5 stars",
     "averagePackageLabel": "Average package",
     "askCounsellor": "Ask a Counsellor",
@@ -123,6 +130,7 @@
     "regionOption": { "delhi-ncr": "Delhi NCR", "south-india": "South India" },
     "routeOption": {
       "jee-main": "JEE Main",
+      "no-jee": "Without JEE Main",
       "university-exam": "University exam",
       "merit": "Merit (12th marks)",
       "counselling": "State counselling"
