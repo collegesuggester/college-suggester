@@ -698,6 +698,8 @@ export const getPlaceName = cache(
 export const getAllCourseOptions = cache(
   async (locale: string): Promise<FilterOption[]> => {
     const courses = await db.course.findMany({
+      // A course the team has hidden or archived is not offered to students.
+      where: { visibility: "live", archivedAt: null },
       orderBy: { sortOrder: "asc" },
       select: {
         slug: true,
