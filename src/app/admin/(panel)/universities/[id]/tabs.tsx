@@ -15,6 +15,7 @@ export function UniversityTabs({
     scholarships: number;
     faqs: number;
     images: number;
+    cutoffs: number;
   };
 }) {
   const pathname = usePathname();
@@ -28,6 +29,7 @@ export function UniversityTabs({
     { href: base, label: "Details", current: pathname === base },
     part("courses", "Courses and fees", counts.courses),
     part("dates", "Dates", counts.importantDates),
+    part("cutoffs", "Cutoffs", counts.cutoffs),
     part("scholarships", "Scholarships", counts.scholarships),
     part("faqs", "FAQs", counts.faqs),
     part("images", "Images", counts.images),

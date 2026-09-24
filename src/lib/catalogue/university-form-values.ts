@@ -11,6 +11,8 @@ type Numberish = number | { toString(): string } | null;
 
 export type SavedUniversity = {
   name: string;
+  /** The brand this campus belongs to, if any. */
+  groupName?: string | null;
   shortName: string | null;
   slug: string;
   type: string;
@@ -57,6 +59,7 @@ export type SavedUniversity = {
 
 export const EMPTY_UNIVERSITY_FORM: Record<UniversityField, string> = {
   name: "",
+  campusGroup: "",
   shortName: "",
   slug: "",
   type: "",
@@ -110,6 +113,7 @@ export function universityFormValues(
   const english = university.english;
   return {
     name: university.name,
+    campusGroup: text(university.groupName),
     shortName: text(university.shortName),
     slug: university.slug,
     type: university.type,

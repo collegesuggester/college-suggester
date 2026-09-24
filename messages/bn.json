@@ -101,7 +101,11 @@
     "averagePackageLabel": "গড় প্যাকেজ",
     "askCounsellor": "কাউন্সেলরকে জিজ্ঞাসা করুন",
     "getAdmissionHelp": "ভর্তিতে সাহায্য নিন",
-    "logoAlt": "{name}-এর লোগো"
+    "logoAlt": "{name}-এর লোগো",
+    "jeeChance": {
+      "likely": "আপনার র‍্যাঙ্কে সম্ভাবনা বেশি",
+      "possible": "আপনার র‍্যাঙ্কে সম্ভব"
+    }
   },
   "Universities": {
     "title": "বিশ্ববিদ্যালয় ও কলেজ",
@@ -127,7 +131,10 @@
     "route": "ভর্তির পথ",
     "marks": "আমার ১২তম শ্রেণির %",
     "marksPlaceholder": "যেমন ৭২",
-    "regionOption": { "delhi-ncr": "দিল্লি NCR", "south-india": "দক্ষিণ ভারত" },
+    "regionOption": {
+      "delhi-ncr": "দিল্লি NCR",
+      "south-india": "দক্ষিণ ভারত"
+    },
     "routeOption": {
       "jee-main": "JEE Main",
       "no-jee": "JEE Main ছাড়া",
@@ -174,7 +181,12 @@
     "emptyCatalogue": "কলেজের তালিকা যোগ করা হচ্ছে। একটু পরে দেখুন।",
     "previous": "আগের",
     "next": "পরের",
-    "pageOf": "পৃষ্ঠা {page} / {pageCount}"
+    "pageOf": "পৃষ্ঠা {page} / {pageCount}",
+    "jeeRank": "আমার JEE Main র‍্যাঙ্ক",
+    "jeeRankPlaceholder": "যেমন 45000",
+    "jeePercentile": "আমার JEE Main পারসেন্টাইল",
+    "jeePercentilePlaceholder": "যেমন 96.5",
+    "jeeHint": "গত বছরের কাটঅফ প্রকাশিত আছে এমন কলেজই দেখানো হয়। এটি শুধু ইঙ্গিত।"
   },
   "UniversityPage": {
     "onThisPage": "এই পৃষ্ঠায়",
@@ -225,7 +237,20 @@
     "noticeBody": "ফি, তারিখ ও যোগ্যতা বদলায়। আবেদনের আগে কলেজ বা কাউন্সেলরের কাছ থেকে বর্তমান তথ্য নিশ্চিত করুন।",
     "needHelp": "এই বিশ্ববিদ্যালয় বেছে নিতে সাহায্য দরকার?",
     "campus": "ক্যাম্পাস",
-    "feePerYear": "বার্ষিক ফি"
+    "feePerYear": "বার্ষিক ফি",
+    "otherCampuses": "অন্যান্য ক্যাম্পাস",
+    "otherCampusesIntro": "{group}-এর আরও ক্যাম্পাস আছে। ফি, কাটঅফ ও প্লেসমেন্ট ক্যাম্পাসভেদে আলাদা, তাই প্রতিটির নিজস্ব পাতা আছে।",
+    "cutoffsTitle": "গত বছরের কাটঅফ (ক্লোজিং র‍্যাঙ্ক)",
+    "cutoffLine": "{exam} {year}, {category}: র‍্যাঙ্ক {rank}",
+    "cutoffSource": "সূত্র",
+    "cutoffNote": "কাটঅফ প্রতি বছর বদলায়। এটিকে নির্দেশিকা ভাবুন, প্রতিশ্রুতি নয়।",
+    "cutoffCategory": {
+      "general": "সাধারণ",
+      "obc": "OBC",
+      "sc": "SC",
+      "st": "ST",
+      "ews": "EWS"
+    }
   },
   "Compare": {
     "title": "কলেজ তুলনা করুন",

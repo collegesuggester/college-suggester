@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { parseCandidateCount } from "@/lib/catalogue/cutoffs";
 import { db } from "@/lib/db";
 
 import {
@@ -47,6 +48,15 @@ export const getAdmissionYear = cache(async (): Promise<number> => {
 });
 
 export type { ContactDetails };
+
+/**
+ * How many candidates appeared in JEE Main, for turning a percentile into a
+ * rank. Null until the client enters the official figure: it is never
+ * assumed, and the percentile box stays hidden without it.
+ */
+export const getJeeMainCandidates = cache(async (): Promise<number | null> => {
+  return parseCandidateCount(await readSetting("jee_main_candidates"));
+});
 
 /** The percentage finder's margins, as the client has set them. */
 export const getMatchThresholds = cache(async () => {

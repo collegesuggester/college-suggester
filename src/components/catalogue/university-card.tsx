@@ -118,6 +118,14 @@ export function UniversityCard({ university }: { university: CardData }) {
         </p>
       )}
 
+      {university.jeeChance && (
+        <div>
+          <Badge tone={university.jeeChance === "likely" ? "green" : "amber"}>
+            {t(`jeeChance.${university.jeeChance}`)}
+          </Badge>
+        </div>
+      )}
+
       {stars !== null && (
         <p className="text-sm">
           <span className="text-gray-500">{t("placementLevel")}: </span>

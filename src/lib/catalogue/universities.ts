@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { getJeeMainCandidates } from "@/lib/content/site-settings";
 import { db } from "@/lib/db";
 import { readVariants, type StoredVariants } from "@/lib/media/image-rules";
 import { slugify } from "@/lib/slug";
@@ -16,6 +17,13 @@ import {
   toDbValue,
   toUrlValue,
 } from "./university-filters";
+import {
+  bestChance,
+  type Chance,
+  type CutoffCategory,
+  type CutoffRow,
+  percentileToRank,
+} from "./cutoffs";
 import { REGION_RULES } from "./regions";
 import { suitableFor, type SuitableTag } from "./suitable-for";
 import { paginate, type Page, sortUniversities } from "./university-list";
@@ -82,6 +90,8 @@ export type UniversityCard = {
   feeOpenEnded: boolean;
   minPercent: number | null;
   admissionStatus: AdmissionStatusFilter | null;
+  /** How likely the visitor's JEE rank is to be enough; null without a rank or a cutoff. */
+  jeeChance: Chance | null;
   /** What the "Suitable for" line is worked out from. */
   suitableFor: SuitableTag[];
   /** The team's 1–5 star placement rating; null when not rated. */
@@ -95,6 +105,33 @@ export type UniversityCard = {
   /** The first photo, 16:9 on the card. */
   cover: { variants: StoredVariants; alt: string } | null;
 };
+
+const cutoffSelect = {
+  year: true,
+  category: true,
+  openingRank: true,
+  closingRank: true,
+  entranceExam: { select: { slug: true, name: true } },
+} as const;
+
+type CutoffRecord = {
+  year: number;
+  category: CutoffCategory;
+  openingRank: number | null;
+  closingRank: number;
+  entranceExam: { slug: string; name: string };
+};
+
+function toCutoffRow(record: CutoffRecord): CutoffRow {
+  return {
+    examSlug: record.entranceExam.slug,
+    examName: record.entranceExam.name,
+    year: record.year,
+    category: record.category,
+    openingRank: record.openingRank,
+    closingRank: record.closingRank,
+  };
+}
 
 /** Live universities, with just enough of each course row to build a card. */
 const cardSelect = {
@@ -128,6 +165,7 @@ const cardSelect = {
       exams: {
         select: { entranceExam: { select: { slug: true, kind: true } } },
       },
+      cutoffs: { select: cutoffSelect },
       course: {
         select: {
           slug: true,
@@ -151,7 +189,11 @@ export function pickTranslation<T extends { locale: string }>(
   );
 }
 
-function toCard(row: UniversityRow, locale: string): UniversityCard {
+function toCard(
+  row: UniversityRow,
+  locale: string,
+  jeeRank: number | null,
+): UniversityCard {
   const fees = row.courses
     .map((course) => course.totalFee)
     .filter((fee): fee is number => typeof fee === "number");
@@ -195,6 +237,15 @@ function toCard(row: UniversityRow, locale: string): UniversityCard {
     admissionStatus: row.admissionStatus
       ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
       : null,
+    jeeChance:
+      jeeRank === null
+        ? null
+        : bestChance(
+            jeeRank,
+            row.courses.map((course) => ({
+              cutoffs: course.cutoffs.map(toCutoffRow),
+            })),
+          ),
     suitableFor: suitableFor({
       minPercent: percents.length > 0 ? Math.min(...percents) : null,
       exams: row.courses.flatMap((course) =>
@@ -368,7 +419,19 @@ export const searchUniversities = cache(
       take: MAX_MATCHES,
     });
 
-    const cards = rows.map((row) => toCard(row, locale));
+    // A rank, or a percentile turned into one with the official candidate count.
+    const rank =
+      filters.jeeRank ??
+      (filters.jeePercentile === null
+        ? null
+        : percentileToRank(
+            filters.jeePercentile,
+            await getJeeMainCandidates(),
+          ));
+
+    let cards = rows.map((row) => toCard(row, locale, rank));
+    // With a rank, only colleges that publish a cutoff it can be measured against.
+    if (rank !== null) cards = cards.filter((card) => card.jeeChance !== null);
     return paginate(sortUniversities(cards, filters.sort), filters.page);
   },
 );
@@ -469,11 +532,19 @@ export type UniversityCourseRow = {
   applicationLastDate: Date | null;
   admissionStatus: AdmissionStatusFilter | null;
   exams: string[];
+  /** Last year's closing ranks from the official counselling, newest first. */
+  cutoffs: (CutoffRow & { sourceUrl: string })[];
 };
+
+/** Another campus of the same university brand. */
+export type SisterCampus = { slug: string; name: string; location: string };
 
 export type UniversityDetail = {
   slug: string;
   name: string;
+  /** The brand shared with sister campuses, and those campuses (live ones). */
+  groupName: string | null;
+  campuses: SisterCampus[];
   logo: StoredVariants | null;
   photos: { variants: StoredVariants; alt: string }[];
   shortName: string | null;
@@ -570,6 +641,21 @@ export const getUniversityBySlug = cache(
         topRecruiters: true,
         city: { select: { slug: true, nameI18n: true } },
         state: { select: { slug: true, nameI18n: true } },
+        group: {
+          select: {
+            name: true,
+            universities: {
+              where: { visibility: "live", slug: { not: slug } },
+              orderBy: { name: "asc" },
+              select: {
+                slug: true,
+                name: true,
+                city: { select: { nameI18n: true } },
+                state: { select: { nameI18n: true } },
+              },
+            },
+          },
+        },
         translations: { ...translationsIn },
         courses: {
           where: { visibility: "live" },
@@ -598,6 +684,10 @@ export const getUniversityBySlug = cache(
             translations: { ...translationsIn },
             exams: {
               select: { entranceExam: { select: { name: true } } },
+            },
+            cutoffs: {
+              orderBy: [{ year: "desc" }, { category: "asc" }],
+              select: { ...cutoffSelect, sourceUrl: true },
             },
           },
         },
@@ -639,6 +729,15 @@ export const getUniversityBySlug = cache(
     return {
       slug: row.slug,
       name: row.name,
+      groupName: row.group?.name ?? null,
+      campuses: (row.group?.universities ?? []).map((campus) => ({
+        slug: campus.slug,
+        name: campus.name,
+        location: formatLocation(
+          localizedName(campus.city.nameI18n, locale),
+          localizedName(campus.state.nameI18n, locale),
+        ),
+      })),
       shortName: row.shortName,
       type: toUrlValue(row.type) as UniversityTypeFilter,
       establishedYear: row.establishedYear,
@@ -701,6 +800,10 @@ export const getUniversityBySlug = cache(
             ? (toUrlValue(course.admissionStatus) as AdmissionStatusFilter)
             : null,
           exams: course.exams.map((link) => link.entranceExam.name),
+          cutoffs: course.cutoffs.map((cutoff) => ({
+            ...toCutoffRow(cutoff),
+            sourceUrl: cutoff.sourceUrl,
+          })),
         };
       }),
       importantDates: row.importantDates.map((date) => ({

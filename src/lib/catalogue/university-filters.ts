@@ -68,6 +68,10 @@ export type UniversityFilters = {
   route: Route | null;
   /** "My 12th %": colleges whose stated minimum is at or below it. */
   marks: number | null;
+  /** "My JEE Main rank": colleges whose last-year cutoff makes it likely or possible. */
+  jeeRank: number | null;
+  /** The same from a percentile; needs the candidate count setting. */
+  jeePercentile: number | null;
   rank: RankBand | null;
   placement: PlacementBand | null;
   hostel: HostelChoice | null;
@@ -86,6 +90,8 @@ export const EMPTY_FILTERS: UniversityFilters = {
   region: null,
   route: null,
   marks: null,
+  jeeRank: null,
+  jeePercentile: null,
   rank: null,
   placement: null,
   hostel: null,
@@ -127,6 +133,22 @@ function marks(value: string | string[] | undefined): number | null {
   return parsed >= 1 && parsed <= 100 ? parsed : null;
 }
 
+/** A JEE rank: a whole number from 1 to 9,999,999. */
+function jeeRank(value: string | string[] | undefined): number | null {
+  const text = single(value);
+  if (!/^[0-9]{1,7}$/.test(text)) return null;
+  const parsed = Number(text);
+  return parsed >= 1 ? parsed : null;
+}
+
+/** A JEE percentile: 0 to 100, up to seven decimals (NTA quotes seven). */
+function jeePercentile(value: string | string[] | undefined): number | null {
+  const text = single(value);
+  if (!/^[0-9]{1,3}(\.[0-9]{1,7})?$/.test(text)) return null;
+  const parsed = Number(text);
+  return parsed <= 100 ? parsed : null;
+}
+
 export function parseFilters(params: RawSearchParams): UniversityFilters {
   const pageNumber = Number.parseInt(single(params.page), 10);
 
@@ -140,6 +162,8 @@ export function parseFilters(params: RawSearchParams): UniversityFilters {
     region: oneOf(params.region, REGIONS),
     route: oneOf(params.route, ROUTES),
     marks: marks(params.marks),
+    jeeRank: jeeRank(params.jeeRank),
+    jeePercentile: jeePercentile(params.jeePercentile),
     rank: oneOf(params.rank, RANK_BANDS),
     placement: oneOf(params.placement, PLACEMENT_BANDS),
     hostel: oneOf(params.hostel, HOSTEL_CHOICES),
@@ -167,6 +191,10 @@ export function filtersToQuery(
   if (filters.region) query.region = filters.region;
   if (filters.route) query.route = filters.route;
   if (filters.marks !== null) query.marks = String(filters.marks);
+  if (filters.jeeRank !== null) query.jeeRank = String(filters.jeeRank);
+  if (filters.jeePercentile !== null) {
+    query.jeePercentile = String(filters.jeePercentile);
+  }
   if (filters.rank) query.rank = filters.rank;
   if (filters.placement) query.placement = filters.placement;
   if (filters.hostel) query.hostel = filters.hostel;
@@ -210,6 +238,8 @@ const NARROWING_KEYS = [
   "region",
   "route",
   "marks",
+  "jeeRank",
+  "jeePercentile",
   "rank",
   "placement",
   "hostel",

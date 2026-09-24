@@ -159,6 +159,10 @@ export function UniversityForm({
         {field("shortName", "Short name", text, {
           hint: "For example KIIT or SOA.",
         })}
+        {field("campusGroup", "Campus group", text, {
+          hint: "Only when the university has several campuses: give each campus the same group name (for example SRM Institute of Science and Technology). Each campus stays its own page with its own fees; the pages link to each other.",
+          wide: true,
+        })}
         {field("type", "Type of institution", (props) => (
           <select className={inputClasses} {...props}>
             <option value="">Choose…</option>

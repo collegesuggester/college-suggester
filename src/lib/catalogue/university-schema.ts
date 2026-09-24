@@ -212,6 +212,8 @@ export const universitySchema = z
   .object({
     name: requiredText("Name", 3, 200),
     shortName: optionalText("Short name", 60),
+    /** The brand this campus belongs to; blank = stands alone. */
+    campusGroup: optionalText("Campus group", 100),
     /** Blank = made from the name and city. */
     slug: z
       .preprocess((value) => {

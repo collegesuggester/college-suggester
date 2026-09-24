@@ -101,7 +101,11 @@
     "averagePackageLabel": "ହାରାହାରି ପ୍ୟାକେଜ",
     "askCounsellor": "କାଉନସେଲରଙ୍କୁ ପଚାରନ୍ତୁ",
     "getAdmissionHelp": "ନାମଲେଖାରେ ସାହାଯ୍ୟ ନିଅନ୍ତୁ",
-    "logoAlt": "{name} ଲୋଗୋ"
+    "logoAlt": "{name} ଲୋଗୋ",
+    "jeeChance": {
+      "likely": "ଆପଣଙ୍କ ର‍୍ୟାଙ୍କରେ ସମ୍ଭାବନା ଅଧିକ",
+      "possible": "ଆପଣଙ୍କ ର‍୍ୟାଙ୍କରେ ସମ୍ଭବ"
+    }
   },
   "Universities": {
     "title": "ବିଶ୍ୱବିଦ୍ୟାଳୟ ଓ କଲେଜ",
@@ -127,7 +131,10 @@
     "route": "ଭର୍ତ୍ତି ପଦ୍ଧତି",
     "marks": "ମୋର 12ତମ %",
     "marksPlaceholder": "ଯେପରି 72",
-    "regionOption": { "delhi-ncr": "ଦିଲ୍ଲୀ NCR", "south-india": "ଦକ୍ଷିଣ ଭାରତ" },
+    "regionOption": {
+      "delhi-ncr": "ଦିଲ୍ଲୀ NCR",
+      "south-india": "ଦକ୍ଷିଣ ଭାରତ"
+    },
     "routeOption": {
       "jee-main": "JEE Main",
       "no-jee": "JEE Main ବିନା",
@@ -174,7 +181,12 @@
     "emptyCatalogue": "କଲେଜ ତାଲିକା ଯୋଡ଼ାଯାଉଛି। ଟିକେ ପରେ ଦେଖନ୍ତୁ।",
     "previous": "ପୂର୍ବ",
     "next": "ପରବର୍ତ୍ତୀ",
-    "pageOf": "ପୃଷ୍ଠା {page} / {pageCount}"
+    "pageOf": "ପୃଷ୍ଠା {page} / {pageCount}",
+    "jeeRank": "ମୋର JEE Main ର‍୍ୟାଙ୍କ",
+    "jeeRankPlaceholder": "ଯେପରି 45000",
+    "jeePercentile": "ମୋର JEE Main ପର୍ସେଣ୍ଟାଇଲ",
+    "jeePercentilePlaceholder": "ଯେପରି 96.5",
+    "jeeHint": "ଗତ ବର୍ଷର କଟଅଫ ପ୍ରକାଶିତ ଥିବା କଲେଜ ହିଁ ଦେଖାଯାଏ। ଏହା କେବଳ ସଙ୍କେତ।"
   },
   "UniversityPage": {
     "onThisPage": "ଏହି ପୃଷ୍ଠାରେ",
@@ -225,7 +237,20 @@
     "noticeBody": "ଫି, ତାରିଖ ଓ ଯୋଗ୍ୟତା ବଦଳେ। ଆବେଦନ ପୂର୍ବରୁ କଲେଜ କିମ୍ବା କାଉନସେଲରଙ୍କଠାରୁ ବର୍ତ୍ତମାନର ସୂଚନା ନିଶ୍ଚିତ କରନ୍ତୁ।",
     "needHelp": "ଏହି ବିଶ୍ୱବିଦ୍ୟାଳୟ ବାଛିବାରେ ସାହାଯ୍ୟ ଦରକାର?",
     "campus": "କ୍ୟାମ୍ପସ",
-    "feePerYear": "ବାର୍ଷିକ ଫି"
+    "feePerYear": "ବାର୍ଷିକ ଫି",
+    "otherCampuses": "ଅନ୍ୟ କ୍ୟାମ୍ପସ",
+    "otherCampusesIntro": "{group}ର ଆହୁରି କ୍ୟାମ୍ପସ ଅଛି। ଫି, କଟଅଫ ଓ ପ୍ଲେସମେଣ୍ଟ କ୍ୟାମ୍ପସ ଅନୁସାରେ ଭିନ୍ନ, ତେଣୁ ପ୍ରତ୍ୟେକର ନିଜ ପୃଷ୍ଠା ଅଛି।",
+    "cutoffsTitle": "ଗତ ବର୍ଷର କଟଅଫ (କ୍ଲୋଜିଂ ର‍୍ୟାଙ୍କ)",
+    "cutoffLine": "{exam} {year}, {category}: ର‍୍ୟାଙ୍କ {rank}",
+    "cutoffSource": "ସୂତ୍ର",
+    "cutoffNote": "କଟଅଫ ପ୍ରତି ବର୍ଷ ବଦଳେ। ଏହାକୁ ମାର୍ଗଦର୍ଶନ ଭାବନ୍ତୁ, ପ୍ରତିଶ୍ରୁତି ନୁହେଁ।",
+    "cutoffCategory": {
+      "general": "ସାଧାରଣ",
+      "obc": "OBC",
+      "sc": "SC",
+      "st": "ST",
+      "ews": "EWS"
+    }
   },
   "Compare": {
     "title": "କଲେଜ ତୁଳନା କରନ୍ତୁ",

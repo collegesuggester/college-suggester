@@ -60,7 +60,10 @@ export default async function AdminUniversityLayout({
         </p>
       </div>
 
-      <UniversityTabs id={university.id} counts={university._count} />
+      <UniversityTabs
+        id={university.id}
+        counts={{ ...university._count, cutoffs: university.cutoffCount }}
+      />
 
       {children}
     </div>

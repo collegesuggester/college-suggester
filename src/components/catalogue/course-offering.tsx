@@ -103,6 +103,33 @@ export async function CourseOffering({
         </p>
       )}
 
+      {course.cutoffs.length > 0 && (
+        <div className="mt-3 text-sm">
+          <p className="font-medium text-ink">{t("cutoffsTitle")}</p>
+          <ul className="mt-1 grid gap-1 text-gray-700">
+            {course.cutoffs.map((cutoff) => (
+              <li key={`${cutoff.examSlug}-${cutoff.year}-${cutoff.category}`}>
+                {t("cutoffLine", {
+                  exam: cutoff.examName,
+                  year: cutoff.year,
+                  category: t(`cutoffCategory.${cutoff.category}`),
+                  rank: format.number(cutoff.closingRank),
+                })}{" "}
+                <a
+                  href={cutoff.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-700 underline underline-offset-2"
+                >
+                  {t("cutoffSource")}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-gray-500">{t("cutoffNote")}</p>
+        </div>
+      )}
+
       {course.feeNotes && (
         <p className="mt-2 text-sm text-gray-600">{course.feeNotes}</p>
       )}
