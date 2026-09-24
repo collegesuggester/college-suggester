@@ -73,7 +73,8 @@ test.describe("The course catalogue", () => {
     const row = page
       .getByRole("listitem")
       .filter({ hasText: "B.Tech - Computer Science (CSE)" });
-    await expect(row.getByText("Has a page")).toBeVisible();
+    // The badge, not the sentence beside it (which ends "Has a page.").
+    await expect(row.getByText("Has a page", { exact: true })).toBeVisible();
   });
 
   test("a new course is hidden, live once ready, and hidden again", async ({
@@ -183,8 +184,10 @@ test.describe("The course catalogue", () => {
       `/courses/${fieldSlug}`,
     );
     await page.getByRole("button", { name: "Archive course" }).click();
+    // The page turns into its archived state, so the button to undo it is the
+    // proof: the form that showed a message is gone by then.
     await expect(
-      page.getByText(/^Archived\. Its page now sends visitors/),
+      page.getByRole("button", { name: "Restore course" }),
     ).toBeVisible();
 
     const moved = await page.request.get(oldAddress, { maxRedirects: 0 });
@@ -262,9 +265,6 @@ test.describe("The course catalogue", () => {
     await page.goto("/admin/courses");
     await page.getByRole("button", { name: `Move “${second}” up` }).click();
     // Wait for the saved order, not the button: it is also disabled mid-save.
-    await expect(
-      page.getByRole("listitem").filter({ hasText: field }).first(),
-    ).toBeVisible();
     await expect.poll(async () => publicOrder()).toEqual([second, first]);
   });
 
@@ -285,10 +285,12 @@ test.describe("The course catalogue", () => {
 
     await page.goto("/admin/courses");
     const section = page.getByRole("region", { name: field });
-    await section.getByRole("button", { name: "Rename" }).click();
+    // Exact: the field's own "Move … up" buttons carry its name too.
+    await section.getByRole("button", { name: "Rename", exact: true }).click();
     await section.getByLabel(`New name for ${field}`).fill(renamed);
     await section.getByRole("button", { name: "Save name" }).click();
-    await expect(section.getByText("Renamed.")).toBeVisible();
+    // Page level: the section is now named after the new name.
+    await expect(page.getByText("Renamed.")).toBeVisible();
 
     // The web address stays: only the words change.
     await page.goto(`/courses/${fieldSlug}`);
