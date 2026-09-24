@@ -241,3 +241,9 @@ describe("region, admission route and 12th % filters", () => {
     expect(parseFilters({ marks: "0" }).marks).toBeNull();
   });
 });
+
+describe("the without-JEE-Main route", () => {
+  it("is an allowed admission route", () => {
+    expect(parseFilters({ route: "no-jee" }).route).toBe("no-jee");
+  });
+});

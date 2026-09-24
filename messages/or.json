@@ -90,6 +90,13 @@
     },
     "placementLabel": "ପ୍ଲେସମେଣ୍ଟ",
     "placementLevel": "ପ୍ଲେସମେଣ୍ଟ ସ୍ତର",
+    "suitableFor": "କାହା ପାଇଁ ଉପଯୁକ୍ତ",
+    "suitable": {
+      "marks": "12ତମରେ {percent}%+",
+      "noJee": "JEE Main ବିନା ମଧ୍ୟ ଭର୍ତ୍ତି ସମ୍ଭବ",
+      "ownExam": "ନିଜସ୍ୱ ପ୍ରବେଶ ପରୀକ୍ଷା",
+      "merit": "ମେରିଟ୍ ଆଧାରରେ ଭର୍ତ୍ତି"
+    },
     "placementStars": "5 ମଧ୍ୟରୁ {stars} ଷ୍ଟାର",
     "averagePackageLabel": "ହାରାହାରି ପ୍ୟାକେଜ",
     "askCounsellor": "କାଉନସେଲରଙ୍କୁ ପଚାରନ୍ତୁ",
@@ -123,6 +130,7 @@
     "regionOption": { "delhi-ncr": "ଦିଲ୍ଲୀ NCR", "south-india": "ଦକ୍ଷିଣ ଭାରତ" },
     "routeOption": {
       "jee-main": "JEE Main",
+      "no-jee": "JEE Main ବିନା",
       "university-exam": "ବିଶ୍ୱବିଦ୍ୟାଳୟ ପରୀକ୍ଷା",
       "merit": "ମେରିଟ୍ (12ତମ ନମ୍ବର)",
       "counselling": "ରାଜ୍ୟ କାଉନସେଲିଂ"

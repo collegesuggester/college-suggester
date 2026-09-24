@@ -105,6 +105,19 @@ export function UniversityCard({ university }: { university: CardData }) {
         </p>
       )}
 
+      {university.suitableFor.length > 0 && (
+        <p className="text-sm">
+          <span className="text-gray-500">{t("suitableFor")}: </span>
+          {university.suitableFor
+            .map((tag) =>
+              tag.key === "marks"
+                ? t("suitable.marks", { percent: tag.percent })
+                : t(`suitable.${tag.key}`),
+            )
+            .join(" · ")}
+        </p>
+      )}
+
       {stars !== null && (
         <p className="text-sm">
           <span className="text-gray-500">{t("placementLevel")}: </span>

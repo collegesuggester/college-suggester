@@ -313,6 +313,23 @@
       "exams": ["dsat", "jee-main", "kcet"],
       "placementLevel": 4,
       "matchNames": []
+    },
+    {
+      "order": 41,
+      "name": "SRM Institute of Science and Technology, Delhi-NCR Campus",
+      "shortName": "SRM Delhi-NCR",
+      "type": "Deemed-to-be University",
+      "state": "Uttar Pradesh",
+      "city": "Ghaziabad",
+      "website": "https://www.srmist.edu.in",
+      "feeMin": 1400000,
+      "feeMax": null,
+      "minPercent": 60,
+      "eligibility": "60% in PCM.",
+      "exams": ["srmjeee"],
+      "placementLevel": null,
+      "feeNotes": "Client note: about Rs 3.5 L a year, so about Rs 14 L over four years. Own campus, separate from Chennai. The client gave no placement rating for this campus.",
+      "matchNames": []
     }
   ]
 }

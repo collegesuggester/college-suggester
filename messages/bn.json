@@ -90,6 +90,13 @@
     },
     "placementLabel": "প্লেসমেন্ট",
     "placementLevel": "প্লেসমেন্ট স্তর",
+    "suitableFor": "যাদের জন্য উপযুক্ত",
+    "suitable": {
+      "marks": "১২তম শ্রেণিতে {percent}%+",
+      "noJee": "JEE Main ছাড়াও ভর্তি সম্ভব",
+      "ownExam": "নিজস্ব ভর্তি পরীক্ষা",
+      "merit": "মেধার ভিত্তিতে ভর্তি"
+    },
     "placementStars": "৫টির মধ্যে {stars} স্টার",
     "averagePackageLabel": "গড় প্যাকেজ",
     "askCounsellor": "কাউন্সেলরকে জিজ্ঞাসা করুন",
@@ -123,6 +130,7 @@
     "regionOption": { "delhi-ncr": "দিল্লি NCR", "south-india": "দক্ষিণ ভারত" },
     "routeOption": {
       "jee-main": "JEE Main",
+      "no-jee": "JEE Main ছাড়া",
       "university-exam": "বিশ্ববিদ্যালয়ের পরীক্ষা",
       "merit": "মেধা (১২তম শ্রেণির নম্বর)",
       "counselling": "রাজ্য কাউন্সেলিং"

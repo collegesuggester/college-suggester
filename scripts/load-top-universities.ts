@@ -84,10 +84,12 @@ async function main() {
         where: { name: existingName },
         select: { id: true },
       });
-      await db.university.update({
-        where: { id: row.id },
-        data: { placementLevel: entry.placementLevel },
-      });
+      if (entry.placementLevel !== null) {
+        await db.university.update({
+          where: { id: row.id },
+          data: { placementLevel: entry.placementLevel },
+        });
+      }
       universityId = row.id;
       counts.updated += 1;
     } else {

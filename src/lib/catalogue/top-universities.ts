@@ -19,7 +19,8 @@ export type TopUniversity = {
   minPercent: number | null;
   eligibility: string;
   exams: string[];
-  placementLevel: number;
+  /** Null = the client gave no rating for this campus. */
+  placementLevel: number | null;
   feeNotes?: string;
   /** Other names this university may already have in the catalogue. */
   matchNames: string[];
@@ -90,9 +91,10 @@ export function topUniversityProblems(
       problems.push(`${at} a "starting from" fee has no highest fee.`);
     }
     if (
-      !Number.isInteger(u.placementLevel) ||
-      u.placementLevel < 1 ||
-      u.placementLevel > 5
+      u.placementLevel !== null &&
+      (!Number.isInteger(u.placementLevel) ||
+        u.placementLevel < 1 ||
+        u.placementLevel > 5)
     ) {
       problems.push(`${at} placement level must be 1 to 5.`);
     }
