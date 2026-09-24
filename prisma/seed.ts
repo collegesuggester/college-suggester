@@ -602,6 +602,9 @@ async function seedSiteSettings() {
     // Homepage numbers stay hidden until the client provides real figures (TRUST-04).
     homepage_stats: [],
     admission_year: 2026,
+    // The official number of JEE Main candidates: empty until the client
+    // enters it (the "my JEE percentile" box stays hidden without it).
+    jee_main_candidates: { candidates: null, year: null, sourceUrl: null },
     // docs/04 §5 (decided 2026-09-11)
     percentage_finder: { goodMarginPercent: 5, budgetOverrunPercent: 20 },
     tracking: { gtmId: null },

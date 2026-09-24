@@ -78,6 +78,15 @@ async function main() {
     ).map((u) => u.name);
     const existingName = findExistingName(entry, existingNames);
 
+    const group = entry.group
+      ? await db.universityGroup.upsert({
+          where: { slug: slugify(entry.group) },
+          update: {},
+          create: { slug: slugify(entry.group), name: entry.group },
+          select: { id: true },
+        })
+      : null;
+
     let universityId: string;
     if (existingName) {
       const row = await db.university.findFirstOrThrow({
@@ -88,6 +97,12 @@ async function main() {
         await db.university.update({
           where: { id: row.id },
           data: { placementLevel: entry.placementLevel },
+        });
+      }
+      if (group) {
+        await db.university.update({
+          where: { id: row.id },
+          data: { groupId: group.id },
         });
       }
       universityId = row.id;
@@ -122,6 +137,7 @@ async function main() {
           websiteUrl: entry.website,
           dataSourceUrls: [entry.website],
           placementLevel: entry.placementLevel,
+          groupId: group?.id ?? null,
           homepageSort: entry.order,
           visibility: "hidden",
           adminNotes: NOTE,

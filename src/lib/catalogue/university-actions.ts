@@ -84,6 +84,14 @@ export async function saveUniversity(
     };
   }
 
+  if (values.campusGroup && !slugify(values.campusGroup)) {
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields.",
+      errors: { campusGroup: "Write the group name in English letters." },
+    };
+  }
+
   const state = await db.state.findUnique({
     where: { slug: values.stateSlug },
     select: { id: true, slug: true },
@@ -153,8 +161,18 @@ export async function saveUniversity(
 
   const saved = await db.$transaction(async (tx) => {
     const cityId = await resolveCity(tx, values.city, state);
+    const groupSlug = values.campusGroup ? slugify(values.campusGroup) : "";
+    const group = groupSlug
+      ? await tx.universityGroup.upsert({
+          where: { slug: groupSlug },
+          update: {},
+          create: { slug: groupSlug, name: values.campusGroup! },
+          select: { id: true },
+        })
+      : null;
     const data = {
       ...universityRecord(values),
+      groupId: group?.id ?? null,
       slug,
       stateId: state.id,
       cityId,

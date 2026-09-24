@@ -109,6 +109,17 @@ enum ExamKind {
   @@map("exam_kind")
 }
 
+/// Which seat category a cutoff rank is for
+enum CutoffCategory {
+  general
+  obc
+  sc
+  st
+  ews
+
+  @@map("cutoff_category")
+}
+
 enum StudyMode {
   full_time
   part_time
@@ -508,6 +519,7 @@ model EntranceExam {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   universityCourses UniversityCourseExam[]
+  cutoffs           AdmissionCutoff[]
 
   @@map("entrance_exams")
 }
@@ -550,6 +562,8 @@ model University {
   showOnHomepage       Boolean          @default(false) @map("show_on_homepage")
   homepageSort         Int              @default(0) @map("homepage_sort")
   logoMediaId          String?          @map("logo_media_id") @db.Uuid
+  /// The brand this campus belongs to (SRM Chennai and SRM Delhi-NCR); null = stands alone
+  groupId              String?          @map("group_id") @db.Uuid
   visibility           Visibility       @default(hidden)
   archivedAt           DateTime?        @map("archived_at") @db.Timestamptz(6)
   /// Where the data came from (no guessed data)
@@ -564,6 +578,7 @@ model University {
   state          State                   @relation(fields: [stateId], references: [id], onDelete: Restrict)
   city           City                    @relation(fields: [cityId], references: [id], onDelete: Restrict)
   logo           Media?                  @relation("UniversityLogo", fields: [logoMediaId], references: [id], onDelete: SetNull)
+  group          UniversityGroup?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
   translations   UniversityTranslation[]
   courses        UniversityCourse[]
   importantDates ImportantDate[]
@@ -576,7 +591,22 @@ model University {
   @@index([visibility, stateId, cityId])
   @@index([type])
   @@index([showOnHomepage, homepageSort])
+  @@index([groupId])
   @@map("universities")
+}
+
+/// A university brand with several campuses, each its own university row
+/// because fees, cutoffs and placements differ per campus.
+model UniversityGroup {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  universities University[]
+
+  @@map("university_groups")
 }
 
 model UniversityTranslation {
@@ -645,6 +675,7 @@ model UniversityCourse {
   translations   UniversityCourseTranslation[]
   exams          UniversityCourseExam[]
   importantDates ImportantDate[]
+  cutoffs        AdmissionCutoff[]
 
   @@unique([universityId, courseId, specialisation])
   @@index([courseId, visibility, totalFee, minPercentGeneral])
@@ -678,6 +709,31 @@ model UniversityCourseExam {
   @@id([universityCourseId, entranceExamId])
   @@index([entranceExamId])
   @@map("university_course_exams")
+}
+
+/// Last year's closing rank for a course through an exam (JEE Main and the
+/// like). Only ever entered from the official counselling result: it is what
+/// the "Can I get in?" check compares a student's rank against.
+model AdmissionCutoff {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  universityCourseId String         @map("university_course_id") @db.Uuid
+  entranceExamId     String         @map("entrance_exam_id") @db.Uuid
+  /// The admission year the counselling was for, e.g. 2025
+  year               Int            @db.SmallInt
+  category           CutoffCategory @default(general)
+  openingRank        Int?           @map("opening_rank")
+  closingRank        Int            @map("closing_rank")
+  /// The official result page or PDF: required, so nothing is guessed
+  sourceUrl          String         @map("source_url")
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  universityCourse UniversityCourse @relation(fields: [universityCourseId], references: [id], onDelete: Cascade)
+  entranceExam     EntranceExam     @relation(fields: [entranceExamId], references: [id], onDelete: Restrict)
+
+  @@unique([universityCourseId, entranceExamId, year, category])
+  @@index([entranceExamId, year])
+  @@map("admission_cutoffs")
 }
 
 model ImportantDate {

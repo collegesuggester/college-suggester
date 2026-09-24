@@ -144,6 +144,7 @@ async function loadUniversity(id: string) {
       state: { select: { slug: true, nameI18n: true } },
       city: { select: { slug: true, nameI18n: true } },
       translations: { where: { locale: "en" } },
+      group: { select: { name: true } },
       _count: {
         select: {
           courses: true,
@@ -165,9 +166,15 @@ async function loadUniversity(id: string) {
       })
     : null;
 
+  const cutoffCount = await db.admissionCutoff.count({
+    where: { universityCourse: { universityId: id } },
+  });
+
   return {
     ...row,
+    cutoffCount,
     english: row.translations[0] ?? null,
+    groupName: row.group?.name ?? null,
     stateName: localizedName(row.state.nameI18n, "en"),
     cityName: localizedName(row.city.nameI18n, "en"),
     redirect,

@@ -101,7 +101,11 @@
     "averagePackageLabel": "औसत पैकेज",
     "askCounsellor": "काउंसलर से पूछें",
     "getAdmissionHelp": "एडमिशन में मदद लें",
-    "logoAlt": "{name} का लोगो"
+    "logoAlt": "{name} का लोगो",
+    "jeeChance": {
+      "likely": "आपकी रैंक पर संभावना अधिक",
+      "possible": "आपकी रैंक पर संभव"
+    }
   },
   "Universities": {
     "title": "यूनिवर्सिटी और कॉलेज",
@@ -127,7 +131,10 @@
     "route": "प्रवेश का तरीका",
     "marks": "मेरे 12वीं के %",
     "marksPlaceholder": "जैसे 72",
-    "regionOption": { "delhi-ncr": "दिल्ली NCR", "south-india": "दक्षिण भारत" },
+    "regionOption": {
+      "delhi-ncr": "दिल्ली NCR",
+      "south-india": "दक्षिण भारत"
+    },
     "routeOption": {
       "jee-main": "JEE Main",
       "no-jee": "JEE Main के बिना",
@@ -174,7 +181,12 @@
     "emptyCatalogue": "कॉलेज की सूची जोड़ी जा रही है। कृपया थोड़ी देर बाद देखें।",
     "previous": "पिछला",
     "next": "अगला",
-    "pageOf": "पेज {page} / {pageCount}"
+    "pageOf": "पेज {page} / {pageCount}",
+    "jeeRank": "मेरी JEE Main रैंक",
+    "jeeRankPlaceholder": "जैसे 45000",
+    "jeePercentile": "मेरा JEE Main परसेंटाइल",
+    "jeePercentilePlaceholder": "जैसे 96.5",
+    "jeeHint": "पिछले साल का कटऑफ जिन कॉलेजों का प्रकाशित है, केवल वही दिखते हैं। यह सिर्फ संकेत है।"
   },
   "UniversityPage": {
     "onThisPage": "इस पेज पर",
@@ -225,7 +237,20 @@
     "noticeBody": "फीस, तारीखें और योग्यता बदलती रहती हैं। आवेदन से पहले कॉलेज या काउंसलर से मौजूदा जानकारी की पुष्टि करें।",
     "needHelp": "इस यूनिवर्सिटी को चुनने में मदद चाहिए?",
     "campus": "कैंपस",
-    "feePerYear": "सालाना फीस"
+    "feePerYear": "सालाना फीस",
+    "otherCampuses": "अन्य कैंपस",
+    "otherCampusesIntro": "{group} के और कैंपस भी हैं। फीस, कटऑफ और प्लेसमेंट हर कैंपस में अलग होते हैं, इसलिए हर कैंपस का अपना पेज है।",
+    "cutoffsTitle": "पिछले साल का कटऑफ (क्लोजिंग रैंक)",
+    "cutoffLine": "{exam} {year}, {category}: रैंक {rank}",
+    "cutoffSource": "स्रोत",
+    "cutoffNote": "कटऑफ हर साल बदलता है। इसे मार्गदर्शन समझें, गारंटी नहीं।",
+    "cutoffCategory": {
+      "general": "सामान्य",
+      "obc": "OBC",
+      "sc": "SC",
+      "st": "ST",
+      "ews": "EWS"
+    }
   },
   "Compare": {
     "title": "कॉलेज की तुलना करें",

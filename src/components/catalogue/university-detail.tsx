@@ -111,6 +111,11 @@ export async function UniversityDetailView({
       title: t("scholarships"),
       show: university.scholarships.length > 0,
     },
+    {
+      id: "campuses",
+      title: t("otherCampuses"),
+      show: university.campuses.length > 0,
+    },
     { id: "faqs", title: t("faqs"), show: university.faqs.length > 0 },
   ].filter((section) => section.show);
 
@@ -389,6 +394,31 @@ export async function UniversityDetailView({
                       </figcaption>
                     )}
                   </figure>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {university.campuses.length > 0 && (
+          <Section id="campuses" title={t("otherCampuses")}>
+            <p className="text-sm text-gray-600">
+              {t("otherCampusesIntro", { group: university.groupName ?? "" })}
+            </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {university.campuses.map((campus) => (
+                <li key={campus.slug}>
+                  <Link
+                    href={`/universities/${campus.slug}`}
+                    className="block rounded-lg border border-gray-200 p-3 hover:border-primary-300 hover:bg-primary-50"
+                  >
+                    <span className="font-medium text-ink">{campus.name}</span>
+                    {campus.location && (
+                      <span className="block text-sm text-gray-600">
+                        {campus.location}
+                      </span>
+                    )}
+                  </Link>
                 </li>
               ))}
             </ul>

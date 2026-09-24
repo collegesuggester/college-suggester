@@ -4,6 +4,7 @@ import {
   getFilterOptions,
   searchUniversities,
 } from "@/lib/catalogue/universities";
+import { getJeeMainCandidates } from "@/lib/content/site-settings";
 import {
   hasActiveFilters,
   type UniversityFilters,
@@ -32,10 +33,11 @@ export async function UniversityListPage({
   heading: string;
   intro?: string;
 }) {
-  const [t, results, options] = await Promise.all([
+  const [t, results, options, candidates] = await Promise.all([
     getTranslations("Universities"),
     searchUniversities(filters, locale),
     getFilterOptions(locale, filters.state),
+    getJeeMainCandidates(),
   ]);
 
   // Nothing is live yet, as opposed to "your filters matched nothing".
@@ -48,7 +50,11 @@ export async function UniversityListPage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="lg:sticky lg:top-20 lg:self-start">
-          <FilterPanel filters={filters} options={options} />
+          <FilterPanel
+            filters={filters}
+            options={options}
+            showJeePercentile={candidates !== null}
+          />
         </div>
 
         <div>

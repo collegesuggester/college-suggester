@@ -67,7 +67,8 @@
       "matchNames": [
         "SRM Institute of Science and Technology",
         "SRM Institute of Science & Technology"
-      ]
+      ],
+      "group": "SRM Institute of Science and Technology"
     },
     {
       "order": 5,
@@ -329,7 +330,8 @@
       "exams": ["srmjeee"],
       "placementLevel": null,
       "feeNotes": "Client note: about Rs 3.5 L a year, so about Rs 14 L over four years. Own campus, separate from Chennai. The client gave no placement rating for this campus.",
-      "matchNames": []
+      "matchNames": [],
+      "group": "SRM Institute of Science and Technology"
     }
   ]
 }

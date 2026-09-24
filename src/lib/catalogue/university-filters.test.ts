@@ -41,6 +41,8 @@ describe("parseFilters", () => {
       region: null,
       route: null,
       marks: null,
+      jeeRank: null,
+      jeePercentile: null,
       rank: "top-100",
       placement: "80",
       hostel: "yes",
@@ -239,6 +241,31 @@ describe("region, admission route and 12th % filters", () => {
     expect(filters.marks).toBeNull();
     expect(parseFilters({ marks: "abc" }).marks).toBeNull();
     expect(parseFilters({ marks: "0" }).marks).toBeNull();
+  });
+});
+
+describe("JEE rank and percentile filters", () => {
+  it("reads a whole rank and a percentile, and writes them back", () => {
+    const filters = parseFilters({
+      jeeRank: "45000",
+      jeePercentile: "96.5432109",
+    });
+    expect(filters.jeeRank).toBe(45000);
+    expect(filters.jeePercentile).toBe(96.5432109);
+    expect(filtersToQuery(filters)).toEqual({
+      jeeRank: "45000",
+      jeePercentile: "96.5432109",
+    });
+    expect(activeFilterCount(filters)).toBe(2);
+  });
+
+  it("ignores anything that is not a rank or a percentile", () => {
+    expect(parseFilters({ jeeRank: "0" }).jeeRank).toBeNull();
+    expect(parseFilters({ jeeRank: "12.5" }).jeeRank).toBeNull();
+    expect(parseFilters({ jeeRank: "99999999" }).jeeRank).toBeNull();
+    expect(parseFilters({ jeePercentile: "100.5" }).jeePercentile).toBeNull();
+    expect(parseFilters({ jeePercentile: "abc" }).jeePercentile).toBeNull();
+    expect(parseFilters({ jeePercentile: "100" }).jeePercentile).toBe(100);
   });
 });
 

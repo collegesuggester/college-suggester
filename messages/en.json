@@ -101,7 +101,11 @@
     "averagePackageLabel": "Average package",
     "askCounsellor": "Ask a Counsellor",
     "getAdmissionHelp": "Get admission help",
-    "logoAlt": "{name} logo"
+    "logoAlt": "{name} logo",
+    "jeeChance": {
+      "likely": "Likely with your rank",
+      "possible": "Possible with your rank"
+    }
   },
   "Universities": {
     "title": "Universities & colleges",
@@ -127,7 +131,10 @@
     "route": "Admission route",
     "marks": "My 12th %",
     "marksPlaceholder": "For example 72",
-    "regionOption": { "delhi-ncr": "Delhi NCR", "south-india": "South India" },
+    "regionOption": {
+      "delhi-ncr": "Delhi NCR",
+      "south-india": "South India"
+    },
     "routeOption": {
       "jee-main": "JEE Main",
       "no-jee": "Without JEE Main",
@@ -174,7 +181,12 @@
     "emptyCatalogue": "College listings are being added. Please check back shortly.",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {pageCount}"
+    "pageOf": "Page {page} of {pageCount}",
+    "jeeRank": "My JEE Main rank",
+    "jeeRankPlaceholder": "For example 45000",
+    "jeePercentile": "My JEE Main percentile",
+    "jeePercentilePlaceholder": "For example 96.5",
+    "jeeHint": "Shows colleges with a published cutoff from last year. Indicative only."
   },
   "UniversityPage": {
     "onThisPage": "On this page",
@@ -225,7 +237,20 @@
     "noticeBody": "Fees, dates and eligibility change. Confirm the current details with the college or with a counsellor before you apply.",
     "needHelp": "Need help choosing this university?",
     "campus": "Campus",
-    "feePerYear": "Fee per year"
+    "feePerYear": "Fee per year",
+    "otherCampuses": "Other campuses",
+    "otherCampusesIntro": "{group} has more campuses. Fees, cutoffs and placements differ by campus, so each has its own page.",
+    "cutoffsTitle": "Last year's cutoff (closing rank)",
+    "cutoffLine": "{exam} {year}, {category}: rank {rank}",
+    "cutoffSource": "Source",
+    "cutoffNote": "Cutoffs change every year. Use this as a guide, not a promise.",
+    "cutoffCategory": {
+      "general": "General",
+      "obc": "OBC",
+      "sc": "SC",
+      "st": "ST",
+      "ews": "EWS"
+    }
   },
   "Compare": {
     "title": "Compare colleges",

@@ -70,10 +70,13 @@ export function FilterPanel({
   filters,
   options,
   basePath = "/universities",
+  showJeePercentile = false,
 }: {
   filters: UniversityFilters;
   options: FilterOptions;
   basePath?: string;
+  /** Only when the official candidate count is set: a percentile can't be turned into a rank without it. */
+  showJeePercentile?: boolean;
 }) {
   const t = useTranslations("Universities");
   const tc = useTranslations("Catalogue");
@@ -188,6 +191,39 @@ export function FilterPanel({
               className={`${fieldClasses} mt-1`}
             />
           </div>
+          <div>
+            <label className={labelClasses} htmlFor="filter-jeeRank">
+              {t("jeeRank")}
+            </label>
+            <input
+              id="filter-jeeRank"
+              type="text"
+              inputMode="numeric"
+              name="jeeRank"
+              defaultValue={filters.jeeRank ?? ""}
+              placeholder={t("jeeRankPlaceholder")}
+              className={`${fieldClasses} mt-1`}
+            />
+          </div>
+          {showJeePercentile && (
+            <div>
+              <label className={labelClasses} htmlFor="filter-jeePercentile">
+                {t("jeePercentile")}
+              </label>
+              <input
+                id="filter-jeePercentile"
+                type="text"
+                inputMode="decimal"
+                name="jeePercentile"
+                defaultValue={filters.jeePercentile ?? ""}
+                placeholder={t("jeePercentilePlaceholder")}
+                className={`${fieldClasses} mt-1`}
+              />
+            </div>
+          )}
+          <p className="text-xs text-gray-500 sm:col-span-2 lg:col-span-1">
+            {t("jeeHint")}
+          </p>
           <Field
             label={t("ranking")}
             name="rank"
