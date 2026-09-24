@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { paginate, type Page } from "@/lib/catalogue/university-list";
 
+import type { ExportLead } from "./lead-export";
 import { leadSearchWhere } from "./lead-search";
 import type { LeadStatus } from "./lead-status";
 
@@ -123,6 +124,83 @@ export const listLeads = cache(
     return paginate(leads, filters.page, PAGE_SIZE);
   },
 );
+
+/** The most one export holds: past this, narrow the filters. */
+export const MAX_EXPORT_ROWS = 5000;
+
+/** Everything an export needs for the leads a filter matches, newest first. */
+export async function listLeadsForExport(
+  filters: LeadFilters,
+): Promise<ExportLead[]> {
+  const rows = await db.lead.findMany({
+    where: whereFrom(filters),
+    orderBy: { createdAt: "desc" },
+    take: MAX_EXPORT_ROWS,
+    select: {
+      code: true,
+      createdAt: true,
+      name: true,
+      phone: true,
+      whatsappPhone: true,
+      email: true,
+      classQualification: true,
+      preferredCourseText: true,
+      preferredCourse: {
+        select: {
+          translations: { where: { locale: "en" }, select: { name: true } },
+        },
+      },
+      percentage: true,
+      entranceExam: true,
+      preferredCityText: true,
+      budgetMin: true,
+      budgetMax: true,
+      status: true,
+      sourceChannel: true,
+      campaign: true,
+      origin: true,
+      assignedPartner: {
+        select: {
+          name: true,
+          partnerProfile: { select: { code: true } },
+        },
+      },
+      enquiryCount: true,
+      lastEnquiredAt: true,
+      nextFollowUpAt: true,
+      lastRemark: true,
+      phoneVerified: true,
+    },
+  });
+
+  return rows.map((lead) => ({
+    code: lead.code,
+    createdAt: lead.createdAt,
+    name: lead.name,
+    phone: lead.phone,
+    whatsappPhone: lead.whatsappPhone,
+    email: lead.email,
+    classQualification: lead.classQualification,
+    course:
+      lead.preferredCourse?.translations[0]?.name ?? lead.preferredCourseText,
+    percentage: lead.percentage === null ? null : Number(lead.percentage),
+    entranceExam: lead.entranceExam,
+    city: lead.preferredCityText,
+    budgetMin: lead.budgetMin,
+    budgetMax: lead.budgetMax,
+    status: lead.status,
+    sourceChannel: lead.sourceChannel,
+    campaign: lead.campaign,
+    origin: lead.origin,
+    partnerCode: lead.assignedPartner?.partnerProfile?.code ?? null,
+    partnerName: lead.assignedPartner?.name ?? null,
+    enquiryCount: lead.enquiryCount,
+    lastEnquiredAt: lead.lastEnquiredAt,
+    nextFollowUpAt: lead.nextFollowUpAt,
+    lastRemark: lead.lastRemark,
+    phoneVerified: lead.phoneVerified,
+  }));
+}
 
 export type LeadDetail = LeadRow & {
   whatsappPhone: string | null;

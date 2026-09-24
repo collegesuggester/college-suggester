@@ -58,6 +58,7 @@
     "server-only": "^0.0.1",
     "sharp": "0.35.4",
     "tailwind-merge": "^3.6.0",
+    "write-excel-file": "4.1.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {
@@ -90,8 +91,7 @@
     "tsx": "^4.23.13",
     "typescript": "~6.0.3",
     "vite": "^8.3.0",
-    "vitest": "^5.0.0",
-    "write-excel-file": "4.1.1"
+    "vitest": "^5.0.0"
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true,

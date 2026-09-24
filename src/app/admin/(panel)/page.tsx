@@ -156,6 +156,13 @@ export default async function AdminLeadsPage({
     };
   };
 
+  // Exports what is on screen: the same search, status and partner.
+  const exportHref = `/admin/leads/export?${new URLSearchParams({
+    ...(q ? { q } : {}),
+    ...(status ? { status } : {}),
+    ...(assignee ? { assignee } : {}),
+  }).toString()}`;
+
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   return (
@@ -170,6 +177,14 @@ export default async function AdminLeadsPage({
             >
               Add a lead
             </Link>
+          )}
+          {can(user.role, "leads.import") && (
+            <a
+              href={exportHref}
+              className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Export to Excel
+            </a>
           )}
         </div>
         <p className="text-sm text-gray-600">
