@@ -127,6 +127,15 @@ describe("universities", () => {
     expect(created.archivedAt).not.toBeNull();
   });
 
+  it("rejects a placement level outside 1 to 5", async () => {
+    await expect(
+      db.university.create({ data: universityData({ placementLevel: 6 }) }),
+    ).rejects.toThrow(/universities_placement_level_range/);
+    await expect(
+      db.university.create({ data: universityData({ placementLevel: 0 }) }),
+    ).rejects.toThrow(/universities_placement_level_range/);
+  });
+
   it("rejects a PIN code that isn't 6 digits", async () => {
     await expect(
       db.university.create({ data: universityData({ pincode: "12345" }) }),
@@ -191,6 +200,39 @@ describe("university courses", () => {
         data: await courseData({ visibility: "live", archivedAt: new Date() }),
       }),
     ).rejects.toThrow(/university_courses_archived_is_hidden/);
+  });
+
+  it("rejects a highest fee below the total fee", async () => {
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({ totalFee: 2200000, totalFeeMax: 2000000 }),
+      }),
+    ).rejects.toThrow(/university_courses_fee_range_valid/);
+  });
+
+  it("rejects a starting-from fee that also has a highest fee", async () => {
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({
+          totalFee: 1600000,
+          totalFeeMax: 1800000,
+          feeIsStartingFrom: true,
+        }),
+      }),
+    ).rejects.toThrow(/university_courses_fee_range_valid/);
+  });
+
+  it("accepts a fee range and a starting-from fee", async () => {
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({ totalFee: 2200000, totalFeeMax: 2500000 }),
+      }),
+    ).resolves.toBeTruthy();
+    await expect(
+      db.universityCourse.create({
+        data: await courseData({ totalFee: 1600000, feeIsStartingFrom: true }),
+      }),
+    ).resolves.toBeTruthy();
   });
 
   it("rejects the same course twice at one university (no specialisation)", async () => {
