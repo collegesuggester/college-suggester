@@ -286,6 +286,9 @@ enum LeadActivityType {
   enquired_again
   verified_number
   duplicate_blocked
+  archived
+  restored
+  erased
 
   @@map("lead_activity_type")
 }

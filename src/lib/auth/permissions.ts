@@ -23,7 +23,7 @@ export const CAPABILITIES = [
   "leads.write",
   /** Give a lead to a partner, or move it. */
   "leads.assign",
-  /** Import a sheet of leads, or export one. */
+  /** Import, export, add, archive, erase or delete leads: admin data operations. */
   "leads.import",
   /** Universities, courses, pages, menus, homepage sections. */
   "content.write",

@@ -13,7 +13,13 @@ import { formatPhone, telHref, whatsAppHref } from "@/lib/contact";
 import { getLeadForAdmin } from "@/lib/leads/admin-leads";
 import { listAssignablePartners } from "@/lib/partners/admin-partners";
 
+import {
+  leadRemovalOptions,
+  spamDeleteBlocker,
+} from "@/lib/leads/lead-removal";
+
 import { AssignForm } from "../../assign-form";
+import { RemoveLeadPanel } from "../remove-forms";
 import { WorkLeadForm } from "./work-lead-form";
 
 const dateTime = new Intl.DateTimeFormat("en-IN", {
@@ -93,7 +99,14 @@ export default async function AdminLeadPage({
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">{lead.name}</h1>
+          <h1 className="text-xl font-bold">
+            {lead.name}
+            {lead.archived && (
+              <span className="ms-3 align-middle text-sm font-medium text-gray-500">
+                {lead.anonymised ? "Erased" : "Archived"}
+              </span>
+            )}
+          </h1>
           <p className="mt-0.5 text-sm text-gray-500">
             {lead.code} · added {dateTime.format(lead.createdAt)}
             {lead.enquiryCount > 1 && (
@@ -244,6 +257,18 @@ export default async function AdminLeadPage({
               </div>
             )}
           </Panel>
+
+          {can(user.role, "leads.import") && (
+            <Panel title="Remove this lead">
+              <RemoveLeadPanel
+                code={lead.code}
+                archived={lead.archived}
+                anonymised={lead.anonymised}
+                canDeleteAsSpam={leadRemovalOptions(lead).deleteAsSpam}
+                spamBlocker={spamDeleteBlocker(lead)}
+              />
+            </Panel>
+          )}
 
           {/* DPDP evidence: the exact words this student agreed to. */}
           <Panel title="Consent">

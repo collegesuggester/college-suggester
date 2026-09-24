@@ -200,3 +200,84 @@ describe("lead history", () => {
     expect(await db.leadActivity.count({ where: { leadId: lead.id } })).toBe(0);
   });
 });
+
+describe("removing leads", () => {
+  it("records archiving, restoring and erasing in the history", async () => {
+    const lead = await createLead();
+    for (const type of ["archived", "restored", "erased"] as const) {
+      await db.leadActivity.create({ data: { leadId: lead.id, type } });
+    }
+    expect(await db.leadActivity.count({ where: { leadId: lead.id } })).toBe(3);
+  });
+
+  it("has consent wording for leads an admin adds or imports", async () => {
+    const text = await db.consentText.findFirst({
+      where: { purpose: "admin_import", locale: "en", isCurrent: true },
+    });
+    expect(text?.text).toMatch(/agreed to be contacted/);
+  });
+
+  it("refuses to delete a partner who holds a lead", async () => {
+    const partner = await db.user.create({
+      data: {
+        role: "partner",
+        name: "Holding Partner",
+        email: `holding-${Date.now()}@example.test`,
+        passwordHash: "not-a-real-hash",
+      },
+    });
+    await createLead({ assignedPartnerId: partner.id });
+    await expect(db.user.delete({ where: { id: partner.id } })).rejects.toThrow(
+      /Foreign key constraint/i,
+    );
+    await db.lead.deleteMany({ where: { assignedPartnerId: partner.id } });
+    await db.user.delete({ where: { id: partner.id } });
+  });
+});
+
+describe("lead imports", () => {
+  async function importData(overrides: Record<string, unknown> = {}) {
+    const user = await db.user.create({
+      data: {
+        role: "admin",
+        name: "Import Admin",
+        email: `leadimport-${Date.now()}-${Math.random()}@example.test`,
+        passwordHash: "not-a-real-hash",
+      },
+    });
+    return {
+      fileName: "sheet.xlsx",
+      headers: ["Name", "Phone"],
+      rows: [["Asha", "9876543210"]],
+      mapping: {},
+      options: {},
+      summary: {},
+      createdById: user.id,
+      ...overrides,
+    };
+  }
+
+  afterAll(async () => {
+    await db.leadImport.deleteMany({
+      where: { createdBy: { email: { startsWith: "leadimport-" } } },
+    });
+    await db.user.deleteMany({
+      where: { email: { startsWith: "leadimport-" } },
+    });
+  });
+
+  it("rejects an import marked applied without the time it was applied", async () => {
+    await expect(
+      db.leadImport.create({ data: await importData({ status: "applied" }) }),
+    ).rejects.toThrow(/lead_imports_applied_has_time/);
+  });
+
+  it("accepts an applied import with its time, and a fresh one as previewed", async () => {
+    const applied = await db.leadImport.create({
+      data: await importData({ status: "applied", appliedAt: new Date() }),
+    });
+    expect(applied.status).toBe("applied");
+    const fresh = await db.leadImport.create({ data: await importData() });
+    expect(fresh.status).toBe("previewed");
+  });
+});

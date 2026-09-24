@@ -26,6 +26,8 @@ export type LeadFilters = {
   q: string;
   status: LeadStatus | null;
   assignee: AssigneeFilter | null;
+  /** The archived leads instead of the working list. */
+  archived?: boolean;
   page: number;
 };
 
@@ -52,7 +54,9 @@ const PAGE_SIZE = 25;
 const MAX_ROWS = 1000;
 
 function whereFrom(filters: LeadFilters): Prisma.LeadWhereInput {
-  const where: Prisma.LeadWhereInput = { archivedAt: null };
+  const where: Prisma.LeadWhereInput = {
+    archivedAt: filters.archived ? { not: null } : null,
+  };
 
   if (filters.status) where.status = filters.status;
 
@@ -203,6 +207,10 @@ export async function listLeadsForExport(
 }
 
 export type LeadDetail = LeadRow & {
+  archived: boolean;
+  anonymised: boolean;
+  /** A partner holds it now or has held it: it can then never be deleted. */
+  everAssigned: boolean;
   whatsappPhone: string | null;
   email: string | null;
   classQualification: string | null;
@@ -272,6 +280,10 @@ export const getLeadForAdmin = cache(
         utmMedium: true,
         referrer: true,
         consentAt: true,
+        archivedAt: true,
+        anonymisedAt: true,
+        assignedPartnerId: true,
+        _count: { select: { assignments: true } },
         preferredCourseText: true,
         preferredCourse: {
           select: {
@@ -321,6 +333,10 @@ export const getLeadForAdmin = cache(
         : null;
 
     return {
+      archived: lead.archivedAt !== null,
+      anonymised: lead.anonymisedAt !== null,
+      everAssigned:
+        lead.assignedPartnerId !== null || lead._count.assignments > 0,
       code: lead.code,
       name: lead.name,
       phone: lead.phone,
