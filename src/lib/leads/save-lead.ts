@@ -24,6 +24,8 @@ export type LeadInput = {
   classQualification: string | null;
   courseText: string | null;
   cityText: string | null;
+  /** The catalogue state the city is in, when the sheet named one we know. */
+  stateId?: string | null;
   entranceExam: string | null;
   percentage: number | null;
   budget: { min: number | null; max: number | null } | null;
@@ -154,6 +156,7 @@ export async function saveLead(
       classQualification: input.classQualification,
       preferredCourseId: courseId,
       preferredCourseText: input.courseText,
+      preferredStateId: input.stateId ?? null,
       preferredCityText: input.cityText,
       percentage: input.percentage,
       entranceExam: input.entranceExam,

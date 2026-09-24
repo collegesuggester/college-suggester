@@ -179,6 +179,14 @@ export default async function AdminLeadsPage({
             </Link>
           )}
           {can(user.role, "leads.import") && (
+            <Link
+              href="/admin/leads/import"
+              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            >
+              Import leads
+            </Link>
+          )}
+          {can(user.role, "leads.import") && (
             <a
               href={exportHref}
               className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
