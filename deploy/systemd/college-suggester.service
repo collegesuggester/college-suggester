@@ -1,0 +1,32 @@
+# The website. Install as /etc/systemd/system/college-suggester.service, then:
+#   systemctl daemon-reload && systemctl enable --now college-suggester
+# For staging, copy to college-suggester-staging.service and change the
+# Description, WorkingDirectory, EnvironmentFile and PORT.
+[Unit]
+Description=College Suggester website
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/srv/college-suggester/current
+EnvironmentFile=/etc/college-suggester/production.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+
+# The site needs to read its own folder and write uploads, nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/college-suggester
+MemoryMax=1200M
+
+[Install]
+WantedBy=multi-user.target

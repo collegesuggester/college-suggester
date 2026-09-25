@@ -74,14 +74,15 @@ describe("seeded menus", () => {
       "/courses",
       "/compare",
       "/college-finder",
+      "/admission",
       "/plans",
     ]);
   });
 
-  it("still hides the links whose pages are not built yet", async () => {
+  it("shows the Admission page now that it is built", async () => {
     const visible = await readMenu("header", "en");
-    expect(buildMenuTree(visible, "en").map((link) => link.href)).not.toContain(
-      "/admission-2026",
+    expect(buildMenuTree(visible, "en").map((link) => link.href)).toContain(
+      "/admission",
     );
   });
 
@@ -98,7 +99,10 @@ describe("seeded menus", () => {
 
   it("keeps the legal pages out of the footer until the client writes them", async () => {
     const important = await readMenu("footer_important", "en");
-    expect(buildMenuTree(important, "en")).toEqual([]);
+    // Only the built Admission page is there; About and the legal pages wait.
+    expect(buildMenuTree(important, "en").map((link) => link.href)).toEqual([
+      "/admission",
+    ]);
   });
 
   it("keeps the rest of the menu ready for the admin to switch on", async () => {
@@ -109,7 +113,7 @@ describe("seeded menus", () => {
       "/courses",
       "/compare",
       "/college-finder",
-      "/admission-2026",
+      "/admission",
       "/plans",
     ]);
   });
@@ -126,7 +130,7 @@ describe("seeded menus", () => {
     ]);
     expect(
       buildMenuTree(columns[1] ?? [], "en").map((link) => link.href),
-    ).toEqual(["/about", "/admission-2026", "/privacy-policy", "/terms"]);
+    ).toEqual(["/about", "/admission", "/privacy-policy", "/terms"]);
   });
 
   it("gives a Hindi visitor Hindi labels", async () => {

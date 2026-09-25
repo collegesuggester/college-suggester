@@ -5,6 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { UniversityDetailView } from "@/components/catalogue/university-detail";
 import { EnquirySection } from "@/components/leads/enquiry-section";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteConfig } from "@/config/site";
+import { breadcrumbLd, faqLd, universityLd } from "@/lib/seo/json-ld";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { universityPath } from "@/lib/catalogue/university-paths";
@@ -57,9 +60,38 @@ export default async function UniversityPage({
   }
 
   const t = await getTranslations("UniversityPage");
+  const base = siteConfig.url.replace(/\/$/, "");
+  const here = `${base}${localizedPath(locale, `/universities/${slug}`)}`;
 
   return (
     <>
+      <JsonLd
+        data={universityLd({
+          name: university.name,
+          url: here,
+          websiteUrl: university.websiteUrl,
+          city: university.city,
+          state: university.state,
+          address: university.address,
+          description: university.overviewShort,
+          logoUrl: null,
+          foundingYear: university.establishedYear,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          {
+            name: siteConfig.name,
+            url: `${base}${localizedPath(locale, "/")}`,
+          },
+          {
+            name: t("universitiesCrumb"),
+            url: `${base}${localizedPath(locale, "/universities")}`,
+          },
+          { name: university.name, url: here },
+        ])}
+      />
+      <JsonLd data={faqLd(university.faqs)} />
       <UniversityDetailView university={university} />
 
       {/* The inline enquiry form, with this college as its source (UNI-04). */}

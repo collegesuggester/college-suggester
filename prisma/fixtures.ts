@@ -462,6 +462,12 @@ const TEST_STAFF = [
     password: "test-admin-password",
   },
   {
+    email: "super@example.test",
+    name: "Test Super Admin",
+    role: "super_admin",
+    password: "test-super-password",
+  },
+  {
     email: "editor@example.test",
     name: "Test Editor",
     role: "content_editor",

@@ -1,0 +1,122 @@
+name: Deploy
+
+# main -> production, develop -> staging. Builds here (the 1 vCPU server never
+# runs a build), ships one archive over SSH, and the server's release.sh
+# migrates the database, switches to the new release and checks it answers
+# (rolling back on its own if it does not). See deploy/README.md.
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to deploy this branch"
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false # never stop a deploy half-way
+
+env:
+  HUSKY: 0
+
+jobs:
+  target:
+    name: Choose the target
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.pick.outputs.name }}
+    steps:
+      - id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.target }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            echo "name=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=staging" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build the release
+    needs: target
+    runs-on: ubuntu-latest
+    # The GitHub environment holds this target's variables and secrets, and
+    # (for production) the required reviewer.
+    environment: ${{ needs.target.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # NEXT_PUBLIC_* values are baked into the browser code at build time, so
+      # they come from the environment's variables, not the server's env file.
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      - name: Assemble the archive
+        run: |
+          set -euo pipefail
+          PRISMA_VERSION="$(node -p "require('./package.json').dependencies.prisma.replace(/^[^0-9]*/, '')")"
+          DOTENV_VERSION="$(node -p "require('./package.json').dependencies.dotenv.replace(/^[^0-9]*/, '')")"
+
+          mkdir release
+          cp -r .next/standalone/. release/
+
+          # The migration tool (the Prisma CLI) is not part of the running
+          # site, so it is installed beside it for `migrate deploy` only.
+          mkdir migrator
+          (cd migrator && npm init -y >/dev/null && npm install --no-audit --no-fund "prisma@${PRISMA_VERSION}" "dotenv@${DOTENV_VERSION}")
+          cp -rn migrator/node_modules/. release/node_modules/
+
+          cp -r prisma prisma7.config.ts release/
+          cp -r deploy release/deploy
+          tar -czf release.tar.gz -C release .
+          ls -lh release.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 7
+
+  deploy:
+    name: Deploy to ${{ needs.target.outputs.name }}
+    needs: [target, build]
+    runs-on: ubuntu-latest
+    environment: ${{ needs.target.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: deploy/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Ship it
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ needs.target.outputs.name }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # A pinned host key: never "accept whatever answers".
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SSH="ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes"
+
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            release.tar.gz deploy/scripts/release.sh \
+            "$DEPLOY_USER@$HOST:/tmp/"
+          $SSH "$DEPLOY_USER@$HOST" \
+            "bash /tmp/release.sh /tmp/release.tar.gz $TARGET && rm -f /tmp/release.sh"

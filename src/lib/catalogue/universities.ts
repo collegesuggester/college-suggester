@@ -436,6 +436,19 @@ export const searchUniversities = cache(
   },
 );
 
+/** The colleges the client picked for the homepage, in their order. */
+export const getHomepageUniversities = cache(
+  async (locale: string): Promise<UniversityCard[]> => {
+    const rows = await db.university.findMany({
+      where: { visibility: "live", showOnHomepage: true },
+      orderBy: [{ homepageSort: "asc" }, { name: "asc" }],
+      take: 6,
+      select: cardSelect,
+    });
+    return rows.map((row) => toCard(row, locale, null));
+  },
+);
+
 export type FilterOption = { value: string; label: string };
 
 export type FilterOptions = {

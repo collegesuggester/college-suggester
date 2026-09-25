@@ -4,6 +4,11 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { MobileStickyBar } from "@/components/layout/mobile-sticky-bar";
+import {
+  TrackingNoscript,
+  TrackingScripts,
+} from "@/components/tracking/tracking-scripts";
+import { TrackingEvents } from "@/components/tracking/tracking-events";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/config/site";
@@ -39,6 +44,23 @@ export async function generateMetadata({
     metadataBase: new URL(siteConfig.url),
     title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
     description: t("description"),
+    // Link previews (WhatsApp, Facebook, LinkedIn) and Twitter/X cards.
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      locale,
+      title: siteConfig.name,
+      description: t("description"),
+    },
+    twitter: {
+      card: "summary",
+      title: siteConfig.name,
+      description: t("description"),
+    },
+    // A staging site is never indexed (it is also behind a password).
+    ...(process.env.SITE_NOINDEX === "1"
+      ? { robots: { index: false, follow: false } }
+      : {}),
   };
 }
 
@@ -56,6 +78,9 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fontVariables} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-surface">
+        <TrackingNoscript />
+        <TrackingScripts />
+        <TrackingEvents />
         <NextIntlClientProvider>
           {/* First stop for keyboard and screen-reader users (WCAG 2.4.1). */}
           <a

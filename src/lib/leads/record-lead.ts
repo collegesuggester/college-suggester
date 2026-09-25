@@ -64,6 +64,7 @@ function enquiryPayload(values: LeadFormValues): Prisma.InputJsonValue {
     budget: values.budget,
     entranceExam: values.entranceExam,
     universitySlug: values.universitySlug,
+    landingSlug: values.landingSlug,
     planSlug: values.planSlug,
   };
 }
@@ -74,7 +75,7 @@ export async function recordLead(
 ): Promise<RecordedLead> {
   const consentTextId = await currentConsentText(values.locale);
 
-  const [course, state, plan] = await Promise.all([
+  const [course, state, plan, landing] = await Promise.all([
     values.courseSlug
       ? db.course.findUnique({
           where: { slug: values.courseSlug },
@@ -90,6 +91,12 @@ export async function recordLead(
     values.planSlug
       ? db.plan.findUnique({
           where: { slug: values.planSlug },
+          select: { id: true },
+        })
+      : null,
+    values.landingSlug
+      ? db.landingPage.findUnique({
+          where: { slug: values.landingSlug },
           select: { id: true },
         })
       : null,
@@ -137,7 +144,14 @@ export async function recordLead(
       });
 
       await tx.leadEnquiry.create({
-        data: enquiryData(existing.id, values, attribution, plan?.id, now),
+        data: enquiryData(
+          existing.id,
+          values,
+          attribution,
+          plan?.id,
+          landing?.id,
+          now,
+        ),
       });
 
       return {
@@ -183,7 +197,14 @@ export async function recordLead(
     });
 
     await tx.leadEnquiry.create({
-      data: enquiryData(lead.id, values, attribution, plan?.id, now),
+      data: enquiryData(
+        lead.id,
+        values,
+        attribution,
+        plan?.id,
+        landing?.id,
+        now,
+      ),
     });
 
     return { code: lead.code, isNew: true, enquiryCount: 1 };
@@ -195,6 +216,7 @@ function enquiryData(
   values: LeadFormValues,
   attribution: Attribution,
   planId: string | undefined,
+  landingPageId: string | undefined,
   now: Date,
 ): Prisma.LeadEnquiryUncheckedCreateInput {
   return {
@@ -213,5 +235,6 @@ function enquiryData(
     referrer: attribution.referrer,
     locale: values.locale,
     planId: planId ?? null,
+    landingPageId: landingPageId ?? null,
   };
 }

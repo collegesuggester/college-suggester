@@ -1,0 +1,156 @@
+# Deployment: Hostinger KVM 1 (Ubuntu 24.04)
+
+Everything needed to run the site on one server, with the steps in order.
+Nothing here has been run on a real server yet: the KVM 1 is bought when the
+client is ready. Rehearse the whole list on the staging site first.
+
+```
+Visitor → Cloudflare (DNS, CDN, WAF, Turnstile) → Nginx (TLS) → Next.js (127.0.0.1:3000)
+                                                              ↘ PostgreSQL (localhost)
+Uploads: /var/lib/college-suggester/uploads      Backups: nightly → Cloudflare R2
+```
+
+| File                                       | What it is                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `scripts/harden-server.sh`                 | One-time server setup: deploy user, SSH keys only, firewall, fail2ban, updates, swap, PostgreSQL tuning |
+| `nginx/college-suggester.conf`             | The site: HTTPS, www → apex, caching, security headers, form rate limit                                 |
+| `nginx/college-suggester-staging.conf`     | Staging on a subdomain: password + never indexed                                                        |
+| `nginx/college-suggester-proxy.conf`       | Shared proxy settings (copied to `/etc/nginx/snippets/`)                                                |
+| `systemd/college-suggester.service`        | Runs the site; restarts it if it stops                                                                  |
+| `systemd/college-suggester-backup.*`       | Nightly backup timer                                                                                    |
+| `scripts/release.sh`                       | On the server: migrate, switch release, health check, roll back on failure                              |
+| `scripts/rollback.sh`                      | Put the previous release back                                                                           |
+| `scripts/backup.sh` / `scripts/restore.sh` | Nightly backup; restore (into a scratch database by default)                                            |
+| `env.production.example`                   | The server's settings file (never committed with real values)                                           |
+| `../.github/workflows/deploy.yml`          | Builds in GitHub, ships over SSH: `main` → production, `develop` → staging                              |
+
+## 1. Before you start (the client provides)
+
+- The KVM 1 (Ubuntu 24.04 LTS) and its IP address.
+- The domain, with DNS on Cloudflare, and a Cloudflare account for R2 (backups).
+- Turnstile keys, a Resend account for email (or another provider: one file, `src/lib/notifications/email.ts`).
+- Real contact numbers and the legal texts (they go in the admin panel, not here).
+
+## 2. Set the server up (once)
+
+1. On your own computer make an SSH key: `ssh-keygen -t ed25519 -C "college-suggester-deploy"`. The `.pub` file is public; the other stays secret.
+2. Log in to the server as root, copy `deploy/scripts/harden-server.sh` there, and run:
+   `DEPLOY_PUBLIC_KEY="<the .pub line>" bash harden-server.sh`
+3. **In a second window**, check `ssh deploy@SERVER` works with your key **before** closing the first window. Root and password logins are now off.
+4. Create the database (as the `postgres` user):
+   ```
+   sudo -u postgres psql -c "CREATE ROLE college_suggester LOGIN PASSWORD 'LONG_RANDOM_PASSWORD';"
+   sudo -u postgres psql -c "CREATE DATABASE college_suggester OWNER college_suggester;"
+   ```
+   Use letters and digits in the password (it goes into a URL).
+5. Put the settings in place: copy `env.production.example` to `/etc/college-suggester/production.env`, fill it in, then
+   `chown root:deploy /etc/college-suggester/production.env && chmod 640 /etc/college-suggester/production.env`.
+6. Install Nginx and the service:
+   ```
+   cp deploy/nginx/college-suggester.conf /etc/nginx/sites-available/college-suggester
+   cp deploy/nginx/college-suggester-proxy.conf /etc/nginx/snippets/
+   ln -s /etc/nginx/sites-available/college-suggester /etc/nginx/sites-enabled/
+   cp deploy/systemd/college-suggester.service /etc/systemd/system/
+   ```
+   Replace `EXAMPLE.IN` in the Nginx file with the real domain. Get the certificate first with `certbot certonly --nginx -d DOMAIN -d www.DOMAIN`, then `nginx -t && systemctl reload nginx`.
+   Cloudflare's IP list for the `real-ip` snippet: https://www.cloudflare.com/ips/
+7. In Cloudflare: proxy the domain (orange cloud), SSL mode **Full (strict)**, turn on Bot Fight Mode.
+
+## 3. Staging (client testing)
+
+Repeat step 6 with the `-staging` files (port 3001, its own database `college_suggester_staging`, its own
+`/etc/college-suggester/staging.env` with `SITE_NOINDEX=1` and `NEXT_PUBLIC_SITE_URL=https://staging.DOMAIN`), and
+`htpasswd -c /etc/nginx/.htpasswd-staging client`. Copy the systemd unit to `college-suggester-staging.service` and change
+its port, folder and env file. The client tests here before anything goes to production.
+
+## 4. GitHub (once)
+
+Create two **environments** (Settings → Environments): `staging` and `production` (add yourself as a required reviewer on
+`production`, so nothing goes live without a second look). In each, set:
+
+| Kind     | Name                 | Value                                                |
+| -------- | -------------------- | ---------------------------------------------------- |
+| Variable | `SITE_URL`           | `https://DOMAIN` (staging: `https://staging.DOMAIN`) |
+| Variable | `TURNSTILE_SITE_KEY` | the public Turnstile key                             |
+| Secret   | `DEPLOY_HOST`        | the server's IP address or name                      |
+| Secret   | `DEPLOY_USER`        | `deploy`                                             |
+| Secret   | `DEPLOY_SSH_KEY`     | the **private** key from step 1                      |
+| Secret   | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 SERVER`            |
+
+## 5. Prepare the database (once), then the first deploy
+
+The first release is checked by opening the site, and the site needs its starting data. So the database is prepared
+first, from your own computer (a checkout of this repository) through a tunnel, which also means the server needs no
+build tools:
+
+```
+# window 1: open the tunnel and leave it running
+ssh -L 5433:localhost:5432 deploy@SERVER
+
+# window 2, in the project folder (DATABASE_URL points at the tunnel)
+export DATABASE_URL="postgresql://college_suggester:PASSWORD@localhost:5433/college_suggester?schema=public"
+npm run db:deploy                        # creates every table
+NODE_ENV=production npm run db:seed      # languages, states, courses, exams, plans, menus, settings (no starter universities)
+npm run admin:create -- --email owner@DOMAIN --name "Owner" --role super_admin   # the first account; prints the password once
+```
+
+Then push to `develop` (staging) or `main` (production), or run the **Deploy** workflow by hand. The server migrates
+the database (nothing to do the first time), switches to the new release, restarts the site and checks `/en` answers.
+If it does not answer it puts the previous release back by itself and the job fails.
+
+Check the site in a browser, sign in to `/admin`, fill Settings, then load the client's universities
+(University Data Template import).
+
+## 6. Every day after
+
+- **Deploy**: merge to `main`. **Roll back**: `bash /srv/college-suggester/current/deploy/scripts/rollback.sh production`.
+  Database changes are written to be additive, so the previous release still runs on the newer database.
+- **Logs**: `journalctl -u college-suggester -f`.
+- **Updates**: Ubuntu security updates install themselves. Look at the server monthly (`apt list --upgradable`).
+- **Disk and memory**: `df -h`, `free -h`. The swap file and `MemoryMax` in the service keep one busy hour from taking the site down.
+- **Uptime**: add the domain to a free monitor (UptimeRobot or Better Stack) that emails the client.
+
+## 7. Backups (set up before launch)
+
+1. Cloudflare R2: create a bucket `college-suggester-backups` and an API token limited to it.
+2. As the deploy user: `rclone config` → new remote called `r2` (type S3, provider Cloudflare).
+3. Create `/etc/college-suggester/backup.env` (mode 600) from the comments at the top of `scripts/backup.sh`.
+4. Enable the timer:
+   ```
+   cp deploy/systemd/college-suggester-backup.* /etc/systemd/system/
+   systemctl daemon-reload && systemctl enable --now college-suggester-backup.timer
+   ```
+5. Run it once by hand (`systemctl start college-suggester-backup`) and check the files appear in R2.
+6. Keep Hostinger's weekly snapshots on as a second, separate safety net.
+
+## 8. Restore runbook (rehearse once before launch)
+
+A backup you have never restored is a hope, not a backup. Do this on a quiet day and write down how long it took.
+
+**Rehearsal (touches nothing live):**
+
+1. Download the newest `db-….dump` and `uploads-….tar.gz` from R2 (`rclone copy r2:college-suggester-backups/database/ .`).
+2. `bash deploy/scripts/restore.sh db-….dump uploads-….tar.gz` restores into `college_suggester_restore` and
+   `/var/lib/college-suggester/uploads-restored`, and prints row counts for leads, universities and partners.
+3. Compare the counts with the live site. Open a few restored images. Drop the scratch database when done.
+
+**A real disaster (data lost or corrupted):**
+
+1. Stop the site: `sudo systemctl stop college-suggester` (visitors see Cloudflare's error page, not broken data).
+2. `TARGET_DB=college_suggester bash deploy/scripts/restore.sh <dump> <uploads>` and type `RESTORE` when asked.
+3. Copy the restored uploads over `/var/lib/college-suggester/uploads`.
+4. Start the site, sign in, check the newest lead and a university page.
+5. Leads received after the last backup (up to a day) are lost: tell the client the time of the backup used.
+
+## 9. Before launch: checklist
+
+- [ ] Staging tested and signed off by the client
+- [ ] Legal pages (Terms, Privacy, Refund, Contact) written and published; footer links visible
+- [ ] Contact numbers, WhatsApp and email set in Settings; test the Call and WhatsApp buttons on a phone
+- [ ] Tracking IDs set; events seen in GA4 DebugView (`lead_submit`, `call_click`, `whatsapp_click`)
+- [ ] `robots.txt` and `sitemap.xml` open on the real domain; Search Console verified and the sitemap submitted
+- [ ] A test lead reaches the admin inbox and the alert email arrives
+- [ ] Turnstile keys set; a bot-like burst of enquiries is refused
+- [ ] Backup ran and a restore was rehearsed
+- [ ] `SITE_NOINDEX` is **not** set on production
+- [ ] Lighthouse mobile ≥ 90 on the homepage, a university page and the college list
