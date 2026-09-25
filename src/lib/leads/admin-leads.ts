@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { paginate, type Page } from "@/lib/catalogue/university-list";
 
+import type { ExportLead } from "./lead-export";
 import { leadSearchWhere } from "./lead-search";
 import type { LeadStatus } from "./lead-status";
 
@@ -25,6 +26,8 @@ export type LeadFilters = {
   q: string;
   status: LeadStatus | null;
   assignee: AssigneeFilter | null;
+  /** The archived leads instead of the working list. */
+  archived?: boolean;
   page: number;
 };
 
@@ -51,7 +54,9 @@ const PAGE_SIZE = 25;
 const MAX_ROWS = 1000;
 
 function whereFrom(filters: LeadFilters): Prisma.LeadWhereInput {
-  const where: Prisma.LeadWhereInput = { archivedAt: null };
+  const where: Prisma.LeadWhereInput = {
+    archivedAt: filters.archived ? { not: null } : null,
+  };
 
   if (filters.status) where.status = filters.status;
 
@@ -124,7 +129,88 @@ export const listLeads = cache(
   },
 );
 
+/** The most one export holds: past this, narrow the filters. */
+export const MAX_EXPORT_ROWS = 5000;
+
+/** Everything an export needs for the leads a filter matches, newest first. */
+export async function listLeadsForExport(
+  filters: LeadFilters,
+): Promise<ExportLead[]> {
+  const rows = await db.lead.findMany({
+    where: whereFrom(filters),
+    orderBy: { createdAt: "desc" },
+    take: MAX_EXPORT_ROWS,
+    select: {
+      code: true,
+      createdAt: true,
+      name: true,
+      phone: true,
+      whatsappPhone: true,
+      email: true,
+      classQualification: true,
+      preferredCourseText: true,
+      preferredCourse: {
+        select: {
+          translations: { where: { locale: "en" }, select: { name: true } },
+        },
+      },
+      percentage: true,
+      entranceExam: true,
+      preferredCityText: true,
+      budgetMin: true,
+      budgetMax: true,
+      status: true,
+      sourceChannel: true,
+      campaign: true,
+      origin: true,
+      assignedPartner: {
+        select: {
+          name: true,
+          partnerProfile: { select: { code: true } },
+        },
+      },
+      enquiryCount: true,
+      lastEnquiredAt: true,
+      nextFollowUpAt: true,
+      lastRemark: true,
+      phoneVerified: true,
+    },
+  });
+
+  return rows.map((lead) => ({
+    code: lead.code,
+    createdAt: lead.createdAt,
+    name: lead.name,
+    phone: lead.phone,
+    whatsappPhone: lead.whatsappPhone,
+    email: lead.email,
+    classQualification: lead.classQualification,
+    course:
+      lead.preferredCourse?.translations[0]?.name ?? lead.preferredCourseText,
+    percentage: lead.percentage === null ? null : Number(lead.percentage),
+    entranceExam: lead.entranceExam,
+    city: lead.preferredCityText,
+    budgetMin: lead.budgetMin,
+    budgetMax: lead.budgetMax,
+    status: lead.status,
+    sourceChannel: lead.sourceChannel,
+    campaign: lead.campaign,
+    origin: lead.origin,
+    partnerCode: lead.assignedPartner?.partnerProfile?.code ?? null,
+    partnerName: lead.assignedPartner?.name ?? null,
+    enquiryCount: lead.enquiryCount,
+    lastEnquiredAt: lead.lastEnquiredAt,
+    nextFollowUpAt: lead.nextFollowUpAt,
+    lastRemark: lead.lastRemark,
+    phoneVerified: lead.phoneVerified,
+  }));
+}
+
 export type LeadDetail = LeadRow & {
+  archived: boolean;
+  anonymised: boolean;
+  /** A partner holds it now or has held it: it can then never be deleted. */
+  everAssigned: boolean;
   whatsappPhone: string | null;
   email: string | null;
   classQualification: string | null;
@@ -194,6 +280,10 @@ export const getLeadForAdmin = cache(
         utmMedium: true,
         referrer: true,
         consentAt: true,
+        archivedAt: true,
+        anonymisedAt: true,
+        assignedPartnerId: true,
+        _count: { select: { assignments: true } },
         preferredCourseText: true,
         preferredCourse: {
           select: {
@@ -243,6 +333,10 @@ export const getLeadForAdmin = cache(
         : null;
 
     return {
+      archived: lead.archivedAt !== null,
+      anonymised: lead.anonymisedAt !== null,
+      everAssigned:
+        lead.assignedPartnerId !== null || lead._count.assignments > 0,
       code: lead.code,
       name: lead.name,
       phone: lead.phone,

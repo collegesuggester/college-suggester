@@ -169,7 +169,14 @@ export const getPartnerByCode = cache(async (code: string) => {
           status: true,
           lastLoginAt: true,
           mustChangePassword: true,
-          _count: { select: { assignedLeads: true, contactEvents: true } },
+          _count: {
+            select: {
+              assignedLeads: true,
+              addedLeads: true,
+              leadAssignments: true,
+              contactEvents: true,
+            },
+          },
         },
       },
     },

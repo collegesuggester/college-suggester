@@ -286,6 +286,9 @@ enum LeadActivityType {
   enquired_again
   verified_number
   duplicate_blocked
+  archived
+  restored
+  erased
 
   @@map("lead_activity_type")
 }
@@ -1273,6 +1276,7 @@ model User {
   assignmentsMade      LeadAssignment[]     @relation("AssignmentAssignedBy")
   contactEvents        LeadContactEvent[]
   catalogueImports     CatalogueImport[]
+  leadImports          LeadImport[]         @relation("LeadImportCreatedBy")
 
   @@index([role, status])
   @@map("users")
@@ -1431,6 +1435,41 @@ enum CatalogueImportStatus {
 /// One upload of the University Data Template (ADM-02). The preview is kept,
 /// so Confirm applies exactly what was shown — and every bulk change to the
 /// catalogue stays on record: who, when, which file, what it did.
+enum LeadImportStatus {
+  previewed
+  applied
+  discarded
+
+  @@map("lead_import_status")
+}
+
+/// One uploaded sheet of outside leads (LEAD-08). The raw rows are kept, so the
+/// admin can change the column matching and see the preview again without
+/// uploading twice; Confirm re-checks them and saves all of them or none.
+model LeadImport {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  fileName    String           @map("file_name")
+  status      LeadImportStatus @default(previewed)
+  /// The sheet's header row, as text
+  headers     Json
+  /// The data rows, as text (never more than 5,000)
+  rows        Json
+  /// field -> column index chosen for it
+  mapping     Json
+  /// Default source and campaign, and the partners the new leads go to
+  options     Json
+  /// Counts, filled when applied: shown in the history
+  summary     Json
+  createdById String           @map("created_by") @db.Uuid
+  appliedAt   DateTime?        @map("applied_at") @db.Timestamptz(6)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  createdBy User @relation("LeadImportCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@map("lead_imports")
+}
+
 model CatalogueImport {
   id          String                @id @default(uuid(7)) @db.Uuid
   fileName    String                @map("file_name")

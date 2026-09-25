@@ -58,7 +58,10 @@ export default async function AdminPanelLayout({
             College Suggester
           </Link>
 
-          <nav aria-label="Admin sections" className="flex items-center gap-1">
+          <nav
+            aria-label="Admin sections"
+            className="flex flex-wrap items-center gap-1"
+          >
             {links.map((link) => (
               <Link
                 key={link.href}

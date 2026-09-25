@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   // Files read at run time that the build can't see through imports.
   outputFileTracingIncludes: {
+    "/admin/leads/import/template": [
+      "./docs/templates/College_Suggester_Lead_Import_Template.xlsx",
+    ],
     "/admin/universities/import/template": [
       "./docs/templates/College_Suggester_University_Data_Template.xlsx",
     ],

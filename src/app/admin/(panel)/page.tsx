@@ -23,6 +23,7 @@ import {
 } from "@/lib/partners/admin-partners";
 
 import { AssignForm } from "./assign-form";
+import { BulkRemoveForm } from "./leads/remove-forms";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -116,6 +117,7 @@ export default async function AdminLeadsPage({
   const searchKind = classifyLeadQuery(q).kind;
   const status = isLeadStatus(query.status) ? query.status : null;
   const assignee = parseAssignee(query.assignee);
+  const archivedView = query.archived === "1";
   const page = Number.parseInt(String(query.page ?? "1"), 10);
 
   const canAssign = can(user.role, "leads.assign");
@@ -125,6 +127,7 @@ export default async function AdminLeadsPage({
         q,
         status,
         assignee,
+        archived: archivedView,
         page: Number.isFinite(page) ? page : 1,
       }),
       countLeadsByStatus(),
@@ -151,17 +154,63 @@ export default async function AdminLeadsPage({
         ...(q ? { q } : {}),
         ...(nextStatus ? { status: nextStatus } : {}),
         ...(assignee ? { assignee } : {}),
+        ...(archivedView ? { archived: "1" } : {}),
         ...(changes.page && changes.page > 1 ? { page: changes.page } : {}),
       },
     };
   };
+
+  // Exports what is on screen: the same search, status and partner.
+  const exportHref = `/admin/leads/export?${new URLSearchParams({
+    ...(q ? { q } : {}),
+    ...(status ? { status } : {}),
+    ...(assignee ? { assignee } : {}),
+  }).toString()}`;
 
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-xl font-bold">Leads</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-bold">Leads</h1>
+          {can(user.role, "leads.import") && (
+            <Link
+              href="/admin/leads/new"
+              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            >
+              Add a lead
+            </Link>
+          )}
+          {can(user.role, "leads.import") && (
+            <Link
+              href="/admin/leads/import"
+              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            >
+              Import leads
+            </Link>
+          )}
+          {can(user.role, "leads.import") && (
+            <Link
+              href={
+                archivedView
+                  ? "/admin"
+                  : { pathname: "/admin", query: { archived: "1" } }
+              }
+              className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              {archivedView ? "Back to the inbox" : "Archived"}
+            </Link>
+          )}
+          {can(user.role, "leads.import") && (
+            <a
+              href={exportHref}
+              className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Export to Excel
+            </a>
+          )}
+        </div>
         <p className="text-sm text-gray-600">
           {leads.total} shown · {total} in total
           {unassigned > 0 && (
@@ -266,9 +315,14 @@ export default async function AdminLeadsPage({
         </div>
       ) : (
         <>
-          {canAssign && (
+          {canAssign && !archivedView && (
             <div className="mt-4 rounded-lg border border-gray-200 bg-white p-3">
               <AssignForm formId="bulk-assign" partners={assignable} compact />
+            </div>
+          )}
+          {canAssign && can(user.role, "leads.import") && (
+            <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3">
+              <BulkRemoveForm archivedView={archivedView} />
             </div>
           )}
 
