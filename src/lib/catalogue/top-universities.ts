@@ -22,6 +22,18 @@ export type TopUniversity = {
   /** Null = the client gave no rating for this campus. */
   placementLevel: number | null;
   feeNotes?: string;
+  /**
+   * Facts read from the university's own website, each with the page it came
+   * from. Applied only to fields still empty, so nothing an admin typed is
+   * overwritten.
+   */
+  details?: {
+    address?: string;
+    pincode?: string;
+    naacGrade?: "a_plus_plus" | "a_plus" | "a";
+    approvals?: string[];
+    sourceUrls: string[];
+  };
   /** The brand shared with sister campuses (each campus stays its own university). */
   group?: string;
   /** Other names this university may already have in the catalogue. */

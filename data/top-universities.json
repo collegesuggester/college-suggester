@@ -1,5 +1,5 @@
 {
-  "$comment": "The client's Top-20 private / deemed universities list (collegeList_Requirement.xlsx), B.Tech CSE. The client's own advice: approximate, do not publish as-is. Everything here loads HIDDEN with no verified date and no source, so nothing goes live until the team checks it against the university's official 2026-27 notice (ADM-10). Fees are in rupees; feeIsStartingFrom is a Rs 16 L+ style figure. order is the client's list order (used for the Popular universities order, not shown as a rank). matchNames are names the same university may already have in the catalogue, so it is updated, not duplicated. Entry 19 (BMS University / BMSCE) is left out until the client says which institution they mean.",
+  "$comment": "The client's Top-20 private / deemed universities list (collegeList_Requirement.xlsx), B.Tech CSE. The client's own advice: approximate, do not publish as-is. Everything here loads HIDDEN with no verified date and no source, so nothing goes live until the team checks it against the university's official 2026-27 notice (ADM-10). Fees are in rupees; feeIsStartingFrom is a Rs 16 L+ style figure. order is the client's list order (used for the Popular universities order, not shown as a rank). matchNames are names the same university may already have in the catalogue, so it is updated, not duplicated. Entry 19 is BMS University (bmsuniversity.ac.in), as the client named it. \"details\" holds only facts read from the university's own website, with the page they came from; fees and eligibility are still the client's approximate figures.",
   "course": "btech-cse",
   "universities": [
     {
@@ -16,7 +16,15 @@
       "eligibility": "75% in PCM, plus minimum marks in each subject.",
       "exams": ["bitsat"],
       "placementLevel": 5,
-      "matchNames": ["BITS Pilani"]
+      "matchNames": ["BITS Pilani"],
+      "details": {
+        "address": "Vidya Vihar, Pilani, Rajasthan",
+        "pincode": "333031",
+        "approvals": [
+          "UGC: Deemed to be University (Sec. 3 of the UGC Act, 1956)"
+        ],
+        "sourceUrls": ["https://www.bits-pilani.ac.in/pilani/"]
+      }
     },
     {
       "order": 2,
@@ -48,7 +56,12 @@
       "eligibility": "Usually 60% in PCM, plus subject criteria.",
       "exams": ["viteee"],
       "placementLevel": 5,
-      "matchNames": ["Vellore Institute of Technology"]
+      "matchNames": ["Vellore Institute of Technology"],
+      "details": {
+        "naacGrade": "a_plus_plus",
+        "approvals": ["UGC", "AICTE"],
+        "sourceUrls": ["https://vit.ac.in"]
+      }
     },
     {
       "order": 4,
@@ -297,6 +310,23 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["university-own-test", "kcet", "jee-main"],
       "placementLevel": 4,
+      "matchNames": []
+    },
+    {
+      "order": 19,
+      "name": "BMS University",
+      "shortName": "BMSU",
+      "type": "Private University",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "website": "https://bmsuniversity.ac.in",
+      "feeMin": 1000000,
+      "feeMax": 1500000,
+      "minPercent": null,
+      "eligibility": "PCM criteria: minimum to be confirmed.",
+      "exams": ["kcet", "comedk"],
+      "placementLevel": 4,
+      "feeNotes": "Client's figure for the BMS group (Rs 10-15 L): confirm it is for BMS University, not BMS College of Engineering.",
       "matchNames": []
     },
     {
