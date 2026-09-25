@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { AdmissionNotice } from "@/components/catalogue/admission-notice";
 import { UniversityCard } from "@/components/catalogue/university-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
@@ -124,6 +125,7 @@ async function PopularUniversities({ locale }: { locale: string }) {
           </li>
         ))}
       </ul>
+      <AdmissionNotice className="mt-4 text-xs text-gray-500" />
       <p className="mt-6">
         <Link
           href="/universities"

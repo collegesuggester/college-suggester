@@ -74,6 +74,11 @@ export function formatCourseFee(course: {
   );
 }
 
+/** The admission cycle written the way colleges write it: 2026 → "2026-27". */
+export function admissionCycle(year: number): string {
+  return `${year}-${String((year + 1) % 100).padStart(2, "0")}`;
+}
+
 /** Salary packages are quoted in lakh per annum: "₹12.5 LPA". */
 export function formatPackage(lpa: number | null | undefined): string | null {
   if (typeof lpa !== "number" || !Number.isFinite(lpa) || lpa <= 0) return null;

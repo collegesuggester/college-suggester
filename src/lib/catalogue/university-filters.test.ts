@@ -7,6 +7,7 @@ import {
   filtersHref,
   filtersToQuery,
   hasActiveFilters,
+  MARKS_BAND_UPPER,
   MAX_QUERY_LENGTH,
   parseFilters,
   toDbValue,
@@ -23,7 +24,7 @@ describe("parseFilters", () => {
         city: "bhubaneswar",
         course: "btech-cse",
         type: "private",
-        fee: "1l-3l",
+        fee: "12l-16l",
         rank: "top-100",
         placement: "80",
         hostel: "yes",
@@ -37,7 +38,9 @@ describe("parseFilters", () => {
       city: "bhubaneswar",
       course: "btech-cse",
       type: "private",
-      fee: "1l-3l",
+      fee: "12l-16l",
+      marksBand: null,
+      jee: null,
       region: null,
       route: null,
       marks: null,
@@ -269,8 +272,47 @@ describe("JEE rank and percentile filters", () => {
   });
 });
 
-describe("the without-JEE-Main route", () => {
-  it("is an allowed admission route", () => {
-    expect(parseFilters({ route: "no-jee" }).route).toBe("no-jee");
+describe("the client's bands", () => {
+  it("reads the budget, 12th % and JEE percentile bands", () => {
+    const filters = parseFilters({
+      fee: "16l-20l",
+      marksBand: "75-90",
+      jee: "85-95",
+      region: "odisha",
+      route: "merit",
+    });
+    expect(filters).toMatchObject({
+      fee: "16l-20l",
+      marksBand: "75-90",
+      jee: "85-95",
+      region: "odisha",
+      route: "merit",
+    });
+    expect(filtersToQuery(filters)).toEqual({
+      fee: "16l-20l",
+      marksBand: "75-90",
+      jee: "85-95",
+      region: "odisha",
+      route: "merit",
+    });
+    expect(activeFilterCount(filters)).toBe(5);
+  });
+
+  it("ignores a band the client did not list", () => {
+    const filters = parseFilters({
+      fee: "1l-3l", // a finer band, only for the enquiry form
+      marksBand: "50-60",
+      jee: "top",
+      route: "no-jee",
+    });
+    expect(filters.fee).toBeNull();
+    expect(filters.marksBand).toBeNull();
+    expect(filters.jee).toBeNull();
+    expect(filters.route).toBeNull();
+  });
+
+  it("has an upper bound for every 12th % band, ending at 100", () => {
+    expect(MARKS_BAND_UPPER["lt-60"]).toBeLessThan(60);
+    expect(MARKS_BAND_UPPER["90-plus"]).toBe(100);
   });
 });

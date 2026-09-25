@@ -1,12 +1,22 @@
 /**
- * The two regions the client's filter names that a single state can't express.
- * ("Karnataka", "Odisha", "UP"… are already the State filter.)
+ * The client's "Location" filter: Delhi NCR, UP, Bihar, Rajasthan, Karnataka,
+ * Odisha and South India. Two of them (Delhi NCR, South India) are more than
+ * one state, so a region is a set of states, plus, for Delhi NCR, the cities
+ * around Delhi that sit in other states.
  *
  * Pure, so the lists are unit-tested. A region is a set of states, plus — for
  * Delhi NCR — the cities around Delhi that sit in other states.
  */
 
-export const REGIONS = ["delhi-ncr", "south-india"] as const;
+export const REGIONS = [
+  "delhi-ncr",
+  "uttar-pradesh",
+  "bihar",
+  "rajasthan",
+  "karnataka",
+  "odisha",
+  "south-india",
+] as const;
 export type Region = (typeof REGIONS)[number];
 
 type RegionRule = { stateSlugs: string[]; citySlugs: string[] };
@@ -24,6 +34,11 @@ export const REGION_RULES: Record<Region, RegionRule> = {
       "meerut",
     ],
   },
+  "uttar-pradesh": { stateSlugs: ["uttar-pradesh"], citySlugs: [] },
+  bihar: { stateSlugs: ["bihar"], citySlugs: [] },
+  rajasthan: { stateSlugs: ["rajasthan"], citySlugs: [] },
+  karnataka: { stateSlugs: ["karnataka"], citySlugs: [] },
+  odisha: { stateSlugs: ["odisha"], citySlugs: [] },
   "south-india": {
     stateSlugs: [
       "andhra-pradesh",

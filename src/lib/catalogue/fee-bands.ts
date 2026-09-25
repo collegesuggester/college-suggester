@@ -40,6 +40,33 @@ const RANGES: Record<FeeBand, FeeRange> = {
   "above-20l": { min: 20 * LAKH, max: null },
 };
 
+/**
+ * The budget filter on the college list, in the client's five bands. (The
+ * enquiry form keeps the finer bands above: a student asking about a diploma
+ * needs "under ₹1 L", a B.Tech search doesn't.)
+ */
+export const SEARCH_BUDGETS = [
+  "under-8l",
+  "8l-12l",
+  "12l-16l",
+  "16l-20l",
+  "above-20l",
+] as const;
+
+export type SearchBudget = (typeof SEARCH_BUDGETS)[number];
+
+const SEARCH_RANGES: Record<SearchBudget, FeeRange> = {
+  "under-8l": { min: null, max: 8 * LAKH },
+  "8l-12l": RANGES["8l-12l"],
+  "12l-16l": RANGES["12l-16l"],
+  "16l-20l": RANGES["16l-20l"],
+  "above-20l": RANGES["above-20l"],
+};
+
+export function searchBudgetRange(budget: SearchBudget): FeeRange {
+  return SEARCH_RANGES[budget];
+}
+
 export function isFeeBand(value: unknown): value is FeeBand {
   return typeof value === "string" && FEE_BANDS.includes(value as FeeBand);
 }

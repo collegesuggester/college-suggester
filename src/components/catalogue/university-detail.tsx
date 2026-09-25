@@ -12,6 +12,7 @@ import {
 import { universityCoursePath } from "@/lib/catalogue/course-pages";
 import type { UniversityDetail } from "@/lib/catalogue/universities";
 
+import { AdmissionNotice } from "./admission-notice";
 import { CourseOffering } from "./course-offering";
 import { Facts, facts } from "./facts";
 
@@ -259,6 +260,7 @@ export async function UniversityDetailView({
 
         {university.courses.length > 0 && (
           <Section id="courses" title={t("coursesAndFees")}>
+            <AdmissionNotice className="mb-3 text-sm text-gray-600" />
             <ul className="grid gap-4">
               {university.courses.map((course) => (
                 <li key={`${course.courseSlug}-${course.specialisation}`}>
