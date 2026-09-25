@@ -90,6 +90,8 @@ export type UniversityCard = {
   feeOpenEnded: boolean;
   minPercent: number | null;
   admissionStatus: AdmissionStatusFilter | null;
+  /** The exams its live courses admit through, by name ("KIITEE", "JEE Main"). */
+  admissionExams: string[];
   /** How likely the visitor's JEE rank is to be enough; null without a rank or a cutoff. */
   jeeChance: Chance | null;
   /** What the "Suitable for" line is worked out from. */
@@ -163,7 +165,9 @@ const cardSelect = {
       minPercentGeneral: true,
       isPopular: true,
       exams: {
-        select: { entranceExam: { select: { slug: true, kind: true } } },
+        select: {
+          entranceExam: { select: { slug: true, kind: true, name: true } },
+        },
       },
       cutoffs: { select: cutoffSelect },
       course: {
@@ -246,6 +250,13 @@ function toCard(
               cutoffs: course.cutoffs.map(toCutoffRow),
             })),
           ),
+    admissionExams: [
+      ...new Set(
+        row.courses.flatMap((course) =>
+          course.exams.map((link) => link.entranceExam.name),
+        ),
+      ),
+    ],
     suitableFor: suitableFor({
       minPercent: percents.length > 0 ? Math.min(...percents) : null,
       exams: row.courses.flatMap((course) =>

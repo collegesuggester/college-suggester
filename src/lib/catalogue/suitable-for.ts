@@ -1,8 +1,9 @@
 /**
- * The "Suitable for" line on a college card. It is worked out from figures
- * the college already publishes — the lowest minimum percentage and the
- * entrance exams — never written by hand and never guessed: a college with no
- * stated minimum gets no marks line, and one with no exams gets no exam line.
+ * The "Suitable for" line on a college card, in the client's words
+ * ("JEE Main / Direct university entrance"). It is worked out from figures the
+ * college already publishes — the lowest minimum percentage and the entrance
+ * exams — never written by hand and never guessed: a college with no stated
+ * minimum gets no marks line, and one with no exams gets no route line.
  * Pure, so the rules are unit-tested.
  */
 
@@ -13,8 +14,9 @@ export type SuitableExam = {
 
 export type SuitableTag =
   | { key: "marks"; percent: number }
-  | { key: "noJee" }
+  | { key: "jee" }
   | { key: "ownExam" }
+  | { key: "counselling" }
   | { key: "merit" };
 
 export function suitableFor(input: {
@@ -27,17 +29,11 @@ export function suitableFor(input: {
     tags.push({ key: "marks", percent: input.minPercent });
   }
 
-  if (input.exams.length > 0) {
-    const needsJee = input.exams.every((exam) => exam.slug === "jee-main");
-    const alsoOtherRoute = input.exams.some((exam) => exam.slug !== "jee-main");
-    if (!needsJee && alsoOtherRoute) tags.push({ key: "noJee" });
-    if (input.exams.some((exam) => exam.kind === "university")) {
-      tags.push({ key: "ownExam" });
-    }
-    if (input.exams.some((exam) => exam.kind === "merit")) {
-      tags.push({ key: "merit" });
-    }
-  }
+  const has = (test: (exam: SuitableExam) => boolean) => input.exams.some(test);
+  if (has((exam) => exam.slug === "jee-main")) tags.push({ key: "jee" });
+  if (has((exam) => exam.kind === "university")) tags.push({ key: "ownExam" });
+  if (has((exam) => exam.kind === "state")) tags.push({ key: "counselling" });
+  if (has((exam) => exam.kind === "merit")) tags.push({ key: "merit" });
 
   return tags;
 }

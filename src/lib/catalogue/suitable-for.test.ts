@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { suitableFor } from "./suitable-for";
 
 const jee = { slug: "jee-main", kind: "national" as const };
-const own = { slug: "bitsat", kind: "university" as const };
+const own = { slug: "kiitee", kind: "university" as const };
 const merit = { slug: "merit-based", kind: "merit" as const };
+const state = { slug: "kcet", kind: "state" as const };
 
 describe("suitableFor", () => {
   it("says nothing when the college has published nothing", () => {
@@ -17,14 +18,22 @@ describe("suitableFor", () => {
     ]);
   });
 
-  it("does not say JEE Main isn't needed when it is the only route", () => {
-    expect(suitableFor({ minPercent: null, exams: [jee] })).toEqual([]);
+  it("names each route the college accepts", () => {
+    expect(suitableFor({ minPercent: null, exams: [jee] })).toEqual([
+      { key: "jee" },
+    ]);
+    expect(suitableFor({ minPercent: null, exams: [own] })).toEqual([
+      { key: "ownExam" },
+    ]);
+    expect(suitableFor({ minPercent: null, exams: [state] })).toEqual([
+      { key: "counselling" },
+    ]);
   });
 
-  it("notes another route beside JEE Main, the college's own exam and merit", () => {
-    expect(suitableFor({ minPercent: 50, exams: [jee, own, merit] })).toEqual([
+  it("lists every route in a fixed order, after the marks", () => {
+    expect(suitableFor({ minPercent: 50, exams: [merit, own, jee] })).toEqual([
       { key: "marks", percent: 50 },
-      { key: "noJee" },
+      { key: "jee" },
       { key: "ownExam" },
       { key: "merit" },
     ]);

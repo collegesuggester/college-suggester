@@ -127,8 +127,9 @@
     "suitableFor": "Suitable for",
     "suitable": {
       "marks": "{percent}%+ in Class 12",
-      "noJee": "Can be joined without JEE Main",
-      "ownExam": "Has its own entrance exam",
+      "jee": "JEE Main",
+      "ownExam": "Direct university entrance",
+      "counselling": "State counselling",
       "merit": "Merit-based entry"
     },
     "placementStars": "{stars} out of 5 stars",
@@ -139,6 +140,16 @@
     "jeeChance": {
       "likely": "Likely with your rank",
       "possible": "Possible with your rank"
+    },
+    "admissionVia": "Admission",
+    "checkEligibility": "Check Eligibility",
+    "getCounselling": "Get Counselling",
+    "placementName": {
+      "1": "Basic",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very Good",
+      "5": "Excellent"
     }
   },
   "Universities": {

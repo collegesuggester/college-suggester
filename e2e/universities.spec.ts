@@ -23,6 +23,29 @@ test.describe("University search", () => {
     ).toBeVisible();
   });
 
+  test("each college is a card with the client's lines and two buttons", async ({
+    page,
+  }) => {
+    await page.goto("/universities?state=odisha");
+    const card = page.getByRole("article").filter({ hasText: SAMPLE.name });
+
+    // Where, what, how much, how to get in.
+    await expect(card.getByText("Popular courses")).toBeVisible();
+    await expect(card.getByText("Approx. fee")).toBeVisible();
+    await expect(card.getByText(/Admission:/)).toBeVisible();
+
+    // Two actions, in the client's words; the name links to the page.
+    await expect(
+      card.getByRole("link", { name: "Check Eligibility" }),
+    ).toHaveAttribute("href", /#courses$/);
+    await expect(
+      card.getByRole("link", { name: "Get Counselling" }),
+    ).toHaveAttribute("href", /#enquire$/);
+    await expect(card.getByRole("link", { name: "View Details" })).toHaveCount(
+      0,
+    );
+  });
+
   test("filters by state through the address bar (SRCH-06)", async ({
     page,
   }) => {

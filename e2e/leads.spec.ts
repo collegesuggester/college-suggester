@@ -155,7 +155,7 @@ test.describe("Enquiry from a university page", () => {
     page,
   }) => {
     await page.goto("/universities");
-    await page.getByRole("link", { name: "Ask a Counsellor" }).first().click();
+    await page.getByRole("link", { name: "Get Counselling" }).first().click();
 
     await expect(page).toHaveURL(/\/universities\/test-.*#enquire/);
   });

@@ -105,6 +105,13 @@ export function UniversityCard({ university }: { university: CardData }) {
         </p>
       )}
 
+      {university.admissionExams.length > 0 && (
+        <p className="text-sm">
+          <span className="text-gray-500">{t("admissionVia")}: </span>
+          {university.admissionExams.join(", ")}
+        </p>
+      )}
+
       {university.suitableFor.length > 0 && (
         <p className="text-sm">
           <span className="text-gray-500">{t("suitableFor")}: </span>
@@ -136,6 +143,9 @@ export function UniversityCard({ university }: { university: CardData }) {
           >
             {"★".repeat(stars)}
             <span className="text-gray-300">{"★".repeat(5 - stars)}</span>
+          </span>{" "}
+          <span className="font-medium text-ink">
+            {t(`placementName.${stars as 1 | 2 | 3 | 4 | 5}`)}
           </span>
         </p>
       )}
@@ -178,23 +188,18 @@ export function UniversityCard({ university }: { university: CardData }) {
        * the college already attached to it.
        */}
       <div className="flex flex-wrap gap-2">
+        {/* Eligibility is stated per course, on the college's page. */}
         <Link
-          href={`/universities/${university.slug}`}
-          className={buttonVariants({ variant: "primary" })}
-        >
-          {t("viewDetails")}
-        </Link>
-        <Link
-          href={`/universities/${university.slug}#enquire`}
+          href={`/universities/${university.slug}#courses`}
           className={buttonVariants({ variant: "outline" })}
         >
-          {t("askCounsellor")}
+          {t("checkEligibility")}
         </Link>
         <Link
           href={`/universities/${university.slug}#enquire`}
           className={buttonVariants({ variant: "cta" })}
         >
-          {t("getAdmissionHelp")}
+          {t("getCounselling")}
         </Link>
       </div>
     </article>
