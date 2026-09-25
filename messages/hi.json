@@ -127,8 +127,9 @@
     "suitableFor": "किनके लिए सही",
     "suitable": {
       "marks": "12वीं में {percent}%+",
-      "noJee": "JEE Main के बिना भी प्रवेश संभव",
-      "ownExam": "अपनी प्रवेश परीक्षा",
+      "jee": "JEE Main",
+      "ownExam": "विश्वविद्यालय की सीधी प्रवेश परीक्षा",
+      "counselling": "राज्य काउंसलिंग",
       "merit": "मेरिट पर प्रवेश"
     },
     "placementStars": "5 में से {stars} स्टार",
@@ -139,6 +140,16 @@
     "jeeChance": {
       "likely": "आपकी रैंक पर संभावना अधिक",
       "possible": "आपकी रैंक पर संभव"
+    },
+    "admissionVia": "प्रवेश",
+    "checkEligibility": "पात्रता जांचें",
+    "getCounselling": "काउंसलिंग पाएं",
+    "placementName": {
+      "1": "सामान्य",
+      "2": "ठीक-ठाक",
+      "3": "अच्छा",
+      "4": "बहुत अच्छा",
+      "5": "उत्कृष्ट"
     }
   },
   "Universities": {

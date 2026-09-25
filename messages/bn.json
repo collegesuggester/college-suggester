@@ -127,8 +127,9 @@
     "suitableFor": "যাদের জন্য উপযুক্ত",
     "suitable": {
       "marks": "১২তম শ্রেণিতে {percent}%+",
-      "noJee": "JEE Main ছাড়াও ভর্তি সম্ভব",
-      "ownExam": "নিজস্ব ভর্তি পরীক্ষা",
+      "jee": "JEE Main",
+      "ownExam": "বিশ্ববিদ্যালয়ের নিজস্ব ভর্তি পরীক্ষা",
+      "counselling": "রাজ্য কাউন্সেলিং",
       "merit": "মেধার ভিত্তিতে ভর্তি"
     },
     "placementStars": "৫টির মধ্যে {stars} স্টার",
@@ -139,6 +140,16 @@
     "jeeChance": {
       "likely": "আপনার র‍্যাঙ্কে সম্ভাবনা বেশি",
       "possible": "আপনার র‍্যাঙ্কে সম্ভব"
+    },
+    "admissionVia": "ভর্তি",
+    "checkEligibility": "যোগ্যতা দেখুন",
+    "getCounselling": "কাউন্সেলিং নিন",
+    "placementName": {
+      "1": "সাধারণ",
+      "2": "মোটামুটি",
+      "3": "ভালো",
+      "4": "খুব ভালো",
+      "5": "চমৎকার"
     }
   },
   "Universities": {
