@@ -78,7 +78,7 @@ export function RemoveLeadPanel({
             htmlFor="archive-reason"
             className="block text-sm font-medium text-gray-700"
           >
-            Archive: hide from the inbox and the partner. Nothing is lost.
+            Archive: hide it from the inbox. Nothing is lost.
           </label>
           <input
             id="archive-reason"
