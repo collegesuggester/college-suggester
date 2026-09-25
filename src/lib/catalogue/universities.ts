@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { readVariants, type StoredVariants } from "@/lib/media/image-rules";
 import { slugify } from "@/lib/slug";
 
-import { feeRange } from "./fee-bands";
+import { searchBudgetRange } from "./fee-bands";
 import { formatLocation, localizedName } from "./format";
 import {
   type AdmissionStatusFilter,
@@ -25,6 +25,7 @@ import {
   percentileToRank,
 } from "./cutoffs";
 import { REGION_RULES } from "./regions";
+import { MARKS_BAND_UPPER } from "./university-filters";
 import { suitableFor, type SuitableTag } from "./suitable-for";
 import { paginate, type Page, sortUniversities } from "./university-list";
 
@@ -324,7 +325,7 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
   }
 
   if (filters.fee) {
-    const { min, max } = feeRange(filters.fee);
+    const { min, max } = searchBudgetRange(filters.fee);
     and.push({
       courses: {
         some: {
@@ -359,13 +360,11 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
     const exam: Prisma.EntranceExamWhereInput =
       filters.route === "jee-main"
         ? { slug: "jee-main" }
-        : filters.route === "no-jee"
-          ? { slug: { not: "jee-main" } }
-          : filters.route === "university-exam"
-            ? { kind: "university" }
-            : filters.route === "merit"
-              ? { kind: "merit" }
-              : { kind: "state" }; // counselling: state exams and their counselling
+        : filters.route === "university-exam"
+          ? { kind: "university" }
+          : filters.route === "merit"
+            ? { kind: "merit" }
+            : { kind: "state" }; // counselling: state exams and their counselling
     and.push({
       courses: {
         some: { visibility: "live", exams: { some: { entranceExam: exam } } },
@@ -373,13 +372,33 @@ function whereFrom(filters: UniversityFilters): Prisma.UniversityWhereInput {
     });
   }
 
-  // "My 12th %": a course with no stated minimum is never matched (no guessing).
-  if (filters.marks !== null) {
+  // "JEE percentile" as a band. Without cutoffs for every college, a band can
+  // only say which colleges are worth a look: those that take JEE Main, or, for
+  // a student who did not qualify, those with another way in. Exact ranks and
+  // percentiles (with published cutoffs) are handled after the query.
+  if (filters.jee) {
+    const exam: Prisma.EntranceExamWhereInput =
+      filters.jee === "not-qualified"
+        ? { slug: { not: "jee-main" } }
+        : { slug: "jee-main" };
+    and.push({
+      courses: {
+        some: { visibility: "live", exams: { some: { entranceExam: exam } } },
+      },
+    });
+  }
+
+  // "My 12th %": a course with no stated minimum is never matched (no
+  // guessing). A band stands for the top of the band, i.e. "may be eligible".
+  const marks =
+    filters.marks ??
+    (filters.marksBand ? MARKS_BAND_UPPER[filters.marksBand] : null);
+  if (marks !== null) {
     and.push({
       courses: {
         some: {
           visibility: "live",
-          minPercentGeneral: { not: null, lte: filters.marks },
+          minPercentGeneral: { not: null, lte: marks },
         },
       },
     });

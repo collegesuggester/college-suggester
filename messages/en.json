@@ -150,7 +150,9 @@
       "3": "Good",
       "4": "Very Good",
       "5": "Excellent"
-    }
+    },
+    "approxNotice": "Fees and eligibility are approximate and subject to the {cycle} university notification. Always confirm with the college.",
+    "approxEligibility": "Approx. eligibility"
   },
   "Universities": {
     "title": "Universities & colleges",
@@ -172,17 +174,21 @@
     "ranking": "NIRF ranking",
     "placement": "Placement",
     "hostelFilter": "Hostel",
-    "region": "Region",
+    "region": "Location",
     "route": "Admission route",
     "marks": "My 12th %",
     "marksPlaceholder": "For example 72",
     "regionOption": {
       "delhi-ncr": "Delhi NCR",
-      "south-india": "South India"
+      "south-india": "South India",
+      "uttar-pradesh": "Uttar Pradesh",
+      "bihar": "Bihar",
+      "rajasthan": "Rajasthan",
+      "karnataka": "Karnataka",
+      "odisha": "Odisha"
     },
     "routeOption": {
       "jee-main": "JEE Main",
-      "no-jee": "Without JEE Main",
       "university-exam": "University exam",
       "merit": "Merit (12th marks)",
       "counselling": "State counselling"
@@ -204,7 +210,8 @@
       "8l-12l": "₹8 L – ₹12 L",
       "12l-16l": "₹12 L – ₹16 L",
       "16l-20l": "₹16 L – ₹20 L",
-      "above-20l": "Above ₹20 L"
+      "above-20l": "Above ₹20 L",
+      "under-8l": "Under ₹8 L"
     },
     "rankBand": {
       "top-100": "NIRF top 100",
@@ -231,7 +238,22 @@
     "jeeRankPlaceholder": "For example 45000",
     "jeePercentile": "My JEE Main percentile",
     "jeePercentilePlaceholder": "For example 96.5",
-    "jeeHint": "Shows colleges with a published cutoff from last year. Indicative only."
+    "jeeHint": "Shows colleges with a published cutoff from last year. Indicative only.",
+    "marksBandLabel": "12th % band",
+    "jeeBandLabel": "JEE Main percentile",
+    "marksBand": {
+      "lt-60": "Below 60%",
+      "60-75": "60% – 75%",
+      "75-90": "75% – 90%",
+      "90-plus": "90% and above"
+    },
+    "jeeBand": {
+      "not-qualified": "Not qualified",
+      "under-70": "Below 70",
+      "70-85": "70 – 85",
+      "85-95": "85 – 95",
+      "95-plus": "95 and above"
+    }
   },
   "UniversityPage": {
     "onThisPage": "On this page",

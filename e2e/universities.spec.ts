@@ -213,3 +213,77 @@ test.describe("Catalogue in other languages", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("The client's filters", () => {
+  test("offer exactly the client's bands and locations, and the notice", async ({
+    page,
+  }) => {
+    await page.goto("/universities");
+    const options = async (label: string) =>
+      (
+        await page
+          .getByLabel(label, { exact: true })
+          .locator("option")
+          .allTextContents()
+      ).slice(1);
+
+    expect(await options("Total fee")).toEqual([
+      "Under ₹8 L",
+      "₹8 L – ₹12 L",
+      "₹12 L – ₹16 L",
+      "₹16 L – ₹20 L",
+      "Above ₹20 L",
+    ]);
+    expect(await options("12th % band")).toEqual([
+      "Below 60%",
+      "60% – 75%",
+      "75% – 90%",
+      "90% and above",
+    ]);
+    expect(await options("JEE Main percentile")).toEqual([
+      "Not qualified",
+      "Below 70",
+      "70 – 85",
+      "85 – 95",
+      "95 and above",
+    ]);
+    expect(await options("Location")).toEqual([
+      "Delhi NCR",
+      "Uttar Pradesh",
+      "Bihar",
+      "Rajasthan",
+      "Karnataka",
+      "Odisha",
+      "South India",
+    ]);
+    expect(await options("Admission route")).toEqual([
+      "JEE Main",
+      "University exam",
+      "Merit (12th marks)",
+      "State counselling",
+    ]);
+
+    // Fees and eligibility are marked approximate, with the cycle.
+    await expect(
+      page
+        .getByText(
+          /approximate and subject to the \d{4}-\d{2} university notification/,
+        )
+        .first(),
+    ).toBeVisible();
+  });
+
+  test("a location narrows the list, and a budget band that fits keeps the college", async ({
+    page,
+  }) => {
+    await page.goto("/universities?region=odisha");
+    await expect(page.getByRole("link", { name: SAMPLE.name })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Test Global University" }),
+    ).toHaveCount(0);
+
+    // A band the sample college's fees don't reach leaves it out.
+    await page.goto("/universities?region=odisha&fee=above-20l");
+    await expect(page.getByRole("link", { name: SAMPLE.name })).toHaveCount(0);
+  });
+});

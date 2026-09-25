@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  admissionCycle,
   formatFee,
   formatFeeRange,
   formatLocation,
@@ -123,5 +124,13 @@ describe("formatLocation", () => {
     expect(formatLocation("Bhubaneswar", null)).toBe("Bhubaneswar");
     expect(formatLocation("", "Odisha")).toBe("Odisha");
     expect(formatLocation(null, null)).toBe("");
+  });
+});
+
+describe("admissionCycle", () => {
+  it("writes the cycle the way colleges do", () => {
+    expect(admissionCycle(2026)).toBe("2026-27");
+    expect(admissionCycle(2029)).toBe("2029-30");
+    expect(admissionCycle(2099)).toBe("2099-00");
   });
 });

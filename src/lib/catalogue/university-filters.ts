@@ -9,7 +9,12 @@
  * Pure — no database, no request objects — so the rules are unit-tested.
  */
 
-import { FEE_BANDS, type FeeBand } from "./fee-bands";
+import {
+  FEE_BANDS,
+  type FeeBand,
+  SEARCH_BUDGETS,
+  type SearchBudget,
+} from "./fee-bands";
 import { REGIONS, type Region } from "./regions";
 
 // The fee filter and the lead form's budget question share one set of bands.
@@ -18,9 +23,28 @@ export { FEE_BANDS, type FeeBand };
 export const RANK_BANDS = ["top-100", "top-200", "ranked"] as const;
 export const PLACEMENT_BANDS = ["70", "80", "90"] as const;
 /** How a student gets in: the client's "Admission" filter. */
+/** The client's "12th %" bands, and the top of each (used as "may be eligible"). */
+export const MARKS_BANDS = ["lt-60", "60-75", "75-90", "90-plus"] as const;
+export type MarksBand = (typeof MARKS_BANDS)[number];
+export const MARKS_BAND_UPPER: Record<MarksBand, number> = {
+  "lt-60": 59.99,
+  "60-75": 75,
+  "75-90": 90,
+  "90-plus": 100,
+};
+
+/** The client's "JEE percentile" bands. */
+export const JEE_BANDS = [
+  "not-qualified",
+  "under-70",
+  "70-85",
+  "85-95",
+  "95-plus",
+] as const;
+export type JeeBand = (typeof JEE_BANDS)[number];
+
 export const ROUTES = [
   "jee-main",
-  "no-jee",
   "university-exam",
   "merit",
   "counselling",
@@ -63,7 +87,11 @@ export type UniversityFilters = {
   city: string | null;
   course: string | null;
   type: UniversityTypeFilter | null;
-  fee: FeeBand | null;
+  fee: SearchBudget | null;
+  /** "My 12th %" as one of the client's bands; an exact figure below wins. */
+  marksBand: MarksBand | null;
+  /** "JEE percentile" as a band: colleges that accept JEE Main (or, for not qualified, another route). */
+  jee: JeeBand | null;
   region: Region | null;
   route: Route | null;
   /** "My 12th %": colleges whose stated minimum is at or below it. */
@@ -87,6 +115,8 @@ export const EMPTY_FILTERS: UniversityFilters = {
   course: null,
   type: null,
   fee: null,
+  marksBand: null,
+  jee: null,
   region: null,
   route: null,
   marks: null,
@@ -158,7 +188,9 @@ export function parseFilters(params: RawSearchParams): UniversityFilters {
     city: slug(params.city),
     course: slug(params.course),
     type: oneOf(params.type, UNIVERSITY_TYPES),
-    fee: oneOf(params.fee, FEE_BANDS),
+    fee: oneOf(params.fee, SEARCH_BUDGETS),
+    marksBand: oneOf(params.marksBand, MARKS_BANDS),
+    jee: oneOf(params.jee, JEE_BANDS),
     region: oneOf(params.region, REGIONS),
     route: oneOf(params.route, ROUTES),
     marks: marks(params.marks),
@@ -188,6 +220,8 @@ export function filtersToQuery(
   if (filters.course) query.course = filters.course;
   if (filters.type) query.type = filters.type;
   if (filters.fee) query.fee = filters.fee;
+  if (filters.marksBand) query.marksBand = filters.marksBand;
+  if (filters.jee) query.jee = filters.jee;
   if (filters.region) query.region = filters.region;
   if (filters.route) query.route = filters.route;
   if (filters.marks !== null) query.marks = String(filters.marks);
@@ -235,6 +269,8 @@ const NARROWING_KEYS = [
   "course",
   "type",
   "fee",
+  "marksBand",
+  "jee",
   "region",
   "route",
   "marks",

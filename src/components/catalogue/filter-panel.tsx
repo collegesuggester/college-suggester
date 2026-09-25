@@ -3,11 +3,13 @@ import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { FilterOptions } from "@/lib/catalogue/universities";
+import { SEARCH_BUDGETS } from "@/lib/catalogue/fee-bands";
 import { REGIONS } from "@/lib/catalogue/regions";
 import {
   ADMISSION_STATUSES,
   activeFilterCount,
-  FEE_BANDS,
+  JEE_BANDS,
+  MARKS_BANDS,
   HOSTEL_CHOICES,
   PLACEMENT_BANDS,
   RANK_BANDS,
@@ -161,7 +163,21 @@ export function FilterPanel({
             name="fee"
             value={filters.fee}
             anyLabel={t("any")}
-            options={band(FEE_BANDS, (value) => t(`feeBand.${value}`))}
+            options={band(SEARCH_BUDGETS, (value) => t(`feeBand.${value}`))}
+          />
+          <Field
+            label={t("marksBandLabel")}
+            name="marksBand"
+            value={filters.marksBand}
+            anyLabel={t("any")}
+            options={band(MARKS_BANDS, (value) => t(`marksBand.${value}`))}
+          />
+          <Field
+            label={t("jeeBandLabel")}
+            name="jee"
+            value={filters.jee}
+            anyLabel={t("any")}
+            options={band(JEE_BANDS, (value) => t(`jeeBand.${value}`))}
           />
           <Field
             label={t("region")}

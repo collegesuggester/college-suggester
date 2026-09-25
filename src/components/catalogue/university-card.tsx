@@ -160,7 +160,7 @@ export function UniversityCard({ university }: { university: CardData }) {
           )}
           {eligibility && (
             <div>
-              <dt className="text-gray-500">{t("eligibility")}</dt>
+              <dt className="text-gray-500">{t("approxEligibility")}</dt>
               <dd className="font-medium text-ink">
                 {t("eligibilityPercent", { percent: eligibility })}
               </dd>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { inRegion, isRegion } from "./regions";
+import { inRegion, isRegion, REGIONS } from "./regions";
 
 describe("regions", () => {
   it("counts Noida and Greater Noida as Delhi NCR though they are in UP", () => {
@@ -37,5 +37,34 @@ describe("regions", () => {
   it("knows its own names only", () => {
     expect(isRegion("south-india")).toBe(true);
     expect(isRegion("north")).toBe(false);
+  });
+});
+
+describe("the client's seven locations", () => {
+  it("offers Delhi NCR, UP, Bihar, Rajasthan, Karnataka, Odisha and South India", () => {
+    expect(REGIONS).toEqual([
+      "delhi-ncr",
+      "uttar-pradesh",
+      "bihar",
+      "rajasthan",
+      "karnataka",
+      "odisha",
+      "south-india",
+    ]);
+  });
+
+  it("puts a state in its own location, and Karnataka in South India too", () => {
+    expect(inRegion("bihar", { stateSlug: "bihar", citySlug: "patna" })).toBe(
+      true,
+    );
+    expect(inRegion("odisha", { stateSlug: "bihar", citySlug: "patna" })).toBe(
+      false,
+    );
+    expect(
+      inRegion("karnataka", { stateSlug: "karnataka", citySlug: "x" }),
+    ).toBe(true);
+    expect(
+      inRegion("south-india", { stateSlug: "karnataka", citySlug: "x" }),
+    ).toBe(true);
   });
 });

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { FEE_BANDS, feeRange, isFeeBand } from "./fee-bands";
+import {
+  FEE_BANDS,
+  feeRange,
+  isFeeBand,
+  SEARCH_BUDGETS,
+  searchBudgetRange,
+} from "./fee-bands";
 
 describe("fee bands", () => {
   it("covers every rupee amount exactly once, with no gap and no overlap", () => {
@@ -30,5 +36,27 @@ describe("fee bands", () => {
     expect(isFeeBand("under-2l")).toBe(false);
     expect(isFeeBand(null)).toBe(false);
     expect(isFeeBand(100_000)).toBe(false);
+  });
+});
+
+describe("the list's budget bands (the client's five)", () => {
+  it("are under 8 L, 8-12, 12-16, 16-20 and 20 L and above, with no gap", () => {
+    expect(SEARCH_BUDGETS).toEqual([
+      "under-8l",
+      "8l-12l",
+      "12l-16l",
+      "16l-20l",
+      "above-20l",
+    ]);
+    expect(searchBudgetRange("under-8l")).toEqual({ min: null, max: 800_000 });
+    expect(searchBudgetRange("above-20l")).toEqual({
+      min: 2_000_000,
+      max: null,
+    });
+    for (let i = 1; i < SEARCH_BUDGETS.length; i += 1) {
+      expect(searchBudgetRange(SEARCH_BUDGETS[i]!).min).toBe(
+        searchBudgetRange(SEARCH_BUDGETS[i - 1]!).max,
+      );
+    }
   });
 });

@@ -10,6 +10,7 @@ import {
   type UniversityFilters,
 } from "@/lib/catalogue/university-filters";
 
+import { AdmissionNotice } from "./admission-notice";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
 import { PopularSearches } from "./popular-searches";
@@ -67,6 +68,8 @@ export async function UniversityListPage({
           <div className="mt-3">
             <PopularSearches courses={options.courses.slice(0, 5)} />
           </div>
+
+          <AdmissionNotice className="mt-2 text-xs text-gray-500" />
 
           {results.items.length > 0 ? (
             <ul className="mt-4 grid gap-4">
