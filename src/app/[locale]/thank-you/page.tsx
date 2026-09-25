@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { LeadSubmitEvent } from "@/components/tracking/tracking-events";
 import { buttonVariants } from "@/components/ui/button";
+import { getTracking } from "@/lib/content/site-settings";
+import { adsSendTo } from "@/lib/tracking/events";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
@@ -35,12 +38,17 @@ export default async function ThankYouPage({
 
   const t = await getTranslations("ThankYou");
   const { ref } = await searchParams;
+  const tracking = await getTracking();
   // Only our own reference shape is echoed back, never arbitrary text.
   const reference =
     typeof ref === "string" && /^LD-\d{6,}$/.test(ref) ? ref : null;
 
   return (
     <div className="container-page py-16 text-center">
+      <LeadSubmitEvent
+        reference={reference}
+        adsSendTo={adsSendTo(tracking.adsId, tracking.adsLabel)}
+      />
       <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
       <p className="mx-auto mt-4 max-w-xl text-gray-700">{t("body")}</p>
 

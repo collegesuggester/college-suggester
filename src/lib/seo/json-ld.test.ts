@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  breadcrumbLd,
+  faqLd,
+  jsonLdString,
+  organizationLd,
+  universityLd,
+} from "./json-ld";
+
+describe("organizationLd", () => {
+  it("leaves out whatever is not filled in", () => {
+    const ld = organizationLd({
+      name: "College Suggester",
+      url: "https://example.in",
+      phone: null,
+      email: null,
+      address: null,
+    });
+    expect(ld).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "College Suggester",
+      url: "https://example.in",
+    });
+  });
+
+  it("writes the phone number with its country code", () => {
+    const ld = organizationLd({
+      name: "X",
+      url: "https://example.in",
+      phone: "919876543210",
+      email: "hi@example.in",
+      address: "Bhubaneswar",
+    });
+    expect(ld.telephone).toBe("+919876543210");
+    expect(ld.email).toBe("hi@example.in");
+  });
+});
+
+describe("universityLd", () => {
+  it("describes the college with its place and the official website", () => {
+    const ld = universityLd({
+      name: "KIIT",
+      url: "https://example.in/universities/kiit",
+      websiteUrl: "https://kiit.ac.in",
+      city: "Bhubaneswar",
+      state: "Odisha",
+      address: null,
+      description: null,
+      logoUrl: null,
+      foundingYear: 1992,
+    });
+    expect(ld["@type"]).toBe("CollegeOrUniversity");
+    expect(ld.sameAs).toEqual(["https://kiit.ac.in"]);
+    expect(ld.foundingDate).toBe("1992");
+    expect(ld.description).toBeUndefined();
+    expect(ld.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Bhubaneswar",
+      addressRegion: "Odisha",
+      addressCountry: "IN",
+    });
+  });
+});
+
+describe("breadcrumbLd and faqLd", () => {
+  it("numbers the trail from 1", () => {
+    const ld = breadcrumbLd([
+      { name: "Home", url: "https://example.in/" },
+      { name: "Universities", url: "https://example.in/universities" },
+    ]);
+    expect(
+      (ld.itemListElement as { position: number }[]).map((i) => i.position),
+    ).toEqual([1, 2]);
+  });
+
+  it("has no FAQ block when there are no questions", () => {
+    expect(faqLd([])).toBeNull();
+    expect(faqLd([{ question: "Q?", answer: "A." }])?.["@type"]).toBe(
+      "FAQPage",
+    );
+  });
+});
+
+describe("jsonLdString", () => {
+  it("can never close the script tag it sits in", () => {
+    const text = jsonLdString({ name: "</script><script>alert(1)</script>" });
+    expect(text).not.toContain("</script>");
+    expect(text).toContain("\\u003c/script>");
+    expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});

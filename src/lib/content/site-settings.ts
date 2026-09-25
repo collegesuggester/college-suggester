@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { readStats, readTracking } from "./settings-forms";
 import { parseCandidateCount } from "@/lib/catalogue/cutoffs";
 import { db } from "@/lib/db";
 
@@ -61,4 +62,19 @@ export const getJeeMainCandidates = cache(async (): Promise<number | null> => {
 /** The percentage finder's margins, as the client has set them. */
 export const getMatchThresholds = cache(async () => {
   return parseMatchThresholds(await readSetting("percentage_finder"));
+});
+
+/** Tracking IDs the client has entered; each is null until filled in. */
+export const getTracking = cache(async () => {
+  return readTracking(await readSetting("tracking"));
+});
+
+/** The homepage numbers (all rows, shown or not: the admin edits them). */
+export const getHomepageStatRows = cache(async () => {
+  return readStats(await readSetting("homepage_stats"));
+});
+
+/** The homepage numbers the client has ticked to show. */
+export const getHomepageStats = cache(async () => {
+  return (await getHomepageStatRows()).filter((stat) => stat.show);
 });
