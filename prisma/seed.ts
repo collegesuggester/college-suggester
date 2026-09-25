@@ -335,7 +335,8 @@ const MENUS: Record<string, SeedMenuItem[]> = {
       },
     },
     {
-      url: "/admission-2026",
+      url: "/admission",
+      live: true,
       labels: {
         en: "Admission 2026",
         hi: "एडमिशन 2026",
@@ -402,7 +403,8 @@ const MENUS: Record<string, SeedMenuItem[]> = {
       },
     },
     {
-      url: "/admission-2026",
+      url: "/admission",
+      live: true,
       labels: {
         en: "Admission 2026",
         hi: "एडमिशन 2026",

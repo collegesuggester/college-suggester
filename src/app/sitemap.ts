@@ -16,6 +16,7 @@ const STATIC_PATHS = [
   "/college-finder",
   "/compare",
   "/plans",
+  "/admission",
   "/join-as-partner",
 ];
 

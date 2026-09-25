@@ -42,6 +42,7 @@ export type InquiryFormProps = {
   courses: { value: string; label: string }[];
   sourcePage: string;
   universitySlug?: string;
+  landingSlug?: string;
   planSlug?: string;
   /** Pre-selects the course, on a course page. */
   courseSlug?: string;
@@ -72,6 +73,7 @@ export function InquiryForm({
   courses,
   sourcePage,
   universitySlug,
+  landingSlug,
   planSlug,
   courseSlug,
   attribution = {},
@@ -141,6 +143,9 @@ export function InquiryForm({
       <input type="hidden" name="formType" value={formType} />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="sourcePage" value={sourcePage} />
+      {landingSlug && (
+        <input type="hidden" name="landingSlug" value={landingSlug} />
+      )}
       {universitySlug && (
         <input type="hidden" name="universitySlug" value={universitySlug} />
       )}

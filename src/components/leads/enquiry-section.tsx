@@ -40,6 +40,7 @@ export async function EnquirySection({
   sourcePage,
   searchParams,
   universitySlug,
+  landingSlug,
   planSlug,
   courseSlug,
   successPath,
@@ -50,6 +51,7 @@ export async function EnquirySection({
   sourcePage: string;
   searchParams?: Record<string, string | string[] | undefined>;
   universitySlug?: string;
+  landingSlug?: string;
   planSlug?: string;
   /** Pre-selects the course, on a course page. */
   courseSlug?: string;
@@ -78,6 +80,7 @@ export async function EnquirySection({
       courses={courses}
       sourcePage={sourcePage}
       universitySlug={universitySlug}
+      landingSlug={landingSlug}
       planSlug={planSlug}
       courseSlug={courseSlug}
       successPath={successPath}

@@ -29,6 +29,11 @@ const AREAS = [
     body: "Real student words, shown only with their consent.",
   },
   {
+    href: "/admin/content/landing-pages",
+    title: "Landing pages",
+    body: "Short campaign pages for ads, with the enquiry form.",
+  },
+  {
     href: "/admin/content/menus",
     title: "Menus",
     body: "Header and footer links: rename, hide, reorder.",

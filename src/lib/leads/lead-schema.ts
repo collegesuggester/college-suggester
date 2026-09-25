@@ -150,6 +150,8 @@ export const leadFormSchema = z
     sourcePage: optionalText(300),
     /** The university or plan page the form was on, for the enquiry record. */
     universitySlug: optionalSlug,
+    /** The campaign landing page the form was on, for the "which ad works" report. */
+    landingSlug: optionalSlug,
     planSlug: optionalSlug,
   })
   .transform((values) => ({
