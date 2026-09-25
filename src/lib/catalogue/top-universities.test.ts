@@ -34,9 +34,9 @@ describe("the client's Top-20 file", () => {
     expect(topUniversityProblems(list, known)).toEqual([]);
   });
 
-  it("lists 19 of the 20 (plus the SRM Delhi-NCR campus) — BMS is held back until the client says which one", () => {
-    expect(list.universities).toHaveLength(20);
-    expect(list.universities.some((u) => u.order === 19)).toBe(false);
+  it("lists all 20 the client named, plus the SRM Delhi-NCR campus", () => {
+    expect(list.universities).toHaveLength(21);
+    expect(list.universities.some((u) => u.order === 19)).toBe(true);
   });
 });
 

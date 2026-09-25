@@ -19,6 +19,7 @@ import path from "node:path";
 import {
   findExistingName,
   topUniversityProblems,
+  type TopUniversity,
   type TopUniversityList,
 } from "../src/lib/catalogue/top-universities";
 import {
@@ -37,6 +38,47 @@ function stateName(value: unknown): string {
 }
 
 const db = createPrismaClient(process.env.DATABASE_URL!);
+
+/**
+ * Facts read from the university's own site (each with its page as source):
+ * added only to fields that are still empty, so an admin's edits stand.
+ */
+async function addSourcedDetails(
+  id: string,
+  details: TopUniversity["details"],
+) {
+  if (!details) return;
+  const current = await db.university.findUniqueOrThrow({
+    where: { id },
+    select: {
+      address: true,
+      pincode: true,
+      naacGrade: true,
+      approvals: true,
+      dataSourceUrls: true,
+    },
+  });
+  await db.university.update({
+    where: { id },
+    data: {
+      ...(current.address === null && details.address
+        ? { address: details.address }
+        : {}),
+      ...(current.pincode === null && details.pincode
+        ? { pincode: details.pincode }
+        : {}),
+      ...(current.naacGrade === null && details.naacGrade
+        ? { naacGrade: details.naacGrade }
+        : {}),
+      ...(current.approvals.length === 0 && details.approvals
+        ? { approvals: details.approvals }
+        : {}),
+      dataSourceUrls: [
+        ...new Set([...current.dataSourceUrls, ...details.sourceUrls]),
+      ],
+    },
+  });
+}
 
 async function main() {
   const list = JSON.parse(
@@ -105,6 +147,7 @@ async function main() {
           data: { groupId: group.id },
         });
       }
+      await addSourcedDetails(row.id, entry.details);
       universityId = row.id;
       counts.updated += 1;
     } else {
@@ -146,6 +189,7 @@ async function main() {
       });
       universityId = created.id;
       counts.created += 1;
+      await addSourcedDetails(created.id, entry.details);
     }
 
     const has = await db.universityCourse.findUnique({
