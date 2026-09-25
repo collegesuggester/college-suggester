@@ -91,7 +91,7 @@ ssh -L 5433:localhost:5432 deploy@SERVER
 export DATABASE_URL="postgresql://college_suggester:PASSWORD@localhost:5433/college_suggester?schema=public"
 npm run db:deploy                        # creates every table
 NODE_ENV=production npm run db:seed      # languages, states, courses, exams, plans, menus, settings (no starter universities)
-npm run admin:create                     # the first admin; prints the password once
+npm run admin:create -- --email owner@DOMAIN --name "Owner" --role super_admin   # the first account; prints the password once
 ```
 
 Then push to `develop` (staging) or `main` (production), or run the **Deploy** workflow by hand. The server migrates

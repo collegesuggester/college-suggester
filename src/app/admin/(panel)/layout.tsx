@@ -31,6 +31,10 @@ export default async function AdminPanelLayout({
   if (user.mustChangePassword) redirect("/admin/change-password");
 
   const links = [
+    can(user.role, "leads.read") && {
+      href: "/admin/dashboard" as const,
+      label: "Dashboard",
+    },
     can(user.role, "leads.read") && { href: "/admin" as const, label: "Leads" },
     can(user.role, "partners.manage") && {
       href: "/admin/partners" as const,
@@ -51,6 +55,10 @@ export default async function AdminPanelLayout({
     can(user.role, "content.write") && {
       href: "/admin/settings" as const,
       label: "Settings",
+    },
+    can(user.role, "users.manage") && {
+      href: "/admin/users" as const,
+      label: "Staff",
     },
   ].filter((link) => link !== false);
 
