@@ -226,7 +226,7 @@ describe("removing leads", () => {
         passwordHash: "not-a-real-hash",
       },
     });
-    await createLead({ assignedPartnerId: partner.id });
+    await createLead({ assignedPartnerId: partner.id, assignedAt: new Date() });
     await expect(db.user.delete({ where: { id: partner.id } })).rejects.toThrow(
       /Foreign key constraint/i,
     );
