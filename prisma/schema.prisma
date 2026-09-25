@@ -1277,6 +1277,7 @@ model User {
   contactEvents        LeadContactEvent[]
   catalogueImports     CatalogueImport[]
   leadImports          LeadImport[]         @relation("LeadImportCreatedBy")
+  passwordResetTokens  PasswordResetToken[]
 
   @@index([role, status])
   @@map("users")
@@ -1468,6 +1469,22 @@ model LeadImport {
 
   @@index([createdAt])
   @@map("lead_imports")
+}
+
+/// A one-hour, one-use link for a partner who forgot their password. Only the
+/// hash of the token is kept, so a copy of this table is not a set of links.
+model PasswordResetToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
 
 model CatalogueImport {
