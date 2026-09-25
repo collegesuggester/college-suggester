@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { HomeSections } from "@/components/home/sections";
 import { EnquirySection } from "@/components/leads/enquiry-section";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
@@ -46,38 +47,41 @@ export default async function HomePage({
   ]);
 
   return (
-    <div className="bg-surface-alt">
-      <JsonLd
-        data={organizationLd({
-          name: siteConfig.name,
-          url: siteConfig.url,
-          phone: contact.phone,
-          email: contact.email,
-          address: contact.address,
-        })}
-      />
-      <JsonLd
-        data={websiteLd({ name: siteConfig.name, url: siteConfig.url })}
-      />
-      <div className="container-page grid gap-8 py-10 lg:grid-cols-2 lg:items-center lg:py-16">
-        <div>
-          <h1 className="text-3xl font-bold text-balance sm:text-4xl">
-            {t("heroTitle")}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-gray-600">
-            {t("heroSubtitle")}
-          </p>
-        </div>
+    <>
+      <div className="bg-surface-alt">
+        <JsonLd
+          data={organizationLd({
+            name: siteConfig.name,
+            url: siteConfig.url,
+            phone: contact.phone,
+            email: contact.email,
+            address: contact.address,
+          })}
+        />
+        <JsonLd
+          data={websiteLd({ name: siteConfig.name, url: siteConfig.url })}
+        />
+        <div className="container-page grid gap-8 py-10 lg:grid-cols-2 lg:items-center lg:py-16">
+          <div>
+            <h1 className="text-3xl font-bold text-balance sm:text-4xl">
+              {t("heroTitle")}
+            </h1>
+            <p className="mt-4 max-w-xl text-lg text-gray-600">
+              {t("heroSubtitle")}
+            </p>
+          </div>
 
-        <div id="enquire" className="scroll-mt-24">
-          <EnquirySection
-            locale={locale}
-            formType="inquiry"
-            sourcePage={localizedPath(locale, "/")}
-            searchParams={await searchParams}
-          />
+          <div id="enquire" className="scroll-mt-24">
+            <EnquirySection
+              locale={locale}
+              formType="inquiry"
+              sourcePage={localizedPath(locale, "/")}
+              searchParams={await searchParams}
+            />
+          </div>
         </div>
       </div>
-    </div>
+      <HomeSections locale={locale} />
+    </>
   );
 }

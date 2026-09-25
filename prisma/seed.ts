@@ -256,7 +256,7 @@ async function seedHomepageSections() {
     "how_it_works",
     "plans",
     "why_choose",
-    "testimonials", // hidden until real, consented testimonials exist (TRUST-04)
+    "testimonials", // left out on its own until a consented testimonial is shown (TRUST-04)
     "faqs",
     "final_cta",
   ];
@@ -264,7 +264,7 @@ async function seedHomepageSections() {
     await db.homepageSection.upsert({
       where: { key },
       update: {},
-      create: { key, sortOrder: index, isVisible: key !== "testimonials" },
+      create: { key, sortOrder: index, isVisible: true },
     });
   }
 }
