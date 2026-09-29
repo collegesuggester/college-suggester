@@ -1506,3 +1506,38 @@ model CatalogueImport {
   @@index([createdAt])
   @@map("catalogue_imports")
 }
+
+/// Who changed what in the admin and partner panels (A22). Append-only: a
+/// database trigger refuses every UPDATE and DELETE, so not even the app can
+/// rewrite history. No foreign keys, on purpose: an entry outlives the record
+/// and the account it describes. Never holds a student's name or phone (a
+/// DPDP erase must leave nothing behind), only codes and ids.
+model AuditLog {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  at          DateTime  @default(now()) @db.Timestamptz(6)
+  /// Null for a script run from the server (npm run db:load-top)
+  actorId     String?   @map("actor_id") @db.Uuid
+  /// The name and role at the time, so the entry reads the same after a rename
+  actorName   String    @map("actor_name")
+  actorRole   UserRole? @map("actor_role")
+  /// "area.verb", e.g. "university.update", "lead.assign", "auth.sign_in"
+  action      String
+  entityType  String    @map("entity_type")
+  entityId    String?   @map("entity_id")
+  /// What the record was called then: a university's name, a lead's code
+  entityLabel String?   @map("entity_label")
+  /// The record this one belongs to (a course row's or cutoff's university),
+  /// so that record's history includes it
+  parentId    String?   @map("parent_id")
+  summary     String
+  /// { field: { from, to } } for edits; other facts for the rest
+  changes     Json?
+  ip          String?   @db.VarChar(64)
+
+  @@index([at(sort: Desc)])
+  @@index([entityType, entityId, at(sort: Desc)])
+  @@index([parentId, at(sort: Desc)])
+  @@index([actorId, at(sort: Desc)])
+  @@index([action])
+  @@map("audit_logs")
+}

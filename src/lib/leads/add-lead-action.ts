@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { feeRange } from "@/lib/catalogue/fee-bands";
+import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -95,6 +96,19 @@ export async function addLead(
   );
 
   revalidatePath("/admin");
+  await audit({
+    action: saved.kind === "duplicate" ? "lead.enquiry_add" : "lead.create",
+    entityType: "lead",
+    entityLabel: saved.code,
+    summary:
+      saved.kind === "duplicate"
+        ? `Added a new enquiry to existing lead ${saved.code} (same number).`
+        : `Added lead ${saved.code} by hand${values.partnerId ? " and assigned it" : ""}.`,
+    changes: {
+      source: values.sourceChannel,
+      ...(values.partnerId ? { partnerId: values.partnerId } : {}),
+    },
+  });
 
   if (saved.kind === "duplicate") {
     return {

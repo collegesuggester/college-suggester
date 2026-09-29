@@ -4,8 +4,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { siteConfig } from "@/config/site";
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notifications/email";
+import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 
 import { hashPassword, passwordProblem } from "./password";
@@ -37,14 +39,6 @@ export type ResetState =
   { status: "idle" } | { status: "error"; message: string };
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 15 * 60_000 });
-
-function clientIp(requestHeaders: Headers): string {
-  return (
-    requestHeaders.get("cf-connecting-ip") ??
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
-}
 
 export async function requestPasswordReset(
   _previous: ForgotState,
@@ -130,7 +124,7 @@ export async function resetPassword(
       userId: true,
       expiresAt: true,
       usedAt: true,
-      user: { select: { role: true, status: true } },
+      user: { select: { name: true, role: true, status: true } },
     },
   });
   if (
@@ -172,6 +166,16 @@ export async function resetPassword(
 
   // Out everywhere: someone who forgot their password may have lost a device.
   await endAllSessionsFor(stored.userId);
+  await audit(
+    {
+      action: "auth.password_reset",
+      entityType: "account",
+      entityId: stored.userId,
+      entityLabel: stored.user.name,
+      summary: `${stored.user.name} reset their password from an emailed link.`,
+    },
+    { id: stored.userId, name: stored.user.name, role: stored.user.role },
+  );
 
   redirect("/partner/login?reset=1");
 }

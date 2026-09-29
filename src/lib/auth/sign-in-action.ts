@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import type { Route } from "next";
 import { redirect } from "next/navigation";
 
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
+import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 
 import { verifyPassword } from "./password";
@@ -49,14 +51,6 @@ const limiter = createRateLimiter({
     positiveNumber(process.env.SIGN_IN_RATE_WINDOW_MINUTES, 15) * 60_000,
 });
 
-function clientIp(requestHeaders: Headers): string {
-  return (
-    requestHeaders.get("cf-connecting-ip") ??
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
-}
-
 export async function signIn(
   _previous: SignInState,
   formData: FormData,
@@ -81,6 +75,7 @@ export async function signIn(
     where: { email: { equals: email, mode: "insensitive" } },
     select: {
       id: true,
+      name: true,
       role: true,
       status: true,
       passwordHash: true,
@@ -90,10 +85,34 @@ export async function signIn(
 
   const passwordMatches = await verifyPassword(user?.passwordHash, password);
   if (!user || !passwordMatches) {
+    // Only for a real account: logging every guessed email would fill the
+    // log with strangers' addresses.
+    if (user) {
+      await audit(
+        {
+          action: "auth.sign_in_failed",
+          entityType: "account",
+          entityId: user.id,
+          entityLabel: user.name,
+          summary: `Failed sign-in for ${user.name}: wrong password.`,
+        },
+        { id: user.id, name: user.name, role: user.role },
+      );
+    }
     return { status: "error", reason: "invalid" };
   }
 
   if (user.status !== "active") {
+    await audit(
+      {
+        action: "auth.sign_in_blocked",
+        entityType: "account",
+        entityId: user.id,
+        entityLabel: user.name,
+        summary: `${user.name} tried to sign in, but the account is suspended.`,
+      },
+      { id: user.id, name: user.name, role: user.role },
+    );
     return { status: "error", reason: "suspended" };
   }
 
@@ -106,6 +125,16 @@ export async function signIn(
     where: { id: user.id },
     data: { lastLoginAt: new Date() },
   });
+  await audit(
+    {
+      action: "auth.sign_in",
+      entityType: "account",
+      entityId: user.id,
+      entityLabel: user.name,
+      summary: `${user.name} signed in.`,
+    },
+    { id: user.id, name: user.name, role: user.role },
+  );
 
   // redirect() works by throwing, so it must be the last thing here. The cast
   // is because the partner and student panels are later steps; the one list of
@@ -116,6 +145,15 @@ export async function signIn(
 /** Back to the sign-in page the person came from: partners and staff differ. */
 export async function signOut(): Promise<void> {
   const user = await getSignedInUser();
+  if (user) {
+    await audit({
+      action: "auth.sign_out",
+      entityType: "account",
+      entityId: user.id,
+      entityLabel: user.name,
+      summary: `${user.name} signed out.`,
+    });
+  }
   await endSession();
   redirect(user?.role === "partner" ? "/partner/login" : "/admin/login");
 }

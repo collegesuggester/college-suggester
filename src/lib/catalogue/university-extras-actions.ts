@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
+import { logUniversityPart as logPart } from "./log-university-part";
+
 import {
   moveInOrder,
   parseFaq,
@@ -137,6 +139,11 @@ export async function saveImportantDate(
   });
 
   refresh(universityId, "dates");
+  await logPart(
+    universityId,
+    id ? "university_date.update" : "university_date.create",
+    id ? "Edited an important date" : "Added an important date",
+  );
   return { status: "saved", message: id ? "Saved." : "Date added." };
 }
 
@@ -151,6 +158,11 @@ export async function deleteImportantDate(
   });
   if (count === 0) return GONE;
   refresh(universityId, "dates");
+  await logPart(
+    universityId,
+    "university_date.delete",
+    "Deleted an important date",
+  );
   return { status: "saved", message: "Date deleted." };
 }
 
@@ -219,6 +231,11 @@ export async function saveScholarship(
   });
 
   refresh(universityId, "scholarships");
+  await logPart(
+    universityId,
+    id ? "scholarship.update" : "scholarship.create",
+    id ? "Edited a scholarship" : "Added a scholarship",
+  );
   return { status: "saved", message: id ? "Saved." : "Scholarship added." };
 }
 
@@ -233,6 +250,7 @@ export async function deleteScholarship(
   });
   if (count === 0) return GONE;
   refresh(universityId, "scholarships");
+  await logPart(universityId, "scholarship.delete", "Deleted a scholarship");
   return { status: "saved", message: "Scholarship deleted." };
 }
 
@@ -277,6 +295,11 @@ export async function saveFaq(
   });
 
   refresh(universityId, "faqs");
+  await logPart(
+    universityId,
+    id ? "university_faq.update" : "university_faq.create",
+    id ? "Edited an FAQ" : "Added an FAQ",
+  );
   return { status: "saved", message: id ? "Saved." : "Question added." };
 }
 
@@ -291,6 +314,7 @@ export async function deleteFaq(
   });
   if (count === 0) return GONE;
   refresh(universityId, "faqs");
+  await logPart(universityId, "university_faq.delete", "Deleted an FAQ");
   return { status: "saved", message: "Question deleted." };
 }
 
@@ -309,6 +333,11 @@ export async function setFaqVisibility(
   });
   if (count === 0) return GONE;
   refresh(universityId, "faqs");
+  await logPart(
+    universityId,
+    visibility === "live" ? "university_faq.publish" : "university_faq.hide",
+    visibility === "live" ? "Showed an FAQ" : "Hid an FAQ",
+  );
   return {
     status: "saved",
     message: visibility === "live" ? "Shown on the website." : "Hidden.",
@@ -357,5 +386,10 @@ export async function moveUniversityItem(
   );
 
   refresh(universityId, kind === "faq" ? "faqs" : "scholarships");
+  await logPart(
+    universityId,
+    kind === "faq" ? "university_faq.move" : "scholarship.move",
+    `Moved ${kind === "faq" ? "an FAQ" : "a scholarship"} ${direction}`,
+  );
   return { status: "saved", message: "Moved." };
 }

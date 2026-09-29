@@ -1,8 +1,10 @@
+import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { historyHref } from "@/lib/audit/activity-filters";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getUniversityForAdmin } from "@/lib/catalogue/admin-universities";
@@ -57,6 +59,17 @@ export default async function AdminUniversityLayout({
           {universityPath(university.slug)} · {university._count.courses}{" "}
           courses · {university._count.faqs} FAQs · {university._count.images}{" "}
           images
+          {can(user.role, "audit.read") && (
+            <>
+              {" · "}
+              <Link
+                href={historyHref("university", university.id) as Route}
+                className="font-medium text-primary-700 underline underline-offset-4"
+              >
+                History
+              </Link>
+            </>
+          )}
         </p>
       </div>
 

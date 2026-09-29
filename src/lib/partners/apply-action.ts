@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import { db } from "@/lib/db";
 import { sendPartnerApplicationAlert } from "@/lib/notifications/lead-alert";
+import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 
@@ -39,14 +40,6 @@ const limiter = createRateLimiter({
   limit: positiveNumber(process.env.PARTNER_APPLY_RATE_LIMIT, 3),
   windowMs: 24 * 60 * 60 * 1000,
 });
-
-function clientIp(requestHeaders: Headers): string {
-  return (
-    requestHeaders.get("cf-connecting-ip") ??
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
-}
 
 export async function applyAsPartner(
   _previous: ApplyState,

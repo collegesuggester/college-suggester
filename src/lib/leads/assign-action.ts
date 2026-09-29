@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -69,11 +70,12 @@ export async function assignLeads(
 
   const leads = await db.lead.findMany({
     where: { code: { in: codes }, archivedAt: null },
-    select: { id: true, assignedPartnerId: true },
+    select: { id: true, code: true, assignedPartnerId: true },
   });
 
   const now = new Date();
   let moved = 0;
+  const movedCodes: string[] = [];
 
   await db.$transaction(async (tx) => {
     for (const lead of leads) {
@@ -115,8 +117,25 @@ export async function assignLeads(
       });
 
       moved += 1;
+      movedCodes.push(lead.code);
     }
   });
+
+  if (moved > 0) {
+    await audit({
+      action: "lead.assign",
+      entityType: "lead",
+      entityId:
+        moved === 1 ? leads.find((l) => l.code === movedCodes[0])!.id : null,
+      entityLabel: moved === 1 ? movedCodes[0] : `${moved} leads`,
+      summary: `Assigned ${moved === 1 ? `lead ${movedCodes[0]}` : `${moved} leads`} to partner ${partner.name}.`,
+      changes: {
+        leads: movedCodes,
+        partner: partner.name,
+        partnerId: partner.id,
+      },
+    });
+  }
 
   revalidatePath("/admin");
   for (const code of codes) revalidatePath(`/admin/leads/${code}`);

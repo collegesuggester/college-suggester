@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import type { Prisma } from "@/generated/prisma/client";
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -59,6 +62,75 @@ function formObject(formData: FormData): Record<string, string> {
     if (typeof value === "string") values[key] = value;
   }
   return values;
+}
+
+/** A course as its form sees it, for the activity log. */
+async function courseSnapshot(id: string) {
+  const row = await db.course.findUnique({
+    where: { id },
+    select: {
+      slug: true,
+      level: true,
+      typicalDurationYears: true,
+      category: { select: { slug: true } },
+      translations: { where: { locale: "en" } },
+    },
+  });
+  if (!row) return null;
+  const text = row.translations[0];
+  return {
+    name: text?.name ?? row.slug,
+    values: {
+      categorySlug: row.category.slug,
+      level: row.level,
+      typicalDurationYears: row.typicalDurationYears,
+      name: text?.name ?? null,
+      shortDescription: text?.shortDescription ?? null,
+      overview: text?.overview ?? null,
+      eligibilitySummary: text?.eligibilitySummary ?? null,
+      careerScope: text?.careerScope ?? null,
+      admissionProcess: text?.admissionProcess ?? null,
+      seoTitle: text?.seoTitle ?? null,
+      seoDescription: text?.seoDescription ?? null,
+    },
+  };
+}
+
+async function logCourse(
+  id: string,
+  action: AuditAction,
+  summary: (name: string) => string,
+  changes?: Record<string, unknown>,
+) {
+  const name = (await courseSnapshot(id))?.name ?? "a course";
+  await audit({
+    action,
+    entityType: "course",
+    entityId: id,
+    entityLabel: name,
+    summary: summary(name),
+    changes: changes ?? null,
+  });
+}
+
+async function logCategory(
+  id: string | null,
+  action: AuditAction,
+  summary: string,
+) {
+  const row = id
+    ? await db.courseCategory.findUnique({
+        where: { id },
+        select: { nameI18n: true },
+      })
+    : null;
+  await audit({
+    action,
+    entityType: "course_category",
+    entityId: id,
+    entityLabel: row ? localizedName(row.nameI18n, "en") : null,
+    summary,
+  });
 }
 
 function refresh(id?: string) {
@@ -133,6 +205,8 @@ export async function saveCourse(
     return { status: "error", message: FIX_FIELDS, errors };
   }
 
+  const before = current ? await courseSnapshot(current.id) : null;
+
   let savedId: string;
   if (current) {
     const moved = current.categoryId !== category.id;
@@ -199,6 +273,30 @@ export async function saveCourse(
   }
 
   refresh(savedId);
+  const changes = changedFields(
+    before?.values ?? null,
+    {
+      categorySlug: values.categorySlug,
+      level: values.level,
+      typicalDurationYears: values.typicalDurationYears,
+      ...englishText(values),
+    },
+    { omit: ["translationStatus"] },
+  );
+  if (!current) {
+    await logCourse(
+      savedId,
+      "course.create",
+      (name) => `Added the course ${name} (hidden).`,
+    );
+  } else if (Object.keys(changes).length > 0) {
+    await logCourse(
+      savedId,
+      "course.update",
+      (name) => `Edited the course ${name}: ${describeFields(changes)}.`,
+      changes,
+    );
+  }
   if (!current) redirect(`/admin/courses/${savedId}?created=1` as Route);
   return { status: "saved", message: "Saved." };
 }
@@ -228,7 +326,7 @@ export async function setCourseVisibility(
 
   const course = await db.course.findUnique({
     where: { id },
-    select: { archivedAt: true },
+    select: { archivedAt: true, visibility: true },
   });
   if (!course) return GONE;
   if (course.archivedAt) {
@@ -237,6 +335,17 @@ export async function setCourseVisibility(
 
   await db.course.update({ where: { id }, data: { visibility } });
   refresh(id);
+  if (course.visibility !== visibility) {
+    await logCourse(
+      id,
+      visibility === "live" ? "course.publish" : "course.hide",
+      (name) =>
+        visibility === "live"
+          ? `Made the course ${name} live.`
+          : `Hid the course ${name}.`,
+      { visibility: { from: course.visibility, to: visibility } },
+    );
+  }
   return {
     status: "saved",
     message:
@@ -304,6 +413,13 @@ export async function archiveCourse(
   ]);
 
   refresh(id);
+  await logCourse(
+    id,
+    "course.archive",
+    (name) =>
+      `Archived the course ${name}; its page now sends visitors to ${target}.`,
+    { redirectTo: target },
+  );
   return {
     status: "saved",
     message: `Archived. Its page now sends visitors to ${target}.`,
@@ -339,6 +455,11 @@ export async function restoreCourse(
   ]);
 
   refresh(id);
+  await logCourse(
+    id,
+    "course.restore",
+    (name) => `Restored the course ${name} as hidden.`,
+  );
   return { status: "saved", message: "Restored as Hidden." };
 }
 
@@ -379,6 +500,11 @@ export async function moveCourse(
   );
 
   refresh();
+  await logCourse(
+    id,
+    "course.move",
+    (name) => `Moved the course ${name} ${direction}.`,
+  );
   return { status: "saved", message: "Moved." };
 }
 
@@ -418,7 +544,8 @@ export async function createCategory(
   }
 
   const last = await db.courseCategory.aggregate({ _max: { sortOrder: true } });
-  await db.courseCategory.create({
+  const createdCategory = await db.courseCategory.create({
+    select: { id: true },
     data: {
       slug,
       nameI18n: { en: parsed.values.name },
@@ -427,6 +554,11 @@ export async function createCategory(
   });
 
   refresh();
+  await logCategory(
+    createdCategory.id,
+    "course_category.create",
+    `Added the field ${parsed.values.name}.`,
+  );
   return {
     status: "saved",
     message: "Field added. It shows once a course in it has a page.",
@@ -462,6 +594,17 @@ export async function renameCategory(
   });
 
   refresh();
+  const oldName = typeof names.en === "string" ? names.en : "";
+  if (oldName !== parsed.values.name) {
+    await audit({
+      action: "course_category.rename",
+      entityType: "course_category",
+      entityId: id,
+      entityLabel: parsed.values.name,
+      summary: `Renamed the field ${oldName} to ${parsed.values.name}.`,
+      changes: { name: { from: oldName || null, to: parsed.values.name } },
+    });
+  }
   return { status: "saved", message: "Renamed." };
 }
 
@@ -482,6 +625,13 @@ export async function setCategoryVisibility(
   if (count === 0) return GONE;
 
   refresh();
+  await logCategory(
+    text(formData, "id"),
+    visibility === "live" ? "course_category.publish" : "course_category.hide",
+    visibility === "live"
+      ? "Showed a field of study on the website."
+      : "Hid a field of study, with all its courses' pages.",
+  );
   return {
     status: "saved",
     message:
@@ -518,5 +668,10 @@ export async function moveCategory(
   );
 
   refresh();
+  await logCategory(
+    id,
+    "course_category.move",
+    `Moved a field of study ${direction}.`,
+  );
   return { status: "saved", message: "Moved." };
 }

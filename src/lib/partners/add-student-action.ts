@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { getSignedInUser } from "@/lib/auth/session";
 import { normaliseIndianMobile } from "@/lib/contact";
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 import { sendDuplicateStudentAlert } from "@/lib/notifications/lead-alert";
 
@@ -95,6 +96,13 @@ export async function addOwnStudent(
       leadCode: existing.code,
       partnerName: partner.name,
     });
+    await audit({
+      action: "lead.duplicate_blocked",
+      entityType: "lead",
+      entityId: existing.id,
+      entityLabel: existing.code,
+      summary: `Partner ${partner.name} tried to add a number already in the CRM as ${existing.code}; blocked.`,
+    });
 
     // Neutral on purpose: no hint of who has them, or since when.
     return {
@@ -168,5 +176,13 @@ export async function addOwnStudent(
   });
 
   revalidatePath("/partner");
+  await audit({
+    action: "lead.create",
+    entityType: "lead",
+    entityId: lead.id,
+    entityLabel: lead.code,
+    summary: `Partner ${partner.name} added their own student as lead ${lead.code}.`,
+    changes: { source: "partner" },
+  });
   return { status: "added", code: lead.code };
 }

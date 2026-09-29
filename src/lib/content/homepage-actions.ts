@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -42,6 +43,13 @@ export async function setSectionVisible(
     return { status: "error", message: "That section no longer exists." };
 
   revalidatePath("/", "layout");
+  await audit({
+    action: visible ? "homepage_section.show" : "homepage_section.hide",
+    entityType: "homepage_section",
+    entityId: key,
+    entityLabel: key,
+    summary: `${visible ? "Showed" : "Hid"} the homepage section "${key}".`,
+  });
   return { status: "done", message: visible ? "Shown." : "Hidden." };
 }
 
@@ -81,5 +89,12 @@ export async function moveSection(
   );
 
   revalidatePath("/", "layout");
+  await audit({
+    action: "homepage_section.move",
+    entityType: "homepage_section",
+    entityId: key,
+    entityLabel: key,
+    summary: `Moved the homepage section "${key}" ${direction}.`,
+  });
   return { status: "done", message: "Moved." };
 }

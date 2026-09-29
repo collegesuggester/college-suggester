@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -134,5 +135,36 @@ export async function updateLead(
   revalidatePath(`/admin/leads/${code}`);
   revalidatePath("/admin");
   revalidatePath("/partner");
+
+  // The remark's words stay in the lead's own history only: they can hold a
+  // student's details, which the audit log never keeps.
+  const done = [
+    statusChanged && `status ${lead.status} → ${nextStatus}`,
+    followUpChanged &&
+      (followUp
+        ? `follow-up ${followUp.toISOString().slice(0, 10)}`
+        : "follow-up cleared"),
+    remark && "added a remark",
+  ].filter(Boolean);
+  await audit({
+    action: "lead.update",
+    entityType: "lead",
+    entityId: lead.id,
+    entityLabel: code,
+    summary: `Lead ${code}: ${done.join(", ")}.`,
+    changes: {
+      ...(statusChanged
+        ? { status: { from: lead.status, to: nextStatus } }
+        : {}),
+      ...(followUpChanged
+        ? {
+            nextFollowUpAt: {
+              from: lead.nextFollowUpAt?.toISOString().slice(0, 10) ?? null,
+              to: followUp?.toISOString().slice(0, 10) ?? null,
+            },
+          }
+        : {}),
+    },
+  });
   return { status: "saved" };
 }

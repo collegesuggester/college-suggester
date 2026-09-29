@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -81,7 +82,7 @@ export async function movePartnerLeads(
 
   const leads = await db.lead.findMany({
     where: { assignedPartnerId: profile.userId },
-    select: { id: true },
+    select: { id: true, code: true },
   });
   if (leads.length === 0) {
     return { status: "error", message: "They don't hold any leads." };
@@ -134,6 +135,17 @@ export async function movePartnerLeads(
   revalidatePath("/admin");
   revalidatePath("/admin/partners");
   revalidatePath(`/admin/partners/${code}`);
+  await audit({
+    action: "partner.move_leads",
+    entityType: "partner",
+    entityId: profile.userId,
+    entityLabel: `${profile.user.name} (${code})`,
+    summary: `Moved ${ids.length} ${ids.length === 1 ? "lead" : "leads"} from partner ${profile.user.name} ${where}.`,
+    changes: {
+      leads: leads.map((lead) => lead.code),
+      to: targetPartner ? targetPartner.name : "unassigned",
+    },
+  });
   return {
     status: "done",
     message: `${ids.length} ${ids.length === 1 ? "lead" : "leads"} moved ${where}.`,
@@ -160,7 +172,7 @@ export async function deletePartner(
     where: { code },
     select: {
       userId: true,
-      user: { select: { lastLoginAt: true } },
+      user: { select: { name: true, lastLoginAt: true } },
     },
   });
   if (!profile) return GONE;
@@ -207,5 +219,12 @@ export async function deletePartner(
   }
 
   revalidatePath("/admin/partners");
+  await audit({
+    action: "partner.delete",
+    entityType: "partner",
+    entityId: profile.userId,
+    entityLabel: `${profile.user.name} (${code})`,
+    summary: `Deleted the unused partner account ${profile.user.name} (${code}); their application was closed as rejected.`,
+  });
   redirect("/admin/partners");
 }

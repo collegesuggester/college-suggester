@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import type { Route } from "next";
 import { redirect } from "next/navigation";
 
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
@@ -67,6 +68,14 @@ export async function changePassword(
       passwordHash: await hashPassword(next),
       mustChangePassword: false,
     },
+  });
+
+  await audit({
+    action: "auth.password_change",
+    entityType: "account",
+    entityId: user.id,
+    entityLabel: user.name,
+    summary: `${user.name} changed their password and was signed out of other browsers.`,
   });
 
   // Out everywhere, then back in here with a fresh session.

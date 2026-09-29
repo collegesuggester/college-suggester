@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getSignedInUser } from "@/lib/auth/session";
 import { telHref, whatsAppHref } from "@/lib/contact";
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 
 /**
@@ -69,5 +70,14 @@ export async function revealContact(
   ]);
 
   revalidatePath("/partner");
+  // Opening a student's number is access to personal data: logged, without
+  // the number itself.
+  await audit({
+    action: "lead.reveal_contact",
+    entityType: "lead",
+    entityId: lead.id,
+    entityLabel: code,
+    summary: `Opened the student's number on lead ${code} to ${channel === "call" ? "call" : "WhatsApp"} them.`,
+  });
   return { ok: true, href };
 }

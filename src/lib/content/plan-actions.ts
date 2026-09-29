@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -29,6 +31,38 @@ const GONE: PlanState = {
   message: "That plan no longer exists. Reload the page.",
 };
 
+/** A plan as its form sees it: price in rupees, English text alongside. */
+async function planSnapshot(id: string) {
+  const row = await db.plan.findUnique({
+    where: { id },
+    select: {
+      pricePaise: true,
+      includesDedicatedMentor: true,
+      isMostPopular: true,
+      visibility: true,
+      translations: {
+        where: { locale: "en" },
+        select: { name: true, tagline: true, features: true, termsText: true },
+      },
+    },
+  });
+  if (!row) return null;
+  const text = row.translations[0];
+  return {
+    name: text?.name ?? "a plan",
+    visibility: row.visibility,
+    values: {
+      priceRupees: row.pricePaise / 100,
+      includesDedicatedMentor: row.includesDedicatedMentor,
+      isMostPopular: row.isMostPopular,
+      name: text?.name ?? null,
+      tagline: text?.tagline ?? null,
+      features: text?.features ?? [],
+      termsText: text?.termsText ?? null,
+    },
+  };
+}
+
 function refresh() {
   revalidatePath("/admin/content/plans");
   revalidatePath("/", "layout");
@@ -55,11 +89,8 @@ export async function savePlan(
   }
   const values = parsed.values;
 
-  const plan = await db.plan.findUnique({
-    where: { id },
-    select: { id: true },
-  });
-  if (!plan) return GONE;
+  const before = await planSnapshot(id);
+  if (!before) return GONE;
 
   await db.$transaction(async (tx) => {
     // "Most popular" belongs to one plan at a time.
@@ -97,6 +128,25 @@ export async function savePlan(
   });
 
   refresh();
+  const changes = changedFields(before.values, {
+    priceRupees: values.priceRupees,
+    includesDedicatedMentor: values.includesDedicatedMentor,
+    isMostPopular: values.isMostPopular,
+    name: values.name,
+    tagline: values.tagline,
+    features: values.features,
+    termsText: values.termsText,
+  });
+  if (Object.keys(changes).length > 0) {
+    await audit({
+      action: "plan.update",
+      entityType: "plan",
+      entityId: id,
+      entityLabel: values.name,
+      summary: `Edited the ${values.name} plan: ${describeFields(changes)}.`,
+      changes,
+    });
+  }
   return { status: "saved", message: "Saved." };
 }
 
@@ -105,14 +155,24 @@ export async function setPlanVisible(
   formData: FormData,
 ): Promise<PlanState> {
   if (!(await requireContentEditor())) return NOT_ALLOWED;
+  const id = String(formData.get("id") ?? "");
+  const visibility = formData.get("visible") === "true" ? "live" : "hidden";
+  const before = await planSnapshot(id);
   const { count } = await db.plan.updateMany({
-    where: { id: String(formData.get("id") ?? "") },
-    data: {
-      visibility: formData.get("visible") === "true" ? "live" : "hidden",
-    },
+    where: { id },
+    data: { visibility },
   });
-  if (count === 0) return GONE;
+  if (count === 0 || !before) return GONE;
   refresh();
+  if (before.visibility !== visibility) {
+    await audit({
+      action: visibility === "live" ? "plan.publish" : "plan.hide",
+      entityType: "plan",
+      entityId: id,
+      entityLabel: before.name,
+      summary: `${visibility === "live" ? "Showed" : "Hid"} the ${before.name} plan.`,
+    });
+  }
   return { status: "saved", message: "Saved." };
 }
 
@@ -139,5 +199,13 @@ export async function movePlan(
     ),
   );
   refresh();
+  const name = (await planSnapshot(id))?.name ?? "a plan";
+  await audit({
+    action: "plan.move",
+    entityType: "plan",
+    entityId: id,
+    entityLabel: name,
+    summary: `Moved the ${name} plan ${formData.get("direction") === "up" ? "up" : "down"}.`,
+  });
   return { status: "saved", message: "Moved." };
 }
