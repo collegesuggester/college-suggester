@@ -355,7 +355,10 @@ async function FinalCta() {
   return (
     <section data-section="final_cta" className="bg-primary-700 text-white">
       <div className="container-page py-10 text-center">
-        <h2 className="text-xl font-bold sm:text-2xl">{t("finalTitle")}</h2>
+        {/* White: headings are navy by default (globals.css), unreadable on blue. */}
+        <h2 className="text-xl font-bold text-white sm:text-2xl">
+          {t("finalTitle")}
+        </h2>
         <p className="mx-auto mt-2 max-w-xl text-primary-50">
           {t("finalBody")}
         </p>

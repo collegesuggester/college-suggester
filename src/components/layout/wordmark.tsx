@@ -37,8 +37,11 @@ export function LogoImage({
     <Image
       src="/brand/logo.png"
       alt={siteConfig.name}
-      width={480}
-      height={309}
+      // The size it is shown at (never taller than 56px), not the file's
+      // 480px: the browser then downloads a ~90px image, twice that on sharp
+      // screens, instead of a 1080px one.
+      width={87}
+      height={56}
       priority={priority}
       className={cn("h-11 w-auto sm:h-14", className)}
     />

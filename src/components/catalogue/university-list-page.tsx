@@ -60,9 +60,11 @@ export async function UniversityListPage({
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-medium text-gray-700">
+            {/* The results' heading, so the cards' h3 titles sit under an h2
+                and screen readers can jump straight to the list. */}
+            <h2 className="font-sans text-sm font-medium text-gray-700">
               {t("resultCount", { count: results.total })}
-            </p>
+            </h2>
           </div>
 
           <div className="mt-3">
