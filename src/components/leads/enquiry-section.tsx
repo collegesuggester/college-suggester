@@ -1,5 +1,6 @@
 import { getAllCourseOptions } from "@/lib/catalogue/universities";
 import { getLeadFormConsentText } from "@/lib/leads/consent";
+import { getNonce } from "@/lib/security/nonce";
 import type { LeadFormType } from "@/lib/leads/lead-schema";
 
 import { InquiryForm } from "./inquiry-form";
@@ -86,6 +87,7 @@ export async function EnquirySection({
       successPath={successPath}
       attribution={attributionFields(searchParams)}
       turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+      nonce={await getNonce()}
       className={className}
     />
   );

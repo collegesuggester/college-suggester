@@ -7,6 +7,7 @@ import { PartnerApplicationForm } from "@/components/partners/application-form";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { getStateOptions } from "@/lib/catalogue/states";
+import { getNonce } from "@/lib/security/nonce";
 import { getConsentText } from "@/lib/leads/consent";
 
 const PATH = "/join-as-partner";
@@ -85,6 +86,7 @@ export default async function JoinAsPartnerPage({
           consentText={consentText}
           states={states}
           turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+          nonce={await getNonce()}
         />
       </div>
     </div>

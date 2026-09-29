@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { FEE_BANDS } from "@/lib/catalogue/fee-bands";
@@ -49,6 +50,8 @@ export type InquiryFormProps = {
   /** Marketing parameters from the current address, carried through the form. */
   attribution?: Record<string, string>;
   turnstileSiteKey?: string | null;
+  /** This page's CSP nonce, for the bot check's script. */
+  nonce?: string;
   /**
    * Where to send the student afterwards. The college finder sends them to
    * their list; everything else says thank you. Either way the page is reached
@@ -78,6 +81,7 @@ export function InquiryForm({
   courseSlug,
   attribution = {},
   turnstileSiteKey = null,
+  nonce,
   successPath = "/thank-you",
   className,
 }: InquiryFormProps) {
@@ -404,10 +408,11 @@ export function InquiryForm({
         )}
 
         {turnstileSiteKey && (
-          <div
-            className="cf-turnstile mt-4"
-            data-sitekey={turnstileSiteKey}
-            data-appearance="interaction-only"
+          <TurnstileWidget
+            siteKey={turnstileSiteKey}
+            nonce={nonce}
+            resetKey={state}
+            className="mt-4"
           />
         )}
 

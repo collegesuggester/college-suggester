@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { useActionState, useId } from "react";
 
 import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
@@ -33,11 +34,14 @@ export function PartnerApplicationForm({
   consentText,
   states,
   turnstileSiteKey = null,
+  nonce,
 }: {
   locale: string;
   consentText: string;
   states: { value: string; label: string }[];
   turnstileSiteKey?: string | null;
+  /** This page's CSP nonce, for the bot check's script. */
+  nonce?: string;
 }) {
   const t = useTranslations("JoinAsPartner");
   const formId = useId();
@@ -375,10 +379,11 @@ export function PartnerApplicationForm({
       )}
 
       {turnstileSiteKey && (
-        <div
-          className="cf-turnstile mt-4"
-          data-sitekey={turnstileSiteKey}
-          data-appearance="interaction-only"
+        <TurnstileWidget
+          siteKey={turnstileSiteKey}
+          nonce={nonce}
+          resetKey={state}
+          className="mt-4"
         />
       )}
 
