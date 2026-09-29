@@ -32,8 +32,14 @@ export type TopUniversity = {
     pincode?: string;
     naacGrade?: "a_plus_plus" | "a_plus" | "a";
     approvals?: string[];
+    establishedYear?: number;
+    campusAcres?: number;
+    nirf?: { rank: number; category: string; year: number };
+    hostel?: "both" | "boys" | "girls" | "none";
     sourceUrls: string[];
   };
+  /** Shown in Popular universities on the homepage. */
+  showOnHomepage?: boolean;
   /** The brand shared with sister campuses (each campus stays its own university). */
   group?: string;
   /** Other names this university may already have in the catalogue. */

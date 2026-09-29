@@ -7,7 +7,7 @@ import { getMenu } from "@/lib/content/menus";
 import type { MenuLink } from "@/lib/content/menu-tree";
 import { getContactDetails } from "@/lib/content/site-settings";
 
-import { Wordmark } from "./wordmark";
+import { LogoImage } from "./wordmark";
 
 function FooterColumn({ title, links }: { title: string; links: MenuLink[] }) {
   if (links.length === 0) return null;
@@ -57,7 +57,9 @@ export async function SiteFooter({ locale }: { locale: string }) {
     <footer className="bg-navy-950 text-gray-300">
       <div className="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
-          <Wordmark className="text-white" />
+          <span className="inline-block">
+            <LogoImage className="h-12 sm:h-14" priority={false} />
+          </span>
           <p className="mt-3 max-w-xs text-sm">{t("tagline")}</p>
 
           {(callUrl || contact.email || contact.address) && (
