@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Shapes for the JSON in `site_settings` (docs/04 §site_settings).

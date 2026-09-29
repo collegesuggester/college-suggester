@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * A guidance plan the client edits (A12, PLAN-01): name, price, features. The

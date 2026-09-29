@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Homepage questions and testimonials the client writes (A15, TRUST-01…04).

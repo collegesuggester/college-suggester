@@ -1,15 +1,24 @@
 import createMiddleware from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
+import { buildCsp, createNonce } from "./lib/security/csp";
 import { rememberedLocalePath } from "./i18n/remembered-locale";
 import { LOCALE_COOKIE, routing } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
+/** The signed-in areas: no language prefix, no language routing. */
+const PANEL = /^\/(admin|partner|student)(\/|$)/;
+
 /**
- * Runs before public pages (Next.js 16 "proxy", formerly middleware).
+ * Runs before every page (Next.js 16 "proxy", formerly middleware).
  *
- * Language rules (I18N-02, Google's advice for multilingual sites):
+ * Security: every page gets a Content-Security-Policy with a fresh nonce
+ * (src/lib/security/csp.ts). The nonce goes into the request headers too,
+ * which is where Next.js reads it to mark its own scripts as trusted.
+ *
+ * Language rules (I18N-02, Google's advice for multilingual sites), public
+ * pages only:
  * - the URL decides the language: /x is English, /hi/x is Hindi, ...
  * - a visitor's explicit choice (cookie written when they switch language) is
  *   remembered: opening an English address takes them to their language
@@ -17,31 +26,64 @@ const handleI18nRouting = createMiddleware(routing);
  *   (localeDetection: false), so search engines see every language at its own URL.
  */
 export default function proxy(request: NextRequest) {
+  // Form posts (server actions) render no new page: pass them through as
+  // they are, so their body is never touched.
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return route(request, request, new Headers(request.headers));
+  }
+
+  const nonce = createNonce();
+  const csp = buildCsp({
+    nonce,
+    isDev: process.env.NODE_ENV === "development",
+  });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  const response = route(
+    request,
+    new NextRequest(request, { headers: requestHeaders }),
+    requestHeaders,
+  );
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+function route(
+  original: NextRequest,
+  withNonce: NextRequest,
+  requestHeaders: Headers,
+): NextResponse {
+  if (PANEL.test(original.nextUrl.pathname)) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   // Only real page loads: never redirect the client router's background
   // requests (prefetch / revalidation), which would corrupt its cache.
-  const fetchDest = request.headers.get("sec-fetch-dest");
+  const fetchDest = original.headers.get("sec-fetch-dest");
   const isPageLoad =
-    request.method === "GET" &&
+    original.method === "GET" &&
     (fetchDest === null || fetchDest === "document");
 
   if (isPageLoad) {
     const target = rememberedLocalePath(
-      request.nextUrl.pathname,
-      request.cookies.get(LOCALE_COOKIE)?.value,
+      original.nextUrl.pathname,
+      original.cookies.get(LOCALE_COOKIE)?.value,
     );
     if (target) {
-      const url = request.nextUrl.clone();
+      const url = original.nextUrl.clone();
       url.pathname = target;
       return NextResponse.redirect(url, 307); // temporary: depends on the visitor
     }
   }
 
-  return handleI18nRouting(request);
+  // next-intl passes the request's headers on, nonce included.
+  return handleI18nRouting(withNonce);
 }
 
 export const config = {
-  // Public pages only. Skipped: API routes, Next.js internals, files with an
-  // extension (images, fonts, robots.txt...), and the logged-in areas
-  // (/admin, /partner, /student) which have no language prefix.
-  matcher: ["/((?!api|_next|_vercel|admin|partner|student|.*\\..*).*)"],
+  // Every page. Skipped: API routes, Next.js internals and files with an
+  // extension (images, fonts, robots.txt...), which run no scripts.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

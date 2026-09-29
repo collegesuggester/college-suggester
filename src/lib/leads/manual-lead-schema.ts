@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { FEE_BANDS } from "@/lib/catalogue/fee-bands";
 import { normaliseIndianMobile } from "@/lib/contact";

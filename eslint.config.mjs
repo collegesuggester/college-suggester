@@ -6,6 +6,25 @@ import prettier from "eslint-config-prettier/flat";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Zod comes from "@/lib/zod", which sets it up to work under the site's
+    // Content-Security-Policy (see that file).
+    ignores: ["src/lib/zod.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "zod",
+              message:
+                'Import { z } from "@/lib/zod" instead (CSP-safe setup).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Last: turn off stylistic rules that Prettier handles.
   prettier,
   globalIgnores([

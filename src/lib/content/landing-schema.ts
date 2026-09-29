@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * A campaign landing page (LP-01…03): one headline, a few reasons, and the

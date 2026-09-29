@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * A page the client writes: About, Contact, Terms, Privacy, Refund, Disclaimer

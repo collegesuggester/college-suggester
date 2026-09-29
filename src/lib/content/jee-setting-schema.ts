@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * The JEE Main candidate count the admin sets on the Settings page: how many

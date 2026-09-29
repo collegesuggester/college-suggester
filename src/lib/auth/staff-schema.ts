@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Creating a staff account from the admin panel (A21, NFR-03). Only a Super

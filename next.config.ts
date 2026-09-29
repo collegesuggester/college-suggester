@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { SECURITY_HEADERS } from "./src/lib/security/csp";
+
 const nextConfig: NextConfig = {
   // Self-hosted on our own server (Docker): builds a minimal, self-contained server in .next/standalone.
   output: "standalone",
@@ -8,6 +10,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Links to routes that don't exist become type errors.
   typedRoutes: true,
+  // The same security headers on every response, images and build files
+  // included, whatever sits in front (src/lib/security/csp.ts). The
+  // Content-Security-Policy itself is per request, in src/proxy.ts.
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   // Files read at run time that the build can't see through imports.
   outputFileTracingIncludes: {
     "/admin/leads/import/template": [
