@@ -85,11 +85,12 @@ test.describe("Settings", () => {
       await page.getByLabel(label).fill("");
     }
     await page.getByRole("button", { name: "Save tracking" }).click();
-    await expect(
-      page.getByText("Saved. Tracking is live on the site."),
-    ).toBeVisible();
+    // The "Saved" message is still on screen from the first save, so it can't
+    // tell us this save has finished: re-read the page until the scripts go.
+    await expect
+      .poll(async () => (await page.request.get("/")).text())
+      .not.toContain("googletagmanager");
     const off = await (await page.request.get("/")).text();
-    expect(off).not.toContain("googletagmanager");
     expect(off).not.toContain("fbevents");
   });
 });
