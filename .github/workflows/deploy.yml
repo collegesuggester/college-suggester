@@ -1,12 +1,17 @@
 name: Deploy
 
-# main -> production, develop -> staging. Builds here (the 1 vCPU server never
-# runs a build), ships one archive over SSH, and the server's release.sh
-# migrates the database, switches to the new release and checks it answers
-# (rolling back on its own if it does not). See deploy/README.md.
+# One branch, main. A push to main goes to production, but only after CI has
+# passed on that exact commit. Staging is a manual button (Actions -> Deploy ->
+# Run workflow -> staging), for the client to preview something first.
+# Builds here (the 1 vCPU server never runs a build), ships one archive over
+# SSH, and the server's release.sh migrates the database, switches to the new
+# release and checks it answers (rolling back on its own if it does not).
+# See deploy/README.md.
 on:
-  push:
-    branches: [main, develop]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       target:
@@ -19,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.event.workflow_run.head_branch || github.ref }}
   cancel-in-progress: false # never stop a deploy half-way
 
 env:
@@ -28,10 +33,17 @@ env:
 jobs:
   target:
     name: Choose the target
+    # Automatic deploys only for a push to main whose CI passed.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     outputs:
       name: ${{ steps.pick.outputs.name }}
       enabled: ${{ steps.pick.outputs.enabled }}
+      # The exact commit CI tested (or the one chosen by hand).
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       # A target is deployed only once it exists and has been switched on with
       # the repository variable DEPLOY_STAGING / DEPLOY_PRODUCTION = true
@@ -43,10 +55,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             name="${{ inputs.target }}"
-          elif [ "${{ github.ref_name }}" = "main" ]; then
-            name=production
           else
-            name=staging
+            name=production
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           if [ "$name" = production ]; then switch="$DEPLOY_PRODUCTION"; else switch="$DEPLOY_STAGING"; fi
@@ -67,6 +77,8 @@ jobs:
     environment: ${{ needs.target.outputs.name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.target.outputs.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -115,6 +127,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.target.outputs.ref }}
           sparse-checkout: deploy/scripts
       - uses: actions/download-artifact@v4
         with:

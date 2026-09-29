@@ -22,7 +22,7 @@ Uploads: /var/lib/college-suggester/uploads      Backups: nightly → Cloudflare
 | `scripts/rollback.sh`                      | Put the previous release back                                                                           |
 | `scripts/backup.sh` / `scripts/restore.sh` | Nightly backup; restore (into a scratch database by default)                                            |
 | `env.production.example`                   | The server's settings file (never committed with real values)                                           |
-| `../.github/workflows/deploy.yml`          | Builds in GitHub, ships over SSH: `main` → production, `develop` → staging                              |
+| `../.github/workflows/deploy.yml`          | Builds in GitHub, ships over SSH: `main` → production after CI passes; staging by manual button         |
 
 ## 1. Before you start (the client provides)
 
@@ -99,7 +99,7 @@ NODE_ENV=production npm run db:seed      # languages, states, courses, exams, pl
 npm run admin:create -- --email owner@DOMAIN --name "Owner" --role super_admin   # the first account; prints the password once
 ```
 
-Then push to `develop` (staging) or `main` (production), or run the **Deploy** workflow by hand. The server migrates
+Then push to `main` (production, once CI passes) or run the **Deploy** workflow by hand (staging or production). The server migrates
 the database (nothing to do the first time), switches to the new release, restarts the site and checks `/en` answers.
 If it does not answer it puts the previous release back by itself and the job fails.
 

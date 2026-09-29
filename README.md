@@ -278,9 +278,14 @@ python build_lead_import_template.py
 
 **Branches**
 
-- `main`: production-ready only. Never commit directly once development starts.
-- `develop`: integration branch, deployed to staging.
-- `feature/<short-name>`, `fix/<short-name>`: one branch per change, merged into `develop` after review and green checks.
+One branch, `main` (trunk-based; decided 2026-09-29). Each change is committed to `main` and pushed:
+
+- Before a push, the pre-push hook runs the type check and unit tests on your machine.
+- After a push, GitHub runs CI (lint, types, format, unit, database and end-to-end tests). **Only if CI passes** does
+  the Deploy workflow put that exact commit on production. A failed CI deploys nothing.
+- Staging is a manual button for previews: Actions → Deploy → Run workflow → `staging`.
+- For a large or risky change, a short-lived `feature/<short-name>` branch and a pull request into `main` is still
+  fine; CI runs on the pull request.
 
 **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, e.g. `feat(leads): block duplicate phone numbers on import`.
 
