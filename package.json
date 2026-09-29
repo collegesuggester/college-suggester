@@ -100,5 +100,9 @@
     "prisma@7.10.0": true,
     "esbuild@0.28.2": true,
     "@parcel/watcher@2.6.0": true
+  },
+  "overrides": {
+    "mysql2": "^3.24.4",
+    "deepmerge-ts": "^8.0.0"
   }
 }
