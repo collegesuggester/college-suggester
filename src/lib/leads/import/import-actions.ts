@@ -7,6 +7,7 @@ import readXlsxFile from "read-excel-file/node";
 
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 
 import { MANUAL_SOURCES } from "../manual-lead-schema";
@@ -238,6 +239,13 @@ export async function previewLeadImport(
     },
     select: { id: true },
   });
+  await audit({
+    action: "lead_import.upload",
+    entityType: "lead_import",
+    entityId: saved.id,
+    entityLabel: name,
+    summary: `Uploaded ${name} (${rows.length} rows) for a lead import preview. No leads saved yet.`,
+  });
 
   revalidatePath("/admin/leads/import");
   redirect(`/admin/leads/import/${saved.id}` as Route);
@@ -347,6 +355,14 @@ export async function applyLeadImport(
   revalidatePath("/admin/leads/import");
   revalidatePath(`/admin/leads/import/${id}`);
   const s = result.summary;
+  await audit({
+    action: "lead_import.apply",
+    entityType: "lead_import",
+    entityId: id,
+    entityLabel: (await loadImport(id))?.fileName ?? null,
+    summary: `Imported leads: ${s.created} new, ${s.keptExisting} already in the CRM, ${s.invalid} invalid, ${s.repeated} repeated.`,
+    changes: { ...s },
+  });
   return {
     status: "applied",
     message: `Imported: ${s.created} new ${s.created === 1 ? "lead" : "leads"}, ${s.keptExisting} already in the CRM (${s.keptWithPartner} kept with their partner), ${s.invalid} skipped as invalid, ${s.repeated} repeated in the sheet.`,
@@ -358,10 +374,20 @@ export async function discardLeadImport(
   formData: FormData,
 ): Promise<LeadImportState> {
   if (!(await admin())) return NOT_ALLOWED;
-  await db.leadImport.updateMany({
-    where: { id: String(formData.get("id") ?? ""), status: "previewed" },
+  const id = String(formData.get("id") ?? "");
+  const { count } = await db.leadImport.updateMany({
+    where: { id, status: "previewed" },
     data: { status: "discarded" },
   });
+  if (count > 0) {
+    await audit({
+      action: "lead_import.discard",
+      entityType: "lead_import",
+      entityId: id,
+      entityLabel: (await loadImport(id))?.fileName ?? null,
+      summary: "Discarded a lead import preview. Nothing was saved.",
+    });
+  }
   revalidatePath("/admin/leads/import");
   redirect("/admin/leads/import");
 }

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -48,7 +50,19 @@ export async function savePage(
   const slug = String(formData.get("slug") ?? "");
   const page = await db.page.findUnique({
     where: { slug },
-    select: { id: true, visibility: true },
+    select: {
+      id: true,
+      visibility: true,
+      translations: {
+        where: { locale: "en" },
+        select: {
+          title: true,
+          body: true,
+          seoTitle: true,
+          seoDescription: true,
+        },
+      },
+    },
   });
   if (!page) return { status: "error", message: "That page no longer exists." };
 
@@ -87,6 +101,20 @@ export async function savePage(
   });
 
   refresh(slug);
+  // The page text itself is long: the log says it changed, not what it says.
+  const changes = changedFields(page.translations[0] ?? null, data, {
+    hidden: ["body"],
+  });
+  if (Object.keys(changes).length > 0) {
+    await audit({
+      action: "page.update",
+      entityType: "page",
+      entityId: slug,
+      entityLabel: values.title,
+      summary: `Edited the page "${values.title}": ${describeFields(changes)}.`,
+      changes,
+    });
+  }
   return { status: "saved", message: "Saved." };
 }
 
@@ -102,7 +130,11 @@ export async function setPageVisibility(
     where: { slug },
     select: {
       id: true,
-      translations: { where: { locale: "en" }, select: { body: true } },
+      visibility: true,
+      translations: {
+        where: { locale: "en" },
+        select: { body: true, title: true },
+      },
     },
   });
   if (!page) return { status: "error", message: "That page no longer exists." };
@@ -117,6 +149,18 @@ export async function setPageVisibility(
     data: { visibility: live ? "live" : "hidden" },
   });
   refresh(slug);
+  const title = page.translations[0]?.title ?? slug;
+  if (page.visibility !== (live ? "live" : "hidden")) {
+    await audit({
+      action: live ? "page.publish" : "page.hide",
+      entityType: "page",
+      entityId: slug,
+      entityLabel: title,
+      summary: live
+        ? `Published the page "${title}".`
+        : `Hid the page "${title}".`,
+    });
+  }
   return {
     status: "saved",
     message: live

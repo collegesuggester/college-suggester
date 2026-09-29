@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -42,7 +44,22 @@ function fields(formData: FormData): Record<string, string> {
   return values;
 }
 
+/** What each section is called in the activity log. */
+const SECTION: Record<string, string> = {
+  contact: "Contact details",
+  admission_year: "Admission year",
+  homepage_stats: "Homepage numbers",
+  tracking: "Tracking IDs",
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 async function store(key: string, value: Prisma.InputJsonValue) {
+  const before = (
+    await db.siteSetting.findUnique({ where: { key }, select: { value: true } })
+  )?.value;
   await db.siteSetting.upsert({
     where: { key },
     update: { value },
@@ -50,6 +67,21 @@ async function store(key: string, value: Prisma.InputJsonValue) {
   });
   // Header, footer, sticky bar and tracking read these on every page.
   revalidatePath("/", "layout");
+
+  const changes =
+    isRecord(before) && isRecord(value)
+      ? changedFields(before, value)
+      : changedFields({ value: before }, { value });
+  if (Object.keys(changes).length > 0) {
+    await audit({
+      action: "settings.update",
+      entityType: "setting",
+      entityId: key,
+      entityLabel: SECTION[key] ?? key,
+      summary: `Changed ${SECTION[key] ?? key}: ${describeFields(changes)}.`,
+      changes,
+    });
+  }
 }
 
 const NOT_ALLOWED: SettingsState = {

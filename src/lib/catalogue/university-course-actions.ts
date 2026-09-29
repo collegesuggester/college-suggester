@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { Prisma } from "@/generated/prisma/client";
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -43,6 +46,62 @@ function refresh(universityId: string, id?: string) {
   revalidatePath(coursesPath(universityId));
   if (id) revalidatePath(`${coursesPath(universityId)}/${id}`);
   revalidatePath("/admin/universities");
+}
+
+/**
+ * A course row as its form sees it (course and exams by slug, English text
+ * alongside) plus what to call it in the activity log: "B.Tech CSE at KIIT".
+ */
+async function formSnapshot(id: string) {
+  const row = await db.universityCourse.findUnique({
+    where: { id },
+    include: {
+      university: { select: { name: true } },
+      course: {
+        select: {
+          slug: true,
+          translations: { where: { locale: "en" }, select: { name: true } },
+        },
+      },
+      exams: { select: { entranceExam: { select: { slug: true } } } },
+      translations: { where: { locale: "en" } },
+    },
+  });
+  if (!row) return null;
+  const { university, course, exams, translations, ...fields } = row;
+  const courseName = course.translations[0]?.name ?? course.slug;
+  const name = fields.specialisation
+    ? `${courseName} (${fields.specialisation})`
+    : courseName;
+  return {
+    label: `${name} at ${university.name}`,
+    values: {
+      ...fields,
+      courseSlug: course.slug,
+      exams: exams.map((exam) => exam.entranceExam.slug).sort(),
+      eligibilityText: translations[0]?.eligibilityText ?? null,
+      feeNotes: translations[0]?.feeNotes ?? null,
+    },
+  };
+}
+
+async function logCourse(
+  universityId: string,
+  id: string,
+  label: string,
+  action: AuditAction,
+  summary: string,
+  changes?: Record<string, unknown>,
+) {
+  await audit({
+    action,
+    entityType: "university_course",
+    entityId: id,
+    entityLabel: label,
+    parentId: universityId,
+    summary,
+    changes: changes ?? null,
+  });
 }
 
 /** Repeated fields (the exam checkboxes) must survive the trip. */
@@ -127,6 +186,8 @@ export async function saveUniversityCourse(
     }
   }
 
+  const before = current ? await formSnapshot(current.id) : null;
+
   let savedId: string;
   try {
     savedId = await db.$transaction(async (tx) => {
@@ -191,6 +252,39 @@ export async function saveUniversityCourse(
   }
 
   refresh(universityId, savedId);
+
+  const after = await formSnapshot(savedId);
+  if (after) {
+    const changes = changedFields(
+      before?.values ?? null,
+      {
+        ...courseRecord(values, course.id),
+        courseSlug: values.courseSlug,
+        exams: [...values.exams].sort(),
+        ...courseEnglishText(values),
+      },
+      { omit: ["courseId"] },
+    );
+    if (!current) {
+      await logCourse(
+        universityId,
+        savedId,
+        after.label,
+        "course_row.create",
+        `Added ${after.label} (hidden).`,
+      );
+    } else if (Object.keys(changes).length > 0) {
+      await logCourse(
+        universityId,
+        savedId,
+        after.label,
+        "course_row.update",
+        `Edited ${after.label}: ${describeFields(changes)}.`,
+        changes,
+      );
+    }
+  }
+
   if (!current) {
     redirect(`${coursesPath(universityId)}/${savedId}?created=1` as Route);
   }
@@ -204,12 +298,14 @@ async function loadForStatus(formData: FormData) {
     where: { id, universityId },
     select: {
       id: true,
+      visibility: true,
       lastVerifiedOn: true,
       dataSourceUrl: true,
       archivedAt: true,
     },
   });
-  return { universityId, row };
+  const label = row ? ((await formSnapshot(row.id))?.label ?? "") : "";
+  return { universityId, row, label };
 }
 
 export async function setUniversityCourseVisibility(
@@ -223,7 +319,7 @@ export async function setUniversityCourseVisibility(
   if (visibility !== "live" && visibility !== "hidden") {
     return { status: "error", message: "Choose Live or Hidden." };
   }
-  const { universityId, row } = await loadForStatus(formData);
+  const { universityId, row, label } = await loadForStatus(formData);
   if (!row)
     return { status: "error", message: "That course no longer exists." };
 
@@ -239,6 +335,16 @@ export async function setUniversityCourseVisibility(
     data: { visibility },
   });
   refresh(universityId, row.id);
+  if (row.visibility !== visibility) {
+    await logCourse(
+      universityId,
+      row.id,
+      label,
+      visibility === "live" ? "course_row.publish" : "course_row.hide",
+      visibility === "live" ? `Made ${label} live.` : `Hid ${label}.`,
+      { visibility: { from: row.visibility, to: visibility } },
+    );
+  }
   return {
     status: "done",
     message:
@@ -255,7 +361,7 @@ export async function archiveUniversityCourse(
   if (!(await requireContentEditor())) {
     return { status: "error", message: "You can't edit courses." };
   }
-  const { universityId, row } = await loadForStatus(formData);
+  const { universityId, row, label } = await loadForStatus(formData);
   if (!row)
     return { status: "error", message: "That course no longer exists." };
   if (row.archivedAt)
@@ -266,6 +372,13 @@ export async function archiveUniversityCourse(
     data: { archivedAt: new Date(), visibility: "hidden" },
   });
   refresh(universityId, row.id);
+  await logCourse(
+    universityId,
+    row.id,
+    label,
+    "course_row.archive",
+    `Archived ${label}.`,
+  );
   return { status: "done", message: "Archived." };
 }
 
@@ -276,7 +389,7 @@ export async function restoreUniversityCourse(
   if (!(await requireContentEditor())) {
     return { status: "error", message: "You can't edit courses." };
   }
-  const { universityId, row } = await loadForStatus(formData);
+  const { universityId, row, label } = await loadForStatus(formData);
   if (!row)
     return { status: "error", message: "That course no longer exists." };
   if (!row.archivedAt)
@@ -288,5 +401,12 @@ export async function restoreUniversityCourse(
     data: { archivedAt: null },
   });
   refresh(universityId, row.id);
+  await logCourse(
+    universityId,
+    row.id,
+    label,
+    "course_row.restore",
+    `Restored ${label} as hidden.`,
+  );
   return { status: "done", message: "Restored as Hidden." };
 }

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -42,6 +44,34 @@ function fields(formData: FormData) {
   return values;
 }
 
+/**
+ * One activity entry. A homepage FAQ is named by its question; a testimonial
+ * only by its id, because it carries a student's name.
+ */
+async function logFaq(id: string, action: AuditAction, verb: string) {
+  const text = await db.faqTranslation.findUnique({
+    where: { faqId_locale: { faqId: id, locale: "en" } },
+    select: { question: true },
+  });
+  const question = text?.question.slice(0, 80) ?? "a question";
+  await audit({
+    action,
+    entityType: "homepage_faq",
+    entityId: id,
+    entityLabel: question,
+    summary: `${verb} the homepage FAQ "${question}".`,
+  });
+}
+
+async function logTestimonial(id: string, action: AuditAction, verb: string) {
+  await audit({
+    action,
+    entityType: "testimonial",
+    entityId: id,
+    summary: `${verb} a testimonial.`,
+  });
+}
+
 function refresh(area: "faqs" | "testimonials") {
   revalidatePath(`/admin/content/${area}`);
   revalidatePath("/", "layout");
@@ -69,7 +99,7 @@ export async function saveFaq(
     if (!existing) return GONE;
   }
 
-  await db.$transaction(async (tx) => {
+  const savedId = await db.$transaction(async (tx) => {
     const faq = id
       ? { id }
       : await tx.faq.create({
@@ -92,9 +122,15 @@ export async function saveFaq(
       update: { question, answer },
       create: { faqId: faq.id, locale: "en", question, answer },
     });
+    return faq.id;
   });
 
   refresh("faqs");
+  await logFaq(
+    savedId,
+    id ? "homepage_faq.update" : "homepage_faq.create",
+    id ? "Edited" : "Added",
+  );
   return { status: "saved", message: id ? "Saved." : "Question added." };
 }
 
@@ -103,14 +139,19 @@ export async function setFaqVisible(
   formData: FormData,
 ): Promise<ContentItemState> {
   if (!(await requireContentEditor())) return NOT_ALLOWED;
+  const id = String(formData.get("id") ?? "");
+  const live = formData.get("visible") === "true";
   const { count } = await db.faq.updateMany({
-    where: { id: String(formData.get("id") ?? ""), isHomepage: true },
-    data: {
-      visibility: formData.get("visible") === "true" ? "live" : "hidden",
-    },
+    where: { id, isHomepage: true },
+    data: { visibility: live ? "live" : "hidden" },
   });
   if (count === 0) return GONE;
   refresh("faqs");
+  await logFaq(
+    id,
+    live ? "homepage_faq.publish" : "homepage_faq.hide",
+    live ? "Showed" : "Hid",
+  );
   return { status: "saved", message: "Saved." };
 }
 
@@ -138,6 +179,11 @@ export async function moveFaq(
     ),
   );
   refresh("faqs");
+  await logFaq(
+    id,
+    "homepage_faq.move",
+    formData.get("direction") === "up" ? "Moved up" : "Moved down",
+  );
   return { status: "saved", message: "Moved." };
 }
 
@@ -146,11 +192,24 @@ export async function deleteFaq(
   formData: FormData,
 ): Promise<ContentItemState> {
   if (!(await requireContentEditor())) return NOT_ALLOWED;
+  const id = String(formData.get("id") ?? "");
+  const text = await db.faqTranslation.findUnique({
+    where: { faqId_locale: { faqId: id, locale: "en" } },
+    select: { question: true },
+  });
   const { count } = await db.faq.deleteMany({
-    where: { id: String(formData.get("id") ?? ""), isHomepage: true },
+    where: { id, isHomepage: true },
   });
   if (count === 0) return GONE;
   refresh("faqs");
+  const question = text?.question.slice(0, 80) ?? "a question";
+  await audit({
+    action: "homepage_faq.delete",
+    entityType: "homepage_faq",
+    entityId: id,
+    entityLabel: question,
+    summary: `Deleted the homepage FAQ "${question}".`,
+  });
   return { status: "saved", message: "Deleted." };
 }
 
@@ -188,7 +247,7 @@ export async function saveTestimonial(
     consentOnFile: values.consentOnFile,
   };
 
-  await db.$transaction(async (tx) => {
+  const savedId = await db.$transaction(async (tx) => {
     const row = id
       ? await tx.testimonial.update({
           where: { id },
@@ -210,9 +269,19 @@ export async function saveTestimonial(
       update: { quote: values.quote },
       create: { testimonialId: row.id, locale: "en", quote: values.quote },
     });
+    return row.id;
   });
 
   refresh("testimonials");
+  await logTestimonial(
+    savedId,
+    id ? "testimonial.update" : "testimonial.create",
+    id
+      ? visibility === "hidden"
+        ? "Edited and hid (no consent on file)"
+        : "Edited"
+      : "Added",
+  );
   return {
     status: "saved",
     message: id
@@ -246,6 +315,11 @@ export async function setTestimonialVisible(
     data: { visibility: live ? "live" : "hidden" },
   });
   refresh("testimonials");
+  await logTestimonial(
+    id,
+    live ? "testimonial.publish" : "testimonial.hide",
+    live ? "Showed" : "Hid",
+  );
   return {
     status: "saved",
     message: live ? "Shown on the website." : "Hidden.",
@@ -278,6 +352,11 @@ export async function moveTestimonial(
     ),
   );
   refresh("testimonials");
+  await logTestimonial(
+    id,
+    "testimonial.move",
+    formData.get("direction") === "up" ? "Moved up" : "Moved down",
+  );
   return { status: "saved", message: "Moved." };
 }
 
@@ -286,10 +365,10 @@ export async function deleteTestimonial(
   formData: FormData,
 ): Promise<ContentItemState> {
   if (!(await requireContentEditor())) return NOT_ALLOWED;
-  const { count } = await db.testimonial.deleteMany({
-    where: { id: String(formData.get("id") ?? "") },
-  });
+  const id = String(formData.get("id") ?? "");
+  const { count } = await db.testimonial.deleteMany({ where: { id } });
   if (count === 0) return GONE;
   refresh("testimonials");
+  await logTestimonial(id, "testimonial.delete", "Deleted");
   return { status: "saved", message: "Deleted." };
 }

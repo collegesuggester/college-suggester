@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 import { slugify, universitySlug } from "@/lib/slug";
@@ -46,6 +49,57 @@ export type UniversityStatusState =
 function refreshAdmin(id: string) {
   revalidatePath("/admin/universities");
   revalidatePath(`/admin/universities/${id}`);
+}
+
+/**
+ * A university as its form sees it (place names, not ids; the English text
+ * alongside), so the activity log can say what an edit changed.
+ */
+async function formSnapshot(id: string) {
+  const row = await db.university.findUnique({
+    where: { id },
+    include: {
+      state: { select: { slug: true } },
+      city: { select: { nameI18n: true } },
+      group: { select: { name: true } },
+      translations: { where: { locale: "en" } },
+    },
+  });
+  if (!row) return null;
+  const { state, city, group, translations, ...fields } = row;
+  const text = translations[0];
+  return {
+    ...fields,
+    state: state.slug,
+    city: localizedName(city.nameI18n, "en"),
+    campusGroup: group?.name ?? null,
+    overviewShort: text?.overviewShort ?? null,
+    about: text?.about ?? null,
+    highlights: text?.highlights ?? [],
+    facilities: text?.facilities ?? [],
+    admissionProcess: text?.admissionProcess ?? null,
+    otherRankings: text?.otherRankings ?? null,
+    seoTitle: text?.seoTitle ?? null,
+    seoDescription: text?.seoDescription ?? null,
+  };
+}
+
+/** Who did what to this university, for the activity log. */
+async function logUniversity(
+  id: string,
+  name: string,
+  action: AuditAction,
+  summary: string,
+  changes?: Record<string, unknown>,
+) {
+  await audit({
+    action,
+    entityType: "university",
+    entityId: id,
+    entityLabel: name,
+    summary,
+    changes: changes ?? null,
+  });
 }
 
 function formObject(formData: FormData): Record<string, string> {
@@ -138,6 +192,8 @@ export async function saveUniversity(
     };
   }
 
+  const before = current ? await formSnapshot(current.id) : null;
+
   const slugChanged = current !== null && current.slug !== slug;
   if (slugChanged && current.archivedAt) {
     return {
@@ -225,6 +281,35 @@ export async function saveUniversity(
 
   refreshAdmin(saved.id);
 
+  const changes = changedFields(
+    before,
+    {
+      ...universityRecord(values),
+      slug,
+      state: values.stateSlug,
+      city: values.city,
+      campusGroup: values.campusGroup,
+      ...universityEnglishText(values),
+    },
+    { omit: ["translationStatus"] },
+  );
+  if (!current) {
+    await logUniversity(
+      saved.id,
+      values.name,
+      "university.create",
+      `Added ${values.name} (hidden).`,
+    );
+  } else if (Object.keys(changes).length > 0) {
+    await logUniversity(
+      saved.id,
+      values.name,
+      "university.update",
+      `Edited ${values.name}: ${describeFields(changes)}.`,
+      changes,
+    );
+  }
+
   if (!current) {
     redirect(`/admin/universities/${saved.id}?created=1`);
   }
@@ -256,6 +341,8 @@ export async function setUniversityVisibility(
     where: { id },
     select: {
       id: true,
+      name: true,
+      visibility: true,
       lastVerifiedOn: true,
       dataSourceUrls: true,
       archivedAt: true,
@@ -278,6 +365,17 @@ export async function setUniversityVisibility(
 
   await db.university.update({ where: { id }, data: { visibility } });
   refreshAdmin(id);
+  if (university.visibility !== visibility) {
+    await logUniversity(
+      id,
+      university.name,
+      visibility === "live" ? "university.publish" : "university.hide",
+      visibility === "live"
+        ? `Made ${university.name} live.`
+        : `Hid ${university.name}.`,
+      { visibility: { from: university.visibility, to: visibility } },
+    );
+  }
 
   return {
     status: "done",
@@ -304,6 +402,7 @@ export async function archiveUniversity(
     where: { id },
     select: {
       id: true,
+      name: true,
       slug: true,
       archivedAt: true,
       city: { select: { slug: true, nameI18n: true } },
@@ -346,6 +445,13 @@ export async function archiveUniversity(
     }),
   ]);
   refreshAdmin(id);
+  await logUniversity(
+    id,
+    university.name,
+    "university.archive",
+    `Archived ${university.name}; its page now sends visitors to ${target}.`,
+    { redirectTo: target },
+  );
 
   return {
     status: "done",
@@ -365,7 +471,7 @@ export async function restoreUniversity(
   const id = String(formData.get("id") ?? "");
   const university = await db.university.findUnique({
     where: { id },
-    select: { id: true, slug: true, archivedAt: true },
+    select: { id: true, name: true, slug: true, archivedAt: true },
   });
   if (!university) {
     return { status: "error", message: "That university no longer exists." };
@@ -382,6 +488,12 @@ export async function restoreUniversity(
     db.slugRedirect.deleteMany({ where: { fromPath: path } }),
   ]);
   refreshAdmin(id);
+  await logUniversity(
+    id,
+    university.name,
+    "university.restore",
+    `Restored ${university.name} as hidden.`,
+  );
 
   return {
     status: "done",

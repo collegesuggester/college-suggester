@@ -33,6 +33,8 @@ export const CAPABILITIES = [
   "settings.write",
   /** Create and suspend staff accounts. */
   "users.manage",
+  /** Read the activity log: who changed what (A22). */
+  "audit.read",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -52,6 +54,7 @@ const BY_ROLE: Record<Role, readonly Capability[]> = {
     "content.write",
     "partners.manage",
     "settings.write",
+    "audit.read",
   ],
   content_editor: ["content.write"],
   partner: ["leads.read", "leads.write"],

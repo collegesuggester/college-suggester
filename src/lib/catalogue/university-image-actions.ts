@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
+
+import { logUniversityPart } from "./log-university-part";
 import {
   type ImageKind,
   imageProblem,
@@ -174,6 +176,11 @@ export async function uploadUniversityImage(
   }
 
   refresh(universityId);
+  await logUniversityPart(
+    universityId,
+    kind === "logo" ? "university_logo.upload" : "university_photo.upload",
+    kind === "logo" ? "Uploaded a logo" : "Added a photo",
+  );
   return {
     status: "saved",
     message: kind === "logo" ? "Logo saved." : "Photo added.",
@@ -204,6 +211,11 @@ export async function removeUniversityLogo(
   await removeMediaFiles(filesOf(readVariants(logo.variants)));
 
   refresh(universityId);
+  await logUniversityPart(
+    universityId,
+    "university_logo.remove",
+    "Removed the logo",
+  );
   return { status: "saved", message: "Logo removed." };
 }
 
@@ -230,6 +242,11 @@ export async function deleteUniversityPhoto(
   await removeMediaFiles(filesOf(readVariants(link.media.variants)));
 
   refresh(universityId);
+  await logUniversityPart(
+    universityId,
+    "university_photo.delete",
+    "Deleted a photo",
+  );
   return { status: "saved", message: "Photo deleted." };
 }
 
@@ -260,6 +277,11 @@ export async function updateUniversityPhoto(
     data: { altI18n: { en: alt }, kind: kind as ImageKind },
   });
   refresh(universityId);
+  await logUniversityPart(
+    universityId,
+    "university_photo.update",
+    "Edited a photo's caption or type",
+  );
   return { status: "saved", message: "Saved." };
 }
 
@@ -292,5 +314,10 @@ export async function moveUniversityPhoto(
     ),
   );
   refresh(universityId);
+  await logUniversityPart(
+    universityId,
+    "university_photo.move",
+    "Moved a photo",
+  );
   return { status: "saved", message: "Moved." };
 }

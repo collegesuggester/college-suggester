@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import { sendNewLeadAlert } from "@/lib/notifications/lead-alert";
+import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 
@@ -45,15 +46,6 @@ const limiter = createRateLimiter({
   limit: positiveNumber(process.env.LEAD_RATE_LIMIT, 5),
   windowMs: positiveNumber(process.env.LEAD_RATE_WINDOW_MINUTES, 10) * 60_000,
 });
-
-/** The visitor's address, as far as Cloudflare and the proxy report it. */
-function clientIp(requestHeaders: Headers): string {
-  return (
-    requestHeaders.get("cf-connecting-ip") ??
-    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
-}
 
 export async function submitLead(
   _previous: LeadFormState,

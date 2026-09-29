@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import readXlsxFile from "read-excel-file/node";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { audit } from "@/lib/audit/audit";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -89,6 +90,13 @@ export async function previewUniversityImport(
     },
     select: { id: true },
   });
+  await audit({
+    action: "catalogue_import.upload",
+    entityType: "catalogue_import",
+    entityId: saved.id,
+    entityLabel: file.name.slice(0, 200),
+    summary: `Uploaded ${file.name.slice(0, 200)} for a university import preview. Nothing saved yet.`,
+  });
 
   revalidatePath("/admin/universities/import");
   redirect(`/admin/universities/import/${saved.id}` as Route);
@@ -103,7 +111,13 @@ export async function applyUniversityImport(
   const id = String(formData.get("id") ?? "");
   const found = await db.catalogueImport.findUnique({
     where: { id },
-    select: { status: true, plan: true, issues: true, createdAt: true },
+    select: {
+      status: true,
+      plan: true,
+      issues: true,
+      createdAt: true,
+      fileName: true,
+    },
   });
   if (!found)
     return { status: "error", message: "That import no longer exists." };
@@ -147,6 +161,21 @@ export async function applyUniversityImport(
   }
 
   revalidatePath("/admin/universities", "layout");
+  const plan = found.plan as unknown as ImportPlan;
+  await audit({
+    action: "catalogue_import.apply",
+    entityType: "catalogue_import",
+    entityId: id,
+    entityLabel: found.fileName,
+    summary: `Imported ${found.fileName}: ${plan.universities.length} universities, ${plan.courses.length} course rows, ${plan.dates.length} dates, ${plan.scholarships.length} scholarships, ${plan.faqs.length} FAQs.`,
+    changes: {
+      universities: plan.universities.length,
+      courses: plan.courses.length,
+      dates: plan.dates.length,
+      scholarships: plan.scholarships.length,
+      faqs: plan.faqs.length,
+    },
+  });
   return {
     status: "applied",
     message: "Imported. Everything in the file is now in the catalogue.",
@@ -158,10 +187,26 @@ export async function discardUniversityImport(
   formData: FormData,
 ): Promise<ImportState> {
   if (!(await requireContentEditor())) return NOT_ALLOWED;
-  await db.catalogueImport.updateMany({
-    where: { id: String(formData.get("id") ?? ""), status: "previewed" },
+  const id = String(formData.get("id") ?? "");
+  const { count } = await db.catalogueImport.updateMany({
+    where: { id, status: "previewed" },
     data: { status: "discarded" },
   });
+  if (count > 0) {
+    await audit({
+      action: "catalogue_import.discard",
+      entityType: "catalogue_import",
+      entityId: id,
+      entityLabel:
+        (
+          await db.catalogueImport.findUnique({
+            where: { id },
+            select: { fileName: true },
+          })
+        )?.fileName ?? null,
+      summary: "Discarded a university import preview. Nothing was saved.",
+    });
+  }
   revalidatePath("/admin/universities/import");
   redirect("/admin/universities/import");
 }

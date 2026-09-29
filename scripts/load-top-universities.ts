@@ -23,6 +23,7 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { recordAudit } from "../src/lib/audit/record";
 import {
   findExistingName,
   topUniversityProblems,
@@ -323,6 +324,21 @@ async function main() {
     });
     counts.courseAdded += 1;
   }
+
+  // A script has no signed-in person: the log names the script instead.
+  await recordAudit(
+    db,
+    { id: null, name: "Server script (npm run db:load-top)", role: null },
+    {
+      action: LIVE ? "university.bulk_publish" : "university.bulk_load",
+      entityType: "university",
+      entityLabel: "Top-20 list",
+      summary: LIVE
+        ? `Loaded and published the Top-20 list as an approximate first fill: ${counts.created} added, ${counts.updated} updated.`
+        : `Loaded the Top-20 list as hidden drafts: ${counts.created} added, ${counts.updated} updated.`,
+      changes: { ...counts, live: LIVE },
+    },
+  );
 
   console.log(
     `Top-20 list: ${counts.created} universities added, ${counts.updated} already there (placement level set), ${counts.courseAdded} B.Tech CSE rows added, ${counts.courseKept} left as they were. ${LIVE ? "Published as an approximate first fill." : "All hidden."}`,

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -14,8 +16,8 @@ import { ERASED_NAME } from "./lead-removal";
  * Admin only ("leads.import": the admin data operations), checked here on
  * every call. Every irreversible action needs an explicit confirmation field,
  * so a stray request can't do it. What was done is written to the lead's
- * history with who did it, except for a spam delete, where nothing is left to
- * write to; that one is logged (code and admin only, no personal details).
+ * history with who did it, and to the activity log (codes only, never the
+ * student's details or the typed reason, which can name them).
  */
 
 export type RemovalState =
@@ -52,6 +54,24 @@ function reasonFrom(formData: FormData): string | null {
   return reason || null;
 }
 
+/** One activity entry for a bulk action: "lead LD-000123" or "5 leads". */
+async function logLeads(
+  action: AuditAction,
+  verb: string,
+  leads: { id: string; code: string }[],
+) {
+  if (leads.length === 0) return;
+  const one = leads.length === 1 ? leads[0] : undefined;
+  await audit({
+    action,
+    entityType: "lead",
+    entityId: one?.id ?? null,
+    entityLabel: one ? one.code : `${leads.length} leads`,
+    summary: `${verb} ${one ? `lead ${one.code}` : `${leads.length} leads`}.`,
+    changes: { leads: leads.map((lead) => lead.code) },
+  });
+}
+
 function refresh(codes: string[]) {
   revalidatePath("/admin");
   for (const code of codes) revalidatePath(`/admin/leads/${code}`);
@@ -84,7 +104,7 @@ export async function archiveLeads(
 
   const leads = await db.lead.findMany({
     where: { code: { in: codes }, archivedAt: null },
-    select: { id: true },
+    select: { id: true, code: true },
   });
   const now = new Date();
   await db.$transaction([
@@ -103,6 +123,7 @@ export async function archiveLeads(
   ]);
 
   refresh(codes);
+  await logLeads("lead.archive", "Archived", leads);
   return {
     status: "done",
     message: `${leads.length} ${leads.length === 1 ? "lead" : "leads"} archived. You can restore them from the Archived view.`,
@@ -126,7 +147,7 @@ export async function restoreLeads(
       archivedAt: { not: null },
       anonymisedAt: null,
     },
-    select: { id: true },
+    select: { id: true, code: true },
   });
   await db.$transaction([
     db.lead.updateMany({
@@ -143,6 +164,7 @@ export async function restoreLeads(
   ]);
 
   refresh(codes);
+  await logLeads("lead.restore", "Restored", leads);
   return {
     status: "done",
     message: `${leads.length} ${leads.length === 1 ? "lead" : "leads"} restored to the inbox.`,
@@ -216,6 +238,13 @@ export async function eraseLead(
   ]);
 
   refresh([code]);
+  await audit({
+    action: "lead.erase",
+    entityType: "lead",
+    entityId: lead.id,
+    entityLabel: code,
+    summary: `Erased the student's details on lead ${code} (DPDP request); statistics kept.`,
+  });
   return {
     status: "done",
     message: "The student's details were erased. The statistics are kept.",
@@ -251,10 +280,10 @@ export async function deleteSpamLeads(
     where: { id: { in: deletable.map((lead) => lead.id) } },
   });
 
-  // Nothing is left to write history to, so the admin's action is logged.
-  console.info(
-    `[lead spam delete] admin ${user.id} deleted ${count}: ${deletable.map((lead) => lead.code).join(", ")}`,
-  );
+  // Nothing is left to write history to, so the activity log keeps the codes.
+  if (count > 0) {
+    await logLeads("lead.delete_spam", "Deleted as spam", deletable);
+  }
 
   refresh(codes);
   const skipped = codes.length - count;

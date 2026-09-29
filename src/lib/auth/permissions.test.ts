@@ -23,6 +23,14 @@ describe("can", () => {
     expect(can("admin", "users.manage")).toBe(false);
   });
 
+  it("shows the activity log to admins, not to editors or partners (A22)", () => {
+    expect(can("super_admin", "audit.read")).toBe(true);
+    expect(can("admin", "audit.read")).toBe(true);
+    // The log names leads, which content editors must not see.
+    expect(can("content_editor", "audit.read")).toBe(false);
+    expect(can("partner", "audit.read")).toBe(false);
+  });
+
   it("keeps a content editor away from leads entirely (docs/03 §2)", () => {
     expect(can("content_editor", "content.write")).toBe(true);
     expect(can("content_editor", "leads.read")).toBe(false);

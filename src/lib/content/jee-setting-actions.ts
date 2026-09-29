@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
+import { changedFields, describeFields } from "@/lib/audit/changes";
 import { requireContentEditor } from "@/lib/auth/require-content-editor";
 import { db } from "@/lib/db";
 
@@ -40,6 +42,12 @@ export async function saveJeeSetting(
   }
   const { candidates, year, sourceUrl } = parsed.values;
 
+  const before = (
+    await db.siteSetting.findUnique({
+      where: { key: "jee_main_candidates" },
+      select: { value: true },
+    })
+  )?.value as Record<string, unknown> | undefined;
   await db.siteSetting.upsert({
     where: { key: "jee_main_candidates" },
     update: { value: { candidates, year, sourceUrl } },
@@ -51,6 +59,22 @@ export async function saveJeeSetting(
 
   // The college list shows the percentile box only when a count is set.
   revalidatePath("/", "layout");
+
+  const changes = changedFields(before ?? null, {
+    candidates,
+    year,
+    sourceUrl,
+  });
+  if (Object.keys(changes).length > 0) {
+    await audit({
+      action: "settings.update",
+      entityType: "setting",
+      entityId: "jee_main_candidates",
+      entityLabel: "JEE Main candidates",
+      summary: `Changed JEE Main candidates: ${describeFields(changes)}.`,
+      changes,
+    });
+  }
   return {
     status: "saved",
     message:

@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
 
+import { audit } from "@/lib/audit/audit";
 import { db } from "@/lib/db";
 
 import { hashPassword } from "./password";
@@ -72,7 +73,7 @@ export async function createStaff(
   }
 
   const temporaryPassword = randomBytes(18).toString("base64url");
-  await db.user.create({
+  const created = await db.user.create({
     data: {
       name,
       email,
@@ -80,6 +81,15 @@ export async function createStaff(
       passwordHash: await hashPassword(temporaryPassword),
       mustChangePassword: true,
     },
+    select: { id: true },
+  });
+  await audit({
+    action: "staff.create",
+    entityType: "account",
+    entityId: created.id,
+    entityLabel: name,
+    summary: `Created a ${role.replace("_", " ")} account for ${name} (${email}).`,
+    changes: { role, email },
   });
 
   revalidatePath("/admin/users");
@@ -98,7 +108,7 @@ export async function setStaffStatus(
 
   const target = await db.user.findFirst({
     where: { id, role: { in: ["super_admin", "admin", "content_editor"] } },
-    select: { id: true, role: true },
+    select: { id: true, name: true, role: true, status: true },
   });
   if (!target)
     return { status: "error", message: "That account no longer exists." };
@@ -117,6 +127,19 @@ export async function setStaffStatus(
     data: { status: suspend ? "suspended" : "active" },
   });
   if (suspend) await endAllSessionsFor(id);
+  const status = suspend ? "suspended" : "active";
+  if (target.status !== status) {
+    await audit({
+      action: suspend ? "staff.suspend" : "staff.reactivate",
+      entityType: "account",
+      entityId: target.id,
+      entityLabel: target.name,
+      summary: suspend
+        ? `Suspended ${target.name} and signed them out everywhere.`
+        : `Reactivated ${target.name}.`,
+      changes: { status: { from: target.status, to: status } },
+    });
+  }
 
   revalidatePath("/admin/users");
   return {

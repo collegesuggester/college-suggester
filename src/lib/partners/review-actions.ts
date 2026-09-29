@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import type { AuditAction } from "@/lib/audit/areas";
+import { audit } from "@/lib/audit/audit";
 import { generateTemporaryPassword, hashPassword } from "@/lib/auth/password";
 import { can } from "@/lib/auth/permissions";
 import { endAllSessionsFor, getSignedInUser } from "@/lib/auth/session";
@@ -166,6 +168,17 @@ export async function reviewApplication(
       });
 
       revalidatePath("/admin/partners");
+      await audit({
+        action: "partner_application.approve",
+        entityType: "partner_application",
+        entityId: id,
+        entityLabel: application.name,
+        summary: `Approved ${application.name}'s partner application; created partner ${profile.code} with a temporary password.`,
+        changes: {
+          status: { from: application.status, to: "approved" },
+          partnerCode: profile.code,
+        },
+      });
       return {
         status: "approved",
         code: profile.code,
@@ -180,6 +193,40 @@ export async function reviewApplication(
 
   revalidatePath("/admin/partners");
   revalidatePath(`/admin/partners/applications/${id}`);
+  const DONE: Record<string, [action: AuditAction, verb: string]> = {
+    verify_documents: [
+      "partner_application.verify_documents",
+      "Marked the documents verified for",
+    ],
+    hold: [
+      "partner_application.hold",
+      "Put on hold the partner application of",
+    ],
+    reject: [
+      "partner_application.reject",
+      "Rejected the partner application of",
+    ],
+  };
+  const done = DONE[decision];
+  if (done) {
+    await audit({
+      action: done[0],
+      entityType: "partner_application",
+      entityId: id,
+      entityLabel: application.name,
+      summary: `${done[1]} ${application.name}.`,
+      ...(decision === "verify_documents"
+        ? {}
+        : {
+            changes: {
+              status: {
+                from: application.status,
+                to: decision === "hold" ? "on_hold" : "rejected",
+              },
+            },
+          }),
+    });
+  }
   return { status: "done", message: "Saved." };
 }
 
@@ -208,7 +255,7 @@ export async function setPartnerSuspended(
 
   const profile = await db.partnerProfile.findUnique({
     where: { code },
-    select: { userId: true },
+    select: { userId: true, user: { select: { name: true, status: true } } },
   });
   if (!profile) {
     return { status: "error", message: "That partner no longer exists." };
@@ -235,6 +282,19 @@ export async function setPartnerSuspended(
   ]);
 
   if (suspend) await endAllSessionsFor(profile.userId);
+  const status = suspend ? "suspended" : "active";
+  if (profile.user.status !== status) {
+    await audit({
+      action: suspend ? "partner.suspend" : "partner.reactivate",
+      entityType: "partner",
+      entityId: profile.userId,
+      entityLabel: `${profile.user.name} (${code})`,
+      summary: suspend
+        ? `Suspended partner ${profile.user.name} (${code}) and signed them out everywhere.`
+        : `Reactivated partner ${profile.user.name} (${code}).`,
+      changes: { status: { from: profile.user.status, to: status } },
+    });
+  }
 
   revalidatePath("/admin/partners");
   revalidatePath(`/admin/partners/${code}`);
