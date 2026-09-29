@@ -22,6 +22,16 @@ import {
   e2eDatabaseUrl,
 } from "../src/lib/db/e2e-database";
 
+/**
+ * Progress on stderr, which Playwright shows (it hides stdout), with the
+ * seconds since the start, so a slow or stuck step is visible at once.
+ */
+const started = Date.now();
+function step(message: string) {
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  process.stderr.write(`[e2e db ${seconds}s] ${message}\n`);
+}
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     throw new Error("Refusing to rebuild a database with NODE_ENV=production.");
@@ -34,11 +44,19 @@ async function main() {
   maintenance.pathname = "/postgres";
   maintenance.search = "";
 
-  const client = new pg.Client({ connectionString: maintenance.toString() });
+  // Time limits, so a database that doesn't answer fails the run with a
+  // message instead of stalling it silently until Playwright gives up.
+  const client = new pg.Client({
+    connectionString: maintenance.toString(),
+    connectionTimeoutMillis: 20_000,
+    query_timeout: 90_000,
+  });
+  step("connecting to PostgreSQL");
   await client.connect();
   try {
     // FORCE: a server left running from an earlier run may still be connected.
     try {
+      step(`dropping "${name}"`);
       await client.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
     } catch (error) {
       // 42501: someone else holds a connection we may not close — usually
@@ -52,6 +70,7 @@ async function main() {
       }
       throw error;
     }
+    step(`creating "${name}"`);
     await client.query(`CREATE DATABASE "${name}"`);
   } finally {
     await client.end();
@@ -78,16 +97,20 @@ async function main() {
   );
 
   // Images uploaded by the last run go with its data.
+  step("clearing uploaded test images");
   await rm(path.join(process.cwd(), E2E_UPLOADS_DIR), {
     recursive: true,
     force: true,
   });
 
+  step("applying migrations");
   node([prismaCli, "migrate", "deploy"]);
+  step("seeding");
   node(["--import", "tsx", "prisma/seed.ts"]);
+  step("adding test accounts and catalogue");
   node(["--import", "tsx", "prisma/fixtures.ts"]);
 
-  console.log(`Browser-test database "${name}" rebuilt.`);
+  step(`done: "${name}" rebuilt`);
 }
 
 main().catch((error: unknown) => {
