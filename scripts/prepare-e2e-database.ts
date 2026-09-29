@@ -61,7 +61,9 @@ async function main() {
   // npx: it can stop to ask the npm registry first, and on a slow connection
   // that turned a rebuild of seconds into twenty minutes. Tests shouldn't need
   // the internet.
-  const env = { ...process.env, DATABASE_URL: url };
+  // CHECKPOINT_DISABLE: Prisma's CLI otherwise asks prisma.io whether an
+  // update exists, one more thing that can stall on a slow connection.
+  const env = { ...process.env, DATABASE_URL: url, CHECKPOINT_DISABLE: "1" };
   const node = (args: string[]) =>
     execFileSync(process.execPath, args, {
       env,
