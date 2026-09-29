@@ -1,5 +1,5 @@
 {
-  "$comment": "The client's Top-20 private / deemed universities list (collegeList_Requirement.xlsx), B.Tech CSE. The client's own advice: approximate, do not publish as-is. Everything here loads HIDDEN with no verified date and no source, so nothing goes live until the team checks it against the university's official 2026-27 notice (ADM-10). Fees are in rupees; feeIsStartingFrom is a Rs 16 L+ style figure. order is the client's list order (used for the Popular universities order, not shown as a rank). matchNames are names the same university may already have in the catalogue, so it is updated, not duplicated. Entry 19 is BMS University (bmsuniversity.ac.in), as the client named it. \"details\" holds only facts read from the university's own website, with the page they came from; fees and eligibility are still the client's approximate figures.",
+  "$comment": "The client's Top-20 private / deemed universities list (collegeList_Requirement.xlsx), B.Tech CSE. The client's own advice: approximate, do not publish as-is. Everything here loads HIDDEN with no verified date and no source, so nothing goes live until the team checks it against the university's official 2026-27 notice (ADM-10). Fees are in rupees; feeIsStartingFrom is a Rs 16 L+ style figure. order is the client's list order (used for the Popular universities order, not shown as a rank). matchNames are names the same university may already have in the catalogue, so it is updated, not duplicated. Entry 19 is BMS University (bmsuniversity.ac.in), as the client named it. \"details\" holds only facts read from the university's own website, with the page they came from; fees and eligibility are still the client's approximate figures. Approximate details (established year, campus area, NIRF, hostel) come from public reference pages named in sourceUrls, and the whole list can be loaded live with --live so the site is populated for the client; the admin corrects anything afterwards.",
   "course": "btech-cse",
   "universities": [
     {
@@ -23,8 +23,20 @@
         "approvals": [
           "UGC: Deemed to be University (Sec. 3 of the UGC Act, 1956)"
         ],
-        "sourceUrls": ["https://www.bits-pilani.ac.in/pilani/"]
-      }
+        "sourceUrls": [
+          "https://www.bits-pilani.ac.in/pilani/",
+          "https://en.wikipedia.org/wiki/Birla_Institute_of_Technology_and_Science,_Pilani"
+        ],
+        "establishedYear": 1964,
+        "campusAcres": 328,
+        "nirf": {
+          "rank": 7,
+          "category": "Universities",
+          "year": 2025
+        },
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 2,
@@ -40,7 +52,23 @@
       "eligibility": "50% in PCM, plus English.",
       "exams": ["met"],
       "placementLevel": 5,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Manipal_Academy_of_Higher_Education"
+        ],
+        "establishedYear": 1953,
+        "campusAcres": 600,
+        "nirf": {
+          "rank": 4,
+          "category": "Universities",
+          "year": 2024
+        },
+        "naacGrade": "a_plus_plus",
+        "approvals": ["UGC: Deemed to be University"],
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 3,
@@ -60,8 +88,20 @@
       "details": {
         "naacGrade": "a_plus_plus",
         "approvals": ["UGC", "AICTE"],
-        "sourceUrls": ["https://vit.ac.in"]
-      }
+        "sourceUrls": [
+          "https://vit.ac.in",
+          "https://en.wikipedia.org/wiki/Vellore_Institute_of_Technology"
+        ],
+        "establishedYear": 1984,
+        "campusAcres": 372,
+        "nirf": {
+          "rank": 10,
+          "category": "Universities",
+          "year": 2024
+        },
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 4,
@@ -81,7 +121,21 @@
         "SRM Institute of Science and Technology",
         "SRM Institute of Science & Technology"
       ],
-      "group": "SRM Institute of Science and Technology"
+      "group": "SRM Institute of Science and Technology",
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/SRM_Institute_of_Science_and_Technology"
+        ],
+        "establishedYear": 1985,
+        "campusAcres": 250,
+        "nirf": {
+          "rank": 18,
+          "category": "Universities",
+          "year": 2023
+        },
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 5,
@@ -98,7 +152,21 @@
       "exams": ["aeee", "jee-main"],
       "placementLevel": 5,
       "feeNotes": "Quoted as Rs 6-10 L and above; fees differ by campus. Coimbatore campus first; other campuses to be added as their own entries.",
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Amrita_Vishwa_Vidyapeetham"
+        ],
+        "establishedYear": 1994,
+        "nirf": {
+          "rank": 7,
+          "category": "Universities",
+          "year": 2024
+        },
+        "naacGrade": "a_plus_plus",
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 6,
@@ -114,7 +182,15 @@
       "eligibility": "60% in PCM (the client's list marks this with an asterisk: check the notice).",
       "exams": ["jee-main"],
       "placementLevel": 5,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Thapar_Institute_of_Engineering_and_Technology"
+        ],
+        "establishedYear": 1956,
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 7,
@@ -133,7 +209,15 @@
       "matchNames": [
         "Kalinga Institute of Industrial Technology",
         "KIIT Deemed University"
-      ]
+      ],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Kalinga_Institute_of_Industrial_Technology"
+        ],
+        "establishedYear": 1992,
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 8,
@@ -149,7 +233,15 @@
       "eligibility": "PCM eligibility criteria: minimum to be confirmed.",
       "exams": ["jee-main", "saat"],
       "placementLevel": 4,
-      "matchNames": ["Siksha 'O' Anusandhan", "Siksha ‘O’ Anusandhan (SOA)"]
+      "matchNames": ["Siksha 'O' Anusandhan", "Siksha ‘O’ Anusandhan (SOA)"],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Siksha_%27O%27_Anusandhan"
+        ],
+        "establishedYear": 1996,
+        "hostel": "both"
+      },
+      "showOnHomepage": true
     },
     {
       "order": 9,
@@ -165,7 +257,12 @@
       "eligibility": "PCM plus university criteria: minimum to be confirmed.",
       "exams": ["jee-main", "snusat", "cuet-ug"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": ["https://en.wikipedia.org/wiki/Shiv_Nadar_University"],
+        "establishedYear": 2011,
+        "hostel": "both"
+      }
     },
     {
       "order": 10,
@@ -181,7 +278,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["siteee", "jee-main"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Symbiosis_International_University"
+        ],
+        "establishedYear": 1971,
+        "hostel": "both"
+      }
     },
     {
       "order": 11,
@@ -197,7 +301,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["jee-main", "upeseee"],
       "placementLevel": 4,
-      "matchNames": ["UPES"]
+      "matchNames": ["UPES"],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/University_of_Petroleum_and_Energy_Studies"
+        ],
+        "establishedYear": 2003,
+        "hostel": "both"
+      }
     },
     {
       "order": 12,
@@ -213,7 +324,12 @@
       "eligibility": "Generally 50% or more in PCM.",
       "exams": ["cucet", "jee-main"],
       "placementLevel": 4,
-      "matchNames": ["Chandigarh University"]
+      "matchNames": ["Chandigarh University"],
+      "details": {
+        "sourceUrls": ["https://en.wikipedia.org/wiki/Chandigarh_University"],
+        "establishedYear": 2012,
+        "hostel": "both"
+      }
     },
     {
       "order": 13,
@@ -229,7 +345,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["lpunest", "jee-main", "merit-based"],
       "placementLevel": 4,
-      "matchNames": ["Lovely Professional University"]
+      "matchNames": ["Lovely Professional University"],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Lovely_Professional_University"
+        ],
+        "establishedYear": 2005,
+        "hostel": "both"
+      }
     },
     {
       "order": 14,
@@ -245,7 +368,12 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["university-own-test", "jee-main"],
       "placementLevel": 4,
-      "matchNames": ["Amity University, Noida", "Amity University"]
+      "matchNames": ["Amity University, Noida", "Amity University"],
+      "details": {
+        "sourceUrls": ["https://en.wikipedia.org/wiki/Amity_University,_Noida"],
+        "establishedYear": 2005,
+        "hostel": "both"
+      }
     },
     {
       "order": 15,
@@ -262,7 +390,12 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["jee-main", "merit-based"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": ["https://en.wikipedia.org/wiki/Bennett_University"],
+        "establishedYear": 2016,
+        "hostel": "both"
+      }
     },
     {
       "order": 16,
@@ -278,7 +411,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["kleee", "jee-main"],
       "placementLevel": 4,
-      "matchNames": ["Koneru Lakshmaiah University"]
+      "matchNames": ["Koneru Lakshmaiah University"],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Koneru_Lakshmaiah_Education_Foundation"
+        ],
+        "establishedYear": 1980,
+        "hostel": "both"
+      }
     },
     {
       "order": 17,
@@ -294,7 +434,12 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["jee-main", "kcet", "pessat"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": ["https://en.wikipedia.org/wiki/PES_University"],
+        "establishedYear": 1972,
+        "hostel": "both"
+      }
     },
     {
       "order": 18,
@@ -310,7 +455,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["university-own-test", "kcet", "jee-main"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Ramaiah_University_of_Applied_Sciences"
+        ],
+        "establishedYear": 2013,
+        "hostel": "both"
+      }
     },
     {
       "order": 19,
@@ -327,7 +479,10 @@
       "exams": ["kcet", "comedk"],
       "placementLevel": 4,
       "feeNotes": "Client's figure for the BMS group (Rs 10-15 L): confirm it is for BMS University, not BMS College of Engineering.",
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": ["https://bmsuniversity.ac.in"]
+      }
     },
     {
       "order": 20,
@@ -343,7 +498,14 @@
       "eligibility": "PCM criteria: minimum to be confirmed.",
       "exams": ["dsat", "jee-main", "kcet"],
       "placementLevel": 4,
-      "matchNames": []
+      "matchNames": [],
+      "details": {
+        "sourceUrls": [
+          "https://en.wikipedia.org/wiki/Dayananda_Sagar_University"
+        ],
+        "establishedYear": 2014,
+        "hostel": "both"
+      }
     },
     {
       "order": 41,
@@ -361,7 +523,11 @@
       "placementLevel": null,
       "feeNotes": "Client note: about Rs 3.5 L a year, so about Rs 14 L over four years. Own campus, separate from Chennai. The client gave no placement rating for this campus.",
       "matchNames": [],
-      "group": "SRM Institute of Science and Technology"
+      "group": "SRM Institute of Science and Technology",
+      "details": {
+        "sourceUrls": ["https://www.srmist.edu.in"],
+        "hostel": "both"
+      }
     }
   ]
 }

@@ -10,6 +10,13 @@
  * client's approximations, and a university goes live only after the team has
  * checked them against the official notice and entered the verified date and
  * source (ADM-10).
+ *
+ * With --live (npm run db:load-top -- --live) the list is instead published as
+ * an approximate first fill, so the client can see a populated site: each
+ * record is stamped with today's date, its source and a plain statement that
+ * the figures are approximate and unchecked with the university. The site's
+ * "approximate, subject to the notification" note already sits beside every
+ * fee, and the admin edits whatever is wrong.
  */
 import "dotenv/config";
 
@@ -37,6 +44,11 @@ function stateName(value: unknown): string {
   return (value as { en?: string } | null)?.en ?? "";
 }
 
+const LIVE = process.argv.includes("--live");
+const VERIFIED_BY =
+  "Approximate first fill from public web sources (not checked with the university)";
+const TODAY = new Date(new Date().toISOString().slice(0, 10));
+
 const db = createPrismaClient(process.env.DATABASE_URL!);
 
 /**
@@ -55,6 +67,10 @@ async function addSourcedDetails(
       pincode: true,
       naacGrade: true,
       approvals: true,
+      establishedYear: true,
+      campusAcres: true,
+      nirfRank: true,
+      hostel: true,
       dataSourceUrls: true,
     },
   });
@@ -73,9 +89,62 @@ async function addSourcedDetails(
       ...(current.approvals.length === 0 && details.approvals
         ? { approvals: details.approvals }
         : {}),
+      ...(current.establishedYear === null && details.establishedYear
+        ? { establishedYear: details.establishedYear }
+        : {}),
+      ...(current.campusAcres === null && details.campusAcres
+        ? { campusAcres: details.campusAcres }
+        : {}),
+      ...(current.nirfRank === null && details.nirf
+        ? {
+            nirfRank: details.nirf.rank,
+            nirfCategory: details.nirf.category,
+            nirfYear: details.nirf.year,
+          }
+        : {}),
+      ...(current.hostel === null && details.hostel
+        ? { hostel: details.hostel }
+        : {}),
       dataSourceUrls: [
         ...new Set([...current.dataSourceUrls, ...details.sourceUrls]),
       ],
+    },
+  });
+}
+
+/** A one-line overview from the record's own facts; only when none exists. */
+async function addOverview(id: string, entry: TopUniversity) {
+  const has = await db.universityTranslation.findUnique({
+    where: { universityId_locale: { universityId: id, locale: "en" } },
+    select: { id: true },
+  });
+  if (has) return;
+  const article = /^[aeiou]/i.test(entry.type) ? "an" : "a";
+  await db.universityTranslation.create({
+    data: {
+      universityId: id,
+      locale: "en",
+      overviewShort: `${entry.name} is ${article} ${entry.type.toLowerCase()} in ${entry.city}, ${entry.state}, offering B.Tech Computer Science and Engineering.`,
+    },
+  });
+}
+
+/** Publishes the approximate first fill (see the header). */
+async function publish(id: string, website: string) {
+  await db.university.update({
+    where: { id },
+    data: {
+      visibility: "live",
+      lastVerifiedOn: TODAY,
+      verifiedBy: VERIFIED_BY,
+      dataSourceUrls: (
+        await db.university.findUniqueOrThrow({
+          where: { id },
+          select: { dataSourceUrls: true },
+        })
+      ).dataSourceUrls.includes(website)
+        ? undefined
+        : { push: website },
     },
   });
 }
@@ -149,6 +218,12 @@ async function main() {
       }
       await addSourcedDetails(row.id, entry.details);
       universityId = row.id;
+      if (entry.showOnHomepage) {
+        await db.university.update({
+          where: { id: row.id },
+          data: { showOnHomepage: true },
+        });
+      }
       counts.updated += 1;
     } else {
       const baseCity = slugify(entry.city);
@@ -182,6 +257,7 @@ async function main() {
           placementLevel: entry.placementLevel,
           groupId: group?.id ?? null,
           homepageSort: entry.order,
+          showOnHomepage: entry.showOnHomepage ?? false,
           visibility: "hidden",
           adminNotes: NOTE,
         },
@@ -191,6 +267,8 @@ async function main() {
       counts.created += 1;
       await addSourcedDetails(created.id, entry.details);
     }
+    await addOverview(universityId, entry);
+    if (LIVE) await publish(universityId, entry.website);
 
     const has = await db.universityCourse.findUnique({
       where: {
@@ -204,6 +282,16 @@ async function main() {
     });
     if (has) {
       counts.courseKept += 1;
+      if (LIVE) {
+        await db.universityCourse.update({
+          where: { id: has.id },
+          data: {
+            visibility: "live",
+            dataSourceUrl: entry.website,
+            lastVerifiedOn: TODAY,
+          },
+        });
+      }
       continue;
     }
 
@@ -216,7 +304,9 @@ async function main() {
         totalFeeMax: entry.feeMax,
         feeIsStartingFrom: entry.feeIsStartingFrom ?? false,
         minPercentGeneral: entry.minPercent,
-        visibility: "hidden",
+        visibility: LIVE ? "live" : "hidden",
+        dataSourceUrl: LIVE ? entry.website : null,
+        lastVerifiedOn: LIVE ? TODAY : null,
         exams: {
           create: entry.exams.map((slug) => ({
             entranceExamId: examIdBySlug.get(slug)!,
@@ -235,7 +325,7 @@ async function main() {
   }
 
   console.log(
-    `Top-20 list: ${counts.created} universities added, ${counts.updated} already there (placement level set), ${counts.courseAdded} B.Tech CSE rows added, ${counts.courseKept} left as they were. All hidden.`,
+    `Top-20 list: ${counts.created} universities added, ${counts.updated} already there (placement level set), ${counts.courseAdded} B.Tech CSE rows added, ${counts.courseKept} left as they were. ${LIVE ? "Published as an approximate first fill." : "All hidden."}`,
   );
 }
 

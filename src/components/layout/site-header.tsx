@@ -11,7 +11,7 @@ import type { MenuLink } from "@/lib/content/menu-tree";
 import { getContactDetails } from "@/lib/content/site-settings";
 
 import { MobileNav } from "./mobile-nav";
-import { Wordmark } from "./wordmark";
+import { LogoImage } from "./wordmark";
 
 const linkClasses =
   "inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-medium text-gray-700 transition-colors hover:bg-primary-50 hover:text-primary-700";
@@ -76,17 +76,17 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-      <div className="container-page flex min-h-16 items-center gap-2">
+      <div className="mx-auto flex min-h-[72px] w-full max-w-[1920px] items-center gap-2 px-4 md:px-6 lg:px-10">
         <Link
           href="/"
           aria-label={t("home")}
           className="inline-flex min-h-11 items-center rounded-md pe-2 text-ink"
         >
-          <Wordmark />
+          <LogoImage />
         </Link>
 
         {links.length > 0 && (
-          <nav aria-label={t("mainMenu")} className="hidden lg:block">
+          <nav aria-label={t("mainMenu")} className="hidden lg:ms-6 lg:block">
             <ul className="flex items-center">
               {links.map((link) => (
                 <DesktopNavItem key={link.id} link={link} />

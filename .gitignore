@@ -53,3 +53,13 @@ desktop.ini
 # Uploaded images (UPLOADS_DIR); the e2e run keeps its own
 /uploads/
 /.e2e-uploads/
+
+# ---- Client input files (kept locally; the data made from them is in data/) ----
+collegeList_Requirement.xlsx
+*_requirement.docx
+
+# ---- Brand images regenerated from docs/brand/logo-original.png ----
+# node tools/clean-logo.mjs docs/brand/logo-original.png docs/brand/logo-clean.png
+# node tools/make-icon.mjs
+docs/brand/logo-clean.png
+docs/brand/icon-square.png

@@ -16,7 +16,9 @@ test.describe("Site shell", () => {
     await page.goto("/hi");
 
     const brand = page.locator("header").getByRole("link").first();
-    await expect(brand).toHaveText("College Suggester");
+    await expect(
+      brand.getByRole("img", { name: "College Suggester" }),
+    ).toBeVisible();
     await brand.click();
     await expect(page).toHaveURL(/\/hi$/);
   });
