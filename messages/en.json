@@ -28,8 +28,14 @@
     "whatsApp": "WhatsApp"
   },
   "HomePage": {
+    "heroEyebrow": "Your future, our priority",
     "heroTitle": "Find the right college, with free guidance",
     "heroSubtitle": "Compare universities, fees and eligibility — and talk to a counsellor at no charge.",
+    "heroPoint1": "Free first counselling",
+    "heroPoint2": "Fees checked at the source",
+    "heroPoint3": "Guidance in your language",
+    "heroExplore": "Explore universities",
+    "heroListed": "{count, plural, one {# university} other {# universities}} listed",
     "popularUniversitiesTitle": "Popular universities",
     "viewAllUniversities": "View all universities",
     "popularCoursesTitle": "Popular courses",

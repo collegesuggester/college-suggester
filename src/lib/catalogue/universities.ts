@@ -479,6 +479,11 @@ export const getHomepageUniversities = cache(
   },
 );
 
+/** How many colleges students can see right now (the homepage's hero badge). */
+export const countLiveUniversities = cache(async (): Promise<number> =>
+  db.university.count({ where: { visibility: "live", archivedAt: null } }),
+);
+
 export type FilterOption = { value: string; label: string };
 
 export type FilterOptions = {

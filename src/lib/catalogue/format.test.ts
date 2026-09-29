@@ -9,7 +9,26 @@ import {
   formatPercent,
   formatRupees,
   localizedName,
+  universityInitials,
 } from "./format";
+
+describe("universityInitials", () => {
+  it("takes the first two main words, skipping small ones", () => {
+    expect(
+      universityInitials("Kalinga Institute of Industrial Technology"),
+    ).toBe("KI");
+    expect(universityInitials("PES University")).toBe("PU");
+    expect(
+      universityInitials("Birla Institute of Technology and Science, Pilani"),
+    ).toBe("BI");
+    expect(universityInitials("Siksha 'O' Anusandhan")).toBe("SA");
+  });
+
+  it("copes with one word or an unusual name", () => {
+    expect(universityInitials("Amity")).toBe("A");
+    expect(universityInitials("  xyz college")).toBe("x");
+  });
+});
 
 describe("formatRupees", () => {
   it("groups digits the Indian way", () => {

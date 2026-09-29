@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { PageHero } from "@/components/layout/page-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { redirect } from "@/i18n/navigation";
@@ -66,68 +67,75 @@ export default async function ComparePage({
   const bothChosen = Boolean(first && second);
 
   return (
-    <div className="container-page py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-gray-600">{t("metaDescription")}</p>
+    <>
+      <PageHero title={t("title")} intro={t("metaDescription")} />
+      <div className="container-page py-10">
+        <form
+          action={`${PATH}`}
+          method="get"
+          className="max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 shadow-lg"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                className="block text-sm font-medium text-gray-700"
+                htmlFor="a"
+              >
+                {t("collegeA")}
+              </label>
+              <select
+                id="a"
+                name="a"
+                defaultValue={first}
+                className={`${selectClasses} mt-1`}
+              >
+                <option value="">{t("choose")}</option>
+                {options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      <form action={`${PATH}`} method="get" className="mt-6 max-w-2xl">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              className="block text-sm font-medium text-gray-700"
-              htmlFor="a"
-            >
-              {t("collegeA")}
-            </label>
-            <select
-              id="a"
-              name="a"
-              defaultValue={first}
-              className={`${selectClasses} mt-1`}
-            >
-              <option value="">{t("choose")}</option>
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <div>
+              <label
+                className="block text-sm font-medium text-gray-700"
+                htmlFor="b"
+              >
+                {t("collegeB")}
+              </label>
+              <select
+                id="b"
+                name="b"
+                defaultValue={second}
+                className={`${selectClasses} mt-1`}
+              >
+                <option value="">{t("choose")}</option>
+                {options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-medium text-gray-700"
-              htmlFor="b"
-            >
-              {t("collegeB")}
-            </label>
-            <select
-              id="b"
-              name="b"
-              defaultValue={second}
-              className={`${selectClasses} mt-1`}
-            >
-              <option value="">{t("choose")}</option>
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+          {/* Reached only when the two choices were the same college. */}
+          {bothChosen && (
+            <p role="alert" className="mt-3 text-sm text-red-700">
+              {t("pickTwo")}
+            </p>
+          )}
 
-        {/* Reached only when the two choices were the same college. */}
-        {bothChosen && (
-          <p role="alert" className="mt-3 text-sm text-red-700">
-            {t("pickTwo")}
-          </p>
-        )}
-
-        <button type="submit" className={buttonVariants({ className: "mt-4" })}>
-          {t("compareNow")}
-        </button>
-      </form>
-    </div>
+          <button
+            type="submit"
+            className={buttonVariants({ className: "mt-4" })}
+          >
+            {t("compareNow")}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

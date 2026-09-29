@@ -1,3 +1,4 @@
+import { BookOpen, ClipboardCheck, MapPin, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { MediaImage } from "@/components/media/media-image";
@@ -8,6 +9,7 @@ import {
   formatFeeRange,
   formatPackage,
   formatPercent,
+  universityInitials,
 } from "@/lib/catalogue/format";
 import type { UniversityCard as CardData } from "@/lib/catalogue/universities";
 import type { AdmissionStatusFilter } from "@/lib/catalogue/university-filters";
@@ -44,19 +46,19 @@ export function UniversityCard({ university }: { university: CardData }) {
   const stars = university.placementLevel;
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm">
+    <article className="flex h-full flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift">
       {university.cover && (
         <MediaImage
           variants={university.cover.variants}
           alt={university.cover.alt}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-          className="-mx-4 -mt-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-t-lg bg-gray-100 object-cover"
+          className="-mx-5 -mt-5 aspect-video w-[calc(100%+2.5rem)] max-w-none rounded-t-2xl bg-gray-100 object-cover"
         />
       )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-3">
-          {university.logo && (
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white p-1">
+          {university.logo ? (
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white p-1">
               <MediaImage
                 variants={university.logo}
                 alt={t("logoAlt", { name: university.name })}
@@ -64,9 +66,16 @@ export function UniversityCard({ university }: { university: CardData }) {
                 className="max-h-full max-w-full object-contain"
               />
             </div>
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-violet-600 font-heading text-base font-bold text-white shadow-sm"
+            >
+              {universityInitials(university.name)}
+            </span>
           )}
           <div className="min-w-0">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg leading-snug font-semibold">
               <Link
                 href={`/universities/${university.slug}`}
                 className="hover:text-primary-700 hover:underline"
@@ -74,7 +83,8 @@ export function UniversityCard({ university }: { university: CardData }) {
                 {university.name}
               </Link>
             </h3>
-            <p className="mt-0.5 text-sm text-gray-500">
+            <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
+              <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
               {university.location}
             </p>
           </div>
@@ -99,29 +109,47 @@ export function UniversityCard({ university }: { university: CardData }) {
       </div>
 
       {university.popularCourses.length > 0 && (
-        <p className="text-sm">
-          <span className="text-gray-500">{t("popularCourses")}: </span>
-          {university.popularCourses.join(" · ")}
+        <p className="flex gap-2 text-sm">
+          <BookOpen
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-primary-600"
+          />
+          <span>
+            <span className="text-gray-500">{t("popularCourses")}: </span>
+            {university.popularCourses.join(" · ")}
+          </span>
         </p>
       )}
 
       {university.admissionExams.length > 0 && (
-        <p className="text-sm">
-          <span className="text-gray-500">{t("admissionVia")}: </span>
-          {university.admissionExams.join(", ")}
+        <p className="flex gap-2 text-sm">
+          <ClipboardCheck
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-primary-600"
+          />
+          <span>
+            <span className="text-gray-500">{t("admissionVia")}: </span>
+            {university.admissionExams.join(", ")}
+          </span>
         </p>
       )}
 
       {university.suitableFor.length > 0 && (
-        <p className="text-sm">
-          <span className="text-gray-500">{t("suitableFor")}: </span>
-          {university.suitableFor
-            .map((tag) =>
-              tag.key === "marks"
-                ? t("suitable.marks", { percent: tag.percent })
-                : t(`suitable.${tag.key}`),
-            )
-            .join(" · ")}
+        <p className="flex gap-2 text-sm">
+          <UserCheck
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-primary-600"
+          />
+          <span>
+            <span className="text-gray-500">{t("suitableFor")}: </span>
+            {university.suitableFor
+              .map((tag) =>
+                tag.key === "marks"
+                  ? t("suitable.marks", { percent: tag.percent })
+                  : t(`suitable.${tag.key}`),
+              )
+              .join(" · ")}
+          </span>
         </p>
       )}
 
@@ -151,15 +179,15 @@ export function UniversityCard({ university }: { university: CardData }) {
       )}
 
       {(fee ?? eligibility ?? placement ?? averagePackage) && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        <dl className="flex flex-wrap gap-2 text-sm">
           {fee && (
-            <div>
+            <div className="min-w-32 flex-1 rounded-xl bg-surface-alt px-3 py-2">
               <dt className="text-gray-500">{t("approxFee")}</dt>
               <dd className="font-medium text-ink">{fee}</dd>
             </div>
           )}
           {eligibility && (
-            <div>
+            <div className="min-w-32 flex-1 rounded-xl bg-surface-alt px-3 py-2">
               <dt className="text-gray-500">{t("approxEligibility")}</dt>
               <dd className="font-medium text-ink">
                 {t("eligibilityPercent", { percent: eligibility })}
@@ -167,13 +195,13 @@ export function UniversityCard({ university }: { university: CardData }) {
             </div>
           )}
           {placement && (
-            <div>
+            <div className="min-w-32 flex-1 rounded-xl bg-surface-alt px-3 py-2">
               <dt className="text-gray-500">{t("placementLabel")}</dt>
               <dd className="font-medium text-ink">{placement}</dd>
             </div>
           )}
           {averagePackage && (
-            <div>
+            <div className="min-w-32 flex-1 rounded-xl bg-surface-alt px-3 py-2">
               <dt className="text-gray-500">{t("averagePackageLabel")}</dt>
               <dd className="font-medium text-ink">{averagePackage}</dd>
             </div>
@@ -187,7 +215,7 @@ export function UniversityCard({ university }: { university: CardData }) {
        * counsellor about this college actually means — the form arrives with
        * the college already attached to it.
        */}
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-2">
         {/* Eligibility is stated per course, on the college's page. */}
         <Link
           href={`/universities/${university.slug}#courses`}
@@ -197,7 +225,7 @@ export function UniversityCard({ university }: { university: CardData }) {
         </Link>
         <Link
           href={`/universities/${university.slug}#enquire`}
-          className={buttonVariants({ variant: "cta" })}
+          className={buttonVariants({ variant: "cta", className: "shadow-sm" })}
         >
           {t("getCounselling")}
         </Link>

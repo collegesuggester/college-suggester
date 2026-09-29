@@ -46,14 +46,19 @@ export default async function CollegeFinderPage({
   const t = await getTranslations("Finder");
 
   return (
-    <div className="bg-surface-alt">
-      <div className="container-page grid gap-8 py-10 lg:grid-cols-2 lg:items-center lg:py-14">
+    <section className="relative isolate overflow-hidden text-white bg-hero">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots" />
+      <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_460px] lg:items-center lg:py-16">
         <div>
-          <h1 className="text-2xl font-bold text-balance sm:text-3xl">
+          <h1 className="text-3xl font-bold text-balance text-white sm:text-4xl">
             {t("title")}
           </h1>
-          <p className="mt-3 max-w-xl text-lg text-gray-600">{t("intro")}</p>
-          <p className="mt-4 max-w-xl text-sm text-gray-500">
+          <span
+            aria-hidden="true"
+            className="mt-4 block h-1.5 w-20 rounded-full bg-linear-to-r from-gold-300 to-gold-500"
+          />
+          <p className="mt-4 max-w-xl text-lg text-primary-100">{t("intro")}</p>
+          <p className="mt-4 max-w-xl text-sm text-primary-200">
             {t("indicative")}
           </p>
         </div>
@@ -64,8 +69,9 @@ export default async function CollegeFinderPage({
           sourcePage={PATH}
           successPath="/college-finder/results"
           searchParams={await searchParams}
+          className="border-0 border-t-4 border-t-gold-400 shadow-xl"
         />
       </div>
-    </div>
+    </section>
   );
 }

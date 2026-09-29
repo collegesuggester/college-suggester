@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { categoryLook } from "@/components/catalogue/category-look";
+import { PageHero } from "@/components/layout/page-hero";
 import { Link } from "@/i18n/navigation";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -43,40 +45,49 @@ export default async function CoursesPage({
   ]);
 
   return (
-    <div className="container-page py-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-gray-600">{t("intro")}</p>
+    <>
+      <PageHero title={t("title")} intro={t("intro")} />
+      <div className="container-page py-10">
+        {catalogue.length === 0 && (
+          <p className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center text-gray-600">
+            {tUniversities("emptyCatalogue")}
+          </p>
+        )}
 
-      {catalogue.length === 0 && (
-        <p className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center text-gray-600">
-          {tUniversities("emptyCatalogue")}
-        </p>
-      )}
-
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {catalogue.map((category) => (
-          <li key={category.slug}>
-            <Link
-              href={`/courses/${category.slug}`}
-              className="flex h-full flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm"
-            >
-              <h2 className="text-lg font-semibold text-ink">
-                {category.name}
-              </h2>
-              <p className="mt-0.5 text-sm text-gray-500">
-                {t("courseCount", { count: category.courses.length })}
-              </p>
-              <p className="mt-3 text-sm text-gray-700">
-                {category.courses
-                  .slice(0, 4)
-                  .map((course) => course.name)
-                  .join(" · ")}
-                {category.courses.length > 4 && " …"}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {catalogue.map((category) => {
+            const look = categoryLook(category.slug);
+            const Icon = look.icon;
+            return (
+              <li key={category.slug}>
+                <Link
+                  href={`/courses/${category.slug}`}
+                  className="group flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift"
+                >
+                  <span
+                    className={`mb-4 flex size-12 items-center justify-center rounded-xl ${look.tile}`}
+                  >
+                    <Icon aria-hidden="true" className="size-6" />
+                  </span>
+                  <h2 className="text-lg font-semibold text-ink group-hover:text-primary-700">
+                    {category.name}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-gray-500">
+                    {t("courseCount", { count: category.courses.length })}
+                  </p>
+                  <p className="mt-3 text-sm text-gray-700">
+                    {category.courses
+                      .slice(0, 4)
+                      .map((course) => course.name)
+                      .join(" · ")}
+                    {category.courses.length > 4 && " …"}
+                  </p>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
   );
 }

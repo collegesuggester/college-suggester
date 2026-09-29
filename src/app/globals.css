@@ -21,9 +21,17 @@
   --color-primary-700: #1a56db;
   --color-primary-800: #1e429f;
   --color-primary-900: #233876;
+  --color-primary-950: #172554; /* deepest blue in gradients */
 
   --color-ink: #0f1e46; /* headings */
-  --color-navy-950: #0a1633; /* footer, final CTA band */
+  --color-navy-900: #0f1e46;
+  --color-navy-950: #0a1633; /* footer, final CTA band, hero gradient start */
+
+  /* Gold from the logo ("SUGGESTER"): hero accents, the main hero button
+     (navy text on gold-400 is 10:1). */
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
   --color-surface: #ffffff;
   --color-surface-alt: #f5f8ff; /* alternate page sections */
 
@@ -43,6 +51,7 @@
      600 fails with white text, so it is for icons only. */
   --color-green-50: #f0fdf4;
   --color-green-100: #dcfce7;
+  --color-green-500: #22c55e;
   --color-green-600: #16a34a;
   --color-green-700: #15803d;
   --color-green-800: #166534;
@@ -54,20 +63,29 @@
   --color-amber-500: #f59e0b;
   --color-amber-800: #92400e;
   --color-orange-50: #fff7ed;
+  --color-orange-100: #ffedd5;
+  --color-orange-500: #f97316;
   --color-orange-600: #ea580c;
   --color-orange-700: #c2410c; /* Complete plan button (white text 5.2:1) */
   --color-orange-800: #9a3412; /* hover */
   --color-violet-50: #f5f3ff;
   --color-violet-100: #ede9fe;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
   --color-violet-700: #6d28d9; /* Premium plan button (white text 7.1:1) */
   --color-violet-800: #5b21b6;
   --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c; /* errors */
   --color-red-800: #991b1b; /* hover */
+  --color-sky-50: #f0f9ff;
   --color-sky-100: #e0f2fe;
+  --color-sky-600: #0284c7;
   --color-sky-800: #075985;
+  --color-indigo-50: #eef2ff;
   --color-indigo-100: #e0e7ff;
+  --color-indigo-600: #4f46e5;
   --color-indigo-800: #3730a3;
 
   /* Typography: English defaults; Hindi / Bengali / Odia override below */
@@ -86,6 +104,65 @@
   --shadow-xs: 0 1px 2px rgb(15 30 70 / 0.06); /* cards at rest */
   --shadow-sm: 0 4px 12px rgb(15 30 70 / 0.08); /* cards on hover */
   --shadow-lg: 0 12px 32px rgb(15 30 70 / 0.14); /* hero form, modals */
+  --shadow-xl: 0 24px 60px -18px rgb(15 30 70 / 0.35); /* hero form on the gradient */
+  --shadow-lift: 0 18px 40px -14px rgb(15 30 70 / 0.22); /* cards on hover */
+  --shadow-glow: 0 18px 44px -14px rgb(26 86 219 / 0.55); /* primary actions */
+
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* The homepage hero: deep navy into brand blue, with soft light (blue top
+   right, gold bottom left) so it doesn't look flat. */
+@utility bg-hero {
+  background:
+    radial-gradient(
+      900px 520px at 88% -8%,
+      rgb(63 131 248 / 0.42),
+      transparent 62%
+    ),
+    radial-gradient(
+      700px 460px at -8% 108%,
+      rgb(245 158 11 / 0.2),
+      transparent 60%
+    ),
+    linear-gradient(135deg, #0a1633 0%, #172554 45%, #1e429f 75%, #1a56db 100%);
+}
+
+/* Bold call-to-action bands: brand blue into violet. */
+@utility bg-brand {
+  background:
+    radial-gradient(
+      600px 300px at 90% 0%,
+      rgb(251 191 36 / 0.18),
+      transparent 60%
+    ),
+    linear-gradient(120deg, #172554 0%, #1a56db 55%, #6d28d9 100%);
+}
+
+/* A faint dot grid over dark gradients, for texture. */
+@utility bg-dots {
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.1) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Gold gradient text (hero accent). */
+@utility text-gradient-gold {
+  background: linear-gradient(90deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Page container: 1200px max, 16 / 24 / 32px side padding */

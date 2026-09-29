@@ -117,3 +117,15 @@ export function formatLocation(
 ): string {
   return [city, state].filter((part) => part?.trim()).join(", ");
 }
+
+/**
+ * A university's monogram, shown until its logo is uploaded:
+ * "Kalinga Institute of Industrial Technology" → "KI", "PES University" → "PU".
+ * Small words (of, and, the) and lower-case words are skipped.
+ */
+export function universityInitials(name: string): string {
+  const words = name
+    .split(/[\s,]+/)
+    .filter((word) => /^[A-Z]/.test(word) && !/^(of|and|the)$/i.test(word));
+  return (words[0]?.[0] ?? name.trim()[0] ?? "") + (words[1]?.[0] ?? "");
+}

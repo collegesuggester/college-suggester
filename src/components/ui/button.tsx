@@ -10,22 +10,34 @@ import { cn } from "@/lib/cn";
  * Sizes are minimum heights, so longer Hindi / Bengali / Odia labels can wrap.
  */
 export const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 rounded-md border border-transparent py-2 text-center leading-tight font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400",
+  // Each variant sets its own border colour: a shared "border-transparent"
+  // here competed with the outline's colour and could win, hiding the border.
+  "relative inline-flex items-center justify-center gap-2 rounded-md border py-2 text-center leading-tight font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400",
   {
     variants: {
       variant: {
-        primary: "bg-primary-700 text-white hover:bg-primary-800",
-        cta: "bg-green-700 text-white hover:bg-green-800",
-        whatsapp: "bg-green-700 text-white hover:bg-green-800",
+        primary:
+          "border-transparent bg-primary-700 text-white hover:bg-primary-800",
+        cta: "border-transparent bg-green-700 text-white hover:bg-green-800",
+        whatsapp:
+          "border-transparent bg-green-700 text-white hover:bg-green-800",
         outline:
           "border-primary-700 bg-white text-primary-700 hover:bg-primary-50",
-        ghost: "bg-transparent text-primary-700 hover:bg-primary-50",
-        danger: "bg-red-700 text-white hover:bg-red-800",
+        ghost:
+          "border-transparent bg-transparent text-primary-700 hover:bg-primary-50",
+        danger: "border-transparent bg-red-700 text-white hover:bg-red-800",
+        // On the dark hero and call-to-action bands (docs/05 §Button)
+        gold: "border-transparent bg-gold-400 text-navy-950 shadow-lg hover:bg-gold-300",
+        glass:
+          "border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20",
         // Plan tiers (docs/05 §Plan card)
-        basic: "bg-green-700 text-white hover:bg-green-800",
-        standard: "bg-primary-700 text-white hover:bg-primary-800",
-        premium: "bg-violet-700 text-white hover:bg-violet-800",
-        complete: "bg-orange-700 text-white hover:bg-orange-800",
+        basic: "border-transparent bg-green-700 text-white hover:bg-green-800",
+        standard:
+          "border-transparent bg-primary-700 text-white hover:bg-primary-800",
+        premium:
+          "border-transparent bg-violet-700 text-white hover:bg-violet-800",
+        complete:
+          "border-transparent bg-orange-700 text-white hover:bg-orange-800",
       },
       size: {
         sm: "min-h-9 px-3 text-sm", // 36px

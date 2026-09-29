@@ -74,4 +74,12 @@ describe("Button", () => {
       buttonVariants({ variant: "outline", size: "lg", block: true }),
     ).toContain("border-primary-700");
   });
+
+  it("never gives a bordered style a competing transparent border", () => {
+    // Two border colours on one element: whichever the stylesheet lists last
+    // wins, which hid the outline button's border on links.
+    for (const variant of ["outline", "glass"] as const) {
+      expect(buttonVariants({ variant })).not.toContain("border-transparent");
+    }
+  });
 });

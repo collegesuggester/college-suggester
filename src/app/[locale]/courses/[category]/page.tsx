@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { PageHero } from "@/components/layout/page-hero";
 import { Link } from "@/i18n/navigation";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -46,51 +47,54 @@ export default async function CourseCategoryPage({
   ]);
 
   return (
-    <div className="container-page py-8">
-      <nav className="text-sm">
-        <Link href="/courses" className="text-primary-700 hover:underline">
-          ← {t("backToCourses")}
-        </Link>
-      </nav>
-      <h1 className="mt-4 text-2xl font-bold sm:text-3xl">{category.name}</h1>
-      <p className="mt-1 text-gray-600">
-        {t("courseCount", { count: category.courses.length })}
-      </p>
-
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-        {category.courses.map((course) => (
-          <li key={course.slug}>
-            <Link
-              href={`/courses/${category.slug}/${course.slug}`}
-              className="flex h-full flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm"
-            >
-              <h2 className="text-lg font-semibold text-ink">{course.name}</h2>
-              {course.shortDescription && (
-                <p className="text-sm text-gray-700">
-                  {course.shortDescription}
+    <>
+      <PageHero
+        title={category.name}
+        intro={t("courseCount", { count: category.courses.length })}
+        above={
+          <nav>
+            <Link href="/courses">← {t("backToCourses")}</Link>
+          </nav>
+        }
+      />
+      <div className="container-page py-10">
+        <ul className="grid gap-5 sm:grid-cols-2">
+          {category.courses.map((course) => (
+            <li key={course.slug}>
+              <Link
+                href={`/courses/${category.slug}/${course.slug}`}
+                className="flex h-full flex-col gap-2 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift"
+              >
+                <h2 className="text-lg font-semibold text-ink">
+                  {course.name}
+                </h2>
+                {course.shortDescription && (
+                  <p className="text-sm text-gray-700">
+                    {course.shortDescription}
+                  </p>
+                )}
+                <p className="text-sm text-gray-600">
+                  {[
+                    t(`level.${course.level}`),
+                    course.typicalDurationYears !== null &&
+                      tUniversity("durationYears", {
+                        years: course.typicalDurationYears,
+                      }),
+                    t("collegeCount", { count: course.stats.collegeCount }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
-              )}
-              <p className="text-sm text-gray-600">
-                {[
-                  t(`level.${course.level}`),
-                  course.typicalDurationYears !== null &&
-                    tUniversity("durationYears", {
-                      years: course.typicalDurationYears,
-                    }),
-                  t("collegeCount", { count: course.stats.collegeCount }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {course.stats.feeMin !== null && (
-                <p className="text-sm font-semibold text-ink">
-                  {t("feeFrom", { fee: formatFee(course.stats.feeMin) })}
-                </p>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+                {course.stats.feeMin !== null && (
+                  <p className="text-sm font-semibold text-ink">
+                    {t("feeFrom", { fee: formatFee(course.stats.feeMin) })}
+                  </p>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }

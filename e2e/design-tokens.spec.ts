@@ -9,7 +9,8 @@ test.describe("Design tokens", () => {
   test("headings use Poppins in the ink colour; body uses Inter in gray-600", async ({
     page,
   }) => {
-    const heading = page.getByRole("heading", { level: 1 });
+    // A section heading: the hero's h1 is white on purpose (dark gradient).
+    const heading = page.getByRole("heading", { level: 2 }).first();
     await expect(heading).toHaveCSS("color", "rgb(15, 30, 70)"); // --color-ink
     expect(
       await heading.evaluate((el) => getComputedStyle(el).fontFamily),

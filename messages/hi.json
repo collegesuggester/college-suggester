@@ -28,8 +28,14 @@
     "whatsApp": "WhatsApp"
   },
   "HomePage": {
+    "heroEyebrow": "आपका भविष्य, हमारी प्राथमिकता",
     "heroTitle": "सही कॉलेज चुनें, मुफ्त मार्गदर्शन के साथ",
     "heroSubtitle": "यूनिवर्सिटी, फीस और योग्यता की तुलना करें — और काउंसलर से बिना शुल्क बात करें।",
+    "heroPoint1": "पहली काउंसलिंग निःशुल्क",
+    "heroPoint2": "फ़ीस आधिकारिक स्रोत से जांची गई",
+    "heroPoint3": "आपकी भाषा में मार्गदर्शन",
+    "heroExplore": "विश्वविद्यालय देखें",
+    "heroListed": "{count} विश्वविद्यालय सूचीबद्ध",
     "popularUniversitiesTitle": "लोकप्रिय विश्वविद्यालय",
     "viewAllUniversities": "सभी विश्वविद्यालय देखें",
     "popularCoursesTitle": "लोकप्रिय कोर्स",
