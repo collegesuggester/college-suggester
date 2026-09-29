@@ -31,20 +31,36 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       name: ${{ steps.pick.outputs.name }}
+      enabled: ${{ steps.pick.outputs.enabled }}
     steps:
+      # A target is deployed only once it exists and has been switched on with
+      # the repository variable DEPLOY_STAGING / DEPLOY_PRODUCTION = true
+      # (deploy/README.md §4). Until then the run is skipped, not failed.
       - id: pick
+        env:
+          DEPLOY_STAGING: ${{ vars.DEPLOY_STAGING }}
+          DEPLOY_PRODUCTION: ${{ vars.DEPLOY_PRODUCTION }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "name=${{ inputs.target }}" >> "$GITHUB_OUTPUT"
+            name="${{ inputs.target }}"
           elif [ "${{ github.ref_name }}" = "main" ]; then
-            echo "name=production" >> "$GITHUB_OUTPUT"
+            name=production
           else
-            echo "name=staging" >> "$GITHUB_OUTPUT"
+            name=staging
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if [ "$name" = production ]; then switch="$DEPLOY_PRODUCTION"; else switch="$DEPLOY_STAGING"; fi
+          if [ "$switch" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploying to $name is switched off. Set the repository variable DEPLOY_${name^^}=true once the server is ready (deploy/README.md)."
           fi
 
   build:
     name: Build the release
     needs: target
+    if: needs.target.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     # The GitHub environment holds this target's variables and secrets, and
     # (for production) the required reviewer.
@@ -58,8 +74,12 @@ jobs:
       - run: npm ci
       # NEXT_PUBLIC_* values are baked into the browser code at build time, so
       # they come from the environment's variables, not the server's env file.
+      # The build never queries the database, but the database client refuses
+      # to load without an address, so it gets one that leads nowhere. The real
+      # address lives only in the server's env file.
       - run: npm run build
         env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:1/never_connected
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - name: Assemble the archive

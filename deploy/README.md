@@ -77,6 +77,11 @@ Create two **environments** (Settings → Environments): `staging` and `producti
 | Secret   | `DEPLOY_SSH_KEY`     | the **private** key from step 1                      |
 | Secret   | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 SERVER`            |
 
+Then switch the target on: **Settings → Secrets and variables → Actions → Variables** (repository variables, not the
+environment's): `DEPLOY_STAGING` = `true`, and later `DEPLOY_PRODUCTION` = `true`. Until a target is switched on, a
+push to its branch runs the Deploy workflow but skips the build and deploy (a notice says so), instead of failing. The
+build never connects to a database; the real `DATABASE_URL` lives only in the server's env file.
+
 ## 5. Prepare the database (once), then the first deploy
 
 The first release is checked by opening the site, and the site needs its starting data. So the database is prepared
