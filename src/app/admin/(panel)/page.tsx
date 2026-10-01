@@ -362,7 +362,12 @@ export default async function AdminLeadsPage({
                   className="grid flex-1 gap-1 rounded-lg border border-gray-200 bg-white p-3 hover:border-primary-300 hover:bg-primary-50/40 lg:grid-cols-[1fr_10rem_7rem_6rem_10rem_8rem] lg:items-center lg:gap-3"
                 >
                   <div>
-                    <p className="font-medium text-ink">{lead.name}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
+                      {lead.name}
+                      {lead.phoneVerified && (
+                        <Badge tone="green">Verified number</Badge>
+                      )}
+                    </p>
                     <p className="text-xs text-gray-500">
                       {lead.code}
                       {lead.enquiryCount > 1 && (

@@ -53,6 +53,7 @@ desktop.ini
 # Uploaded images (UPLOADS_DIR); the e2e run keeps its own
 /uploads/
 /.e2e-uploads/
+/.e2e-otp/
 
 # ---- Client input files (kept locally; the data made from them is in data/) ----
 collegeList_Requirement.xlsx

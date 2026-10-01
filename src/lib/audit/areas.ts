@@ -36,6 +36,7 @@ export function isEntityType(value: string): value is EntityType {
 /** The first half of an action name: "university" in "university.update". */
 export const ACTION_AREAS = [
   "auth",
+  "student",
   "staff",
   "settings",
   "university",

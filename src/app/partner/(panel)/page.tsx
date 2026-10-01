@@ -77,6 +77,7 @@ export default async function PartnerLeadSheetPage() {
                   phoneLabel: row.phoneLabel,
                   ownStudent: row.ownStudent,
                   isNew: row.isNew,
+                  phoneVerified: row.phoneVerified,
                   status: row.status,
                   course: row.course,
                   city: row.city,

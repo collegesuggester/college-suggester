@@ -1541,3 +1541,23 @@ model AuditLog {
   @@index([action])
   @@map("audit_logs")
 }
+
+/// One SMS sign-in code sent to a student (DASH-01). The code itself is never
+/// stored: only an HMAC of it, keyed with OTP_SECRET, so a copy of the
+/// database can't be used to sign in. Expires after 5 minutes; 5 wrong tries
+/// burn it; one is consumed by a successful sign-in.
+model OtpChallenge {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  /// "91XXXXXXXXXX", the same shape as leads.phone
+  phone      String    @db.VarChar(15)
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  attempts   Int       @default(0) @db.SmallInt
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  ip         String?   @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@index([expiresAt])
+  @@map("otp_challenges")
+}

@@ -18,6 +18,7 @@ import pg from "pg";
 
 import {
   assertWipeable,
+  E2E_OTP_FILE,
   E2E_UPLOADS_DIR,
   e2eDatabaseUrl,
 } from "../src/lib/db/e2e-database";
@@ -96,9 +97,13 @@ async function main() {
     "index.js",
   );
 
-  // Images uploaded by the last run go with its data.
-  step("clearing uploaded test images");
+  // Images uploaded by the last run, and its sign-in codes, go with its data.
+  step("clearing uploaded test images and sign-in codes");
   await rm(path.join(process.cwd(), E2E_UPLOADS_DIR), {
+    recursive: true,
+    force: true,
+  });
+  await rm(path.join(process.cwd(), path.dirname(E2E_OTP_FILE)), {
     recursive: true,
     force: true,
   });

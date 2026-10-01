@@ -47,6 +47,8 @@ export type LeadRow = {
   assignedPartnerCode: string | null;
   /** A suspended partner's leads need moving; the inbox flags them. */
   assignedPartnerSuspended: boolean;
+  /** The student signed up and verified this number by OTP (LEAD-07). */
+  phoneVerified: boolean;
 };
 
 const PAGE_SIZE = 25;
@@ -86,6 +88,7 @@ export const listLeads = cache(
         phone: true,
         status: true,
         sourceChannel: true,
+        phoneVerified: true,
         enquiryCount: true,
         createdAt: true,
         lastEnquiredAt: true,
@@ -123,6 +126,7 @@ export const listLeads = cache(
       assignedPartnerSuspended:
         lead.assignedPartner !== null &&
         lead.assignedPartner.status !== "active",
+      phoneVerified: lead.phoneVerified,
     }));
 
     return paginate(leads, filters.page, PAGE_SIZE);
@@ -262,6 +266,7 @@ export const getLeadForAdmin = cache(
         status: true,
         sourceChannel: true,
         origin: true,
+        phoneVerified: true,
         enquiryCount: true,
         createdAt: true,
         lastEnquiredAt: true,
@@ -370,6 +375,7 @@ export const getLeadForAdmin = cache(
       assignedPartnerSuspended:
         lead.assignedPartner !== null &&
         lead.assignedPartner.status !== "active",
+      phoneVerified: lead.phoneVerified,
       consentText: lead.consentText.text,
       consentAt: lead.consentAt,
       enquiries: lead.enquiries,

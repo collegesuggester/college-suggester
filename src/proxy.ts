@@ -7,8 +7,12 @@ import { LOCALE_COOKIE, routing } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
-/** The signed-in areas: no language prefix, no language routing. */
-const PANEL = /^\/(admin|partner|student)(\/|$)/;
+/**
+ * The staff and partner panels: English only, no language prefix, no
+ * language routing. The student area is public-facing, so it has languages
+ * like the rest of the site (/student, /hi/student…).
+ */
+const PANEL = /^\/(admin|partner)(\/|$)/;
 
 /**
  * Runs before every page (Next.js 16 "proxy", formerly middleware).

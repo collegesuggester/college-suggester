@@ -92,12 +92,16 @@ test.describe("Join as Partner", () => {
     ).toBeChecked();
   });
 
-  test("the login page offers Partner now and Student later (PRT-06)", async ({
+  test("the login page offers Student and Partner (PRT-06)", async ({
     page,
   }) => {
     await page.goto("/login");
 
-    await expect(page.getByText("Coming soon")).toBeVisible();
+    // Student sign-in is offered once a code sender is configured (the
+    // browser tests use the log sender; see playwright.config.ts).
+    await expect(
+      page.getByRole("link", { name: "Student sign-in" }),
+    ).toHaveAttribute("href", "/login/student");
     await page.getByRole("link", { name: "Partner sign-in" }).click();
     await expect(page).toHaveURL(/\/partner\/login$/);
   });

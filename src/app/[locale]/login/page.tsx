@@ -5,9 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import NextLink from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { features } from "@/config/features";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { studentLoginAvailable } from "@/lib/students/availability";
 
 export async function generateMetadata({
   params,
@@ -54,7 +54,14 @@ export default async function LoginChooserPage({
             {t("studentTitle")}
           </h2>
           <p className="mt-2 flex-1 text-gray-600">{t("studentBody")}</p>
-          {features.studentPortal ? null : (
+          {studentLoginAvailable() ? (
+            <Link
+              href="/login/student"
+              className={buttonVariants({ variant: "gold", className: "mt-4" })}
+            >
+              {t("studentSignIn")}
+            </Link>
+          ) : (
             <p className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-gray-100 px-4 text-sm font-medium text-gray-500">
               {t("studentComingSoon")}
             </p>

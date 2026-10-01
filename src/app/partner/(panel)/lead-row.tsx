@@ -27,6 +27,7 @@ type Row = {
   phoneLabel: string | null;
   ownStudent: boolean;
   isNew: boolean;
+  phoneVerified: boolean;
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -84,6 +85,7 @@ export function LeadRow({ row }: { row: Row }) {
           <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
             {row.name}
             {row.isNew && <Badge tone="solid">NEW</Badge>}
+            {row.phoneVerified && <Badge tone="green">Verified number</Badge>}
             {row.ownStudent && <Badge tone="violet">Your student</Badge>}
             {row.enquiryCount > 1 && <Badge tone="amber">Enquired again</Badge>}
           </p>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { PhoneIcon } from "@/components/icons/phone-icon";
+import { Badge } from "@/components/ui/badge";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { can, isStaff } from "@/lib/auth/permissions";
@@ -101,6 +102,11 @@ export default async function AdminLeadPage({
         <div>
           <h1 className="text-xl font-bold">
             {lead.name}
+            {lead.phoneVerified && (
+              <span className="ms-3 align-middle">
+                <Badge tone="green">Verified number</Badge>
+              </span>
+            )}
             {lead.archived && (
               <span className="ms-3 align-middle text-sm font-medium text-gray-500">
                 {lead.anonymised ? "Erased" : "Archived"}

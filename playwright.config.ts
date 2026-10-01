@@ -1,8 +1,14 @@
 import "dotenv/config";
 
+import path from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
-import { E2E_UPLOADS_DIR, e2eDatabaseUrl } from "./src/lib/db/e2e-database";
+import {
+  E2E_OTP_FILE,
+  E2E_UPLOADS_DIR,
+  e2eDatabaseUrl,
+} from "./src/lib/db/e2e-database";
 
 const PORT = 3100;
 // Use "localhost", not "127.0.0.1": Next.js's URL helper renames 127.0.0.1 to
@@ -69,6 +75,12 @@ export default defineConfig({
       LEAD_RATE_LIMIT: "1000",
       SIGN_IN_RATE_LIMIT: "1000",
       PARTNER_APPLY_RATE_LIMIT: "1000",
+      // Student sign-in codes go to a file the tests read (e2e/helpers/otp.ts).
+      // An absolute path: the standalone server moves into .next/standalone
+      // when it starts, so a relative one would land there instead.
+      OTP_SENDER: "log",
+      OTP_LOG_FILE: path.resolve(E2E_OTP_FILE),
+      OTP_RATE_LIMIT: "1000",
     },
   },
 });

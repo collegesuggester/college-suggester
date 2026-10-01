@@ -20,6 +20,9 @@ const E2E_SUFFIX = "_e2e";
  */
 export const E2E_UPLOADS_DIR = ".e2e-uploads";
 
+/** Student sign-in codes from the "log" sender, read by the browser tests. */
+export const E2E_OTP_FILE = ".e2e-otp/codes.jsonl";
+
 /** Only a database named like this may be wiped by the test run. */
 const E2E_NAME = /^[a-z0-9_]+_e2e$/;
 

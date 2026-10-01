@@ -27,6 +27,8 @@ export type SheetRow = {
   /** True when the partner added this student themselves (PRT-15). */
   ownStudent: boolean;
   isNew: boolean;
+  /** The student signed up and verified this number by OTP (LEAD-07). */
+  phoneVerified: boolean;
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -48,6 +50,7 @@ export const listPartnerLeads = cache(
         phone: true,
         addedByUserId: true,
         partnerSeenAt: true,
+        phoneVerified: true,
         status: true,
         preferredCourseText: true,
         preferredCourse: {
@@ -74,6 +77,7 @@ export const listPartnerLeads = cache(
           : maskPhone(lead.phone),
         ownStudent,
         isNew: lead.partnerSeenAt === null,
+        phoneVerified: lead.phoneVerified,
         status: lead.status,
         course:
           lead.preferredCourse?.translations[0]?.name ??

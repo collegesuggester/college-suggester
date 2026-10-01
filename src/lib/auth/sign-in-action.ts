@@ -155,5 +155,11 @@ export async function signOut(): Promise<void> {
     });
   }
   await endSession();
-  redirect(user?.role === "partner" ? "/partner/login" : "/admin/login");
+  redirect(
+    user?.role === "partner"
+      ? "/partner/login"
+      : user?.role === "student"
+        ? "/login/student"
+        : "/admin/login",
+  );
 }
