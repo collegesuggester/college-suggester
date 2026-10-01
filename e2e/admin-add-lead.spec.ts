@@ -19,9 +19,13 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-/** A mobile number no other test uses. */
+/**
+ * A mobile number no other test uses. parallelIndex, not workerIndex: it stays
+ * one digit (workers: 4), while workerIndex grows past 9 when a failed test
+ * restarts its worker, which would make the number 11 digits long.
+ */
 function uniqueMobile() {
-  return `9${String(Date.now()).slice(-8)}${test.info().workerIndex}`;
+  return `9${String(Date.now()).slice(-8)}${test.info().parallelIndex}`;
 }
 
 test.describe("Add a lead", () => {

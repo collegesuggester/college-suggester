@@ -14,11 +14,14 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-/** A mobile number no other test uses. */
+/**
+ * A mobile number no other test uses: always 10 digits, so parallelIndex (one
+ * digit, unlike workerIndex; see admin-add-lead.spec.ts) and one counter digit.
+ */
 let counter = 0;
 function mobile() {
   counter += 1;
-  return `7${String(Date.now()).slice(-7)}${test.info().workerIndex}${counter}`;
+  return `7${String(Date.now()).slice(-7)}${test.info().parallelIndex}${counter % 10}`;
 }
 
 function stamp() {

@@ -18,9 +18,12 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-/** A mobile number no other test uses. */
+/**
+ * A mobile number no other test uses. parallelIndex stays one digit, unlike
+ * workerIndex (see admin-add-lead.spec.ts).
+ */
 function mobile(seed: number) {
-  return `8${String(Date.now()).slice(-7)}${test.info().workerIndex}${seed}`;
+  return `8${String(Date.now()).slice(-7)}${test.info().parallelIndex}${seed}`;
 }
 
 async function sheet(rows: string[][], fileName = "leads.xlsx") {
