@@ -7,7 +7,10 @@ import {
 } from "next-intl/server";
 import { hasLocale } from "next-intl";
 
+import { MapPin } from "lucide-react";
+
 import { CourseOffering } from "@/components/catalogue/course-offering";
+import { PageHero } from "@/components/layout/page-hero";
 import { EnquirySection } from "@/components/leads/enquiry-section";
 import { Link } from "@/i18n/navigation";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
@@ -107,131 +110,146 @@ export default async function UniversityCoursePage({
 
   return (
     <>
-      <div className="container-page py-8">
-        <nav className="text-sm">
-          <Link
-            href={`/universities/${university.slug}`}
-            className="text-primary-700 hover:underline"
-          >
-            ← {university.name}
-          </Link>
-        </nav>
+      <PageHero
+        title={t("atUniversity", {
+          course: courseName,
+          university: university.name,
+        })}
+        above={
+          <nav>
+            <Link href={`/universities/${university.slug}`}>
+              ← {university.name}
+            </Link>
+          </nav>
+        }
+      >
+        <p className="mt-4 flex items-center gap-1.5 text-primary-100">
+          <MapPin aria-hidden="true" className="size-4 shrink-0" />
+          {university.location}
+        </p>
+      </PageHero>
 
-        <header className="mt-4">
-          <h1 className="text-2xl font-bold sm:text-3xl">
-            {t("atUniversity", {
-              course: courseName,
-              university: university.name,
-            })}
-          </h1>
-          <p className="mt-1 text-gray-600">{university.location}</p>
-        </header>
-
-        <div className="mt-6 grid gap-8">
-          <section aria-labelledby="details-heading">
-            <h2 id="details-heading" className="sr-only">
-              {t("courseDetails")}
-            </h2>
-            <ul className="grid gap-4">
-              {offerings.map((course) => (
-                <li key={course.specialisation}>
-                  <CourseOffering course={course} headingLevel={2} />
-                </li>
-              ))}
-            </ul>
-            {coursePage && (
-              <p className="mt-3 text-sm">
-                <Link
-                  href={coursePage}
-                  className="text-primary-700 underline underline-offset-4"
-                >
-                  {t("aboutThisCourse", { course: courseName })}
-                </Link>
-              </p>
-            )}
-          </section>
-
-          {dates.length > 0 && (
-            <section
-              aria-labelledby="dates-heading"
-              className="border-t border-gray-200 pt-8"
-            >
-              <h2 id="dates-heading" className="text-xl font-bold sm:text-2xl">
-                {tUniversity("importantDates")}
+      <div className="bg-linear-to-b from-surface-alt to-white">
+        <div className="container-page py-8">
+          <div className="grid gap-6">
+            <section aria-labelledby="details-heading">
+              <h2 id="details-heading" className="sr-only">
+                {t("courseDetails")}
               </h2>
-              <ul className="mt-4 grid gap-3">
-                {dates.map((entry) => (
-                  <li
-                    key={`${entry.event}-${entry.date.toISOString()}`}
-                    className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 pb-2"
-                  >
-                    <span className="font-medium text-ink">
-                      {tCatalogue(`dateEvent.${entry.event}`)}
-                      {entry.notes && (
-                        <span className="ms-2 font-normal text-gray-600">
-                          {entry.notes}
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-gray-700">
-                      {format.dateTime(entry.date, { dateStyle: "medium" })}
-                      {entry.isTentative && (
-                        <span className="ms-2 text-sm text-gray-500">
-                          ({tUniversity("tentative")})
-                        </span>
-                      )}
-                    </span>
+              <ul className="grid gap-4">
+                {offerings.map((course) => (
+                  <li key={course.specialisation}>
+                    <CourseOffering course={course} headingLevel={2} />
                   </li>
                 ))}
               </ul>
+              {coursePage && (
+                <p className="mt-3 text-sm">
+                  <Link
+                    href={coursePage}
+                    className="font-medium text-primary-700 underline underline-offset-4"
+                  >
+                    {t("aboutThisCourse", { course: courseName })}
+                  </Link>
+                </p>
+              )}
             </section>
-          )}
 
-          {otherCourses.length > 0 && (
-            <section
-              aria-labelledby="others-heading"
-              className="border-t border-gray-200 pt-8"
-            >
-              <h2 id="others-heading" className="text-xl font-bold sm:text-2xl">
-                {t("otherCourses", { university: university.name })}
-              </h2>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {otherCourses.map((course) => (
-                  <li key={course.courseSlug}>
-                    <Link
-                      href={universityCoursePath(
-                        university.slug,
-                        course.courseSlug,
-                      )}
-                      className="flex items-baseline justify-between gap-2 rounded-md border border-gray-200 bg-white p-3 hover:border-primary-300"
+            {dates.length > 0 && (
+              <section
+                aria-labelledby="dates-heading"
+                className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6"
+              >
+                <h2
+                  id="dates-heading"
+                  className="text-xl font-bold sm:text-2xl"
+                >
+                  {tUniversity("importantDates")}
+                </h2>
+                <ul className="mt-4 grid gap-3">
+                  {dates.map((entry) => (
+                    <li
+                      key={`${entry.event}-${entry.date.toISOString()}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-alt px-4 py-3"
                     >
                       <span className="font-medium text-ink">
-                        {course.name}
+                        {tCatalogue(`dateEvent.${entry.event}`)}
+                        {entry.notes && (
+                          <span className="ms-2 font-normal text-gray-600">
+                            {entry.notes}
+                          </span>
+                        )}
                       </span>
-                      <span className="text-sm text-gray-700">
-                        {formatFee(course.totalFee)}
+                      <span className="font-semibold text-primary-700">
+                        {format.dateTime(entry.date, { dateStyle: "medium" })}
+                        {entry.isTentative && (
+                          <span className="ms-2 text-sm text-gray-500">
+                            ({tUniversity("tentative")})
+                          </span>
+                        )}
                       </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-          <p className="text-sm text-gray-500">{tUniversity("noticeBody")}</p>
+            {otherCourses.length > 0 && (
+              <section
+                aria-labelledby="others-heading"
+                className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6"
+              >
+                <h2
+                  id="others-heading"
+                  className="text-xl font-bold sm:text-2xl"
+                >
+                  {t("otherCourses", { university: university.name })}
+                </h2>
+                <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {otherCourses.map((course) => (
+                    <li key={course.courseSlug}>
+                      <Link
+                        href={universityCoursePath(
+                          university.slug,
+                          course.courseSlug,
+                        )}
+                        className="flex items-baseline justify-between gap-2 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary-200 hover:bg-primary-50"
+                      >
+                        <span className="font-medium text-ink">
+                          {course.name}
+                        </span>
+                        <span className="text-sm font-semibold text-primary-700">
+                          {formatFee(course.totalFee)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <p className="text-sm text-gray-500">{tUniversity("noticeBody")}</p>
+          </div>
         </div>
       </div>
 
       <section
         id="enquire"
-        className="scroll-mt-32 border-t border-gray-200 bg-surface-alt"
+        className="relative isolate scroll-mt-32 overflow-hidden text-white bg-hero"
       >
-        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_480px] lg:items-center">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots" />
+        <div className="container-page grid gap-8 py-12 lg:grid-cols-[1fr_460px] lg:items-center">
           <div>
-            <h2 className="text-xl font-bold sm:text-2xl">
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">
               {tUniversity("needHelp")}
             </h2>
-            <p className="mt-2 max-w-md text-gray-600">{t("needHelpBody")}</p>
+            <span
+              aria-hidden="true"
+              className="mt-4 block h-1.5 w-20 rounded-full bg-linear-to-r from-gold-300 to-gold-500"
+            />
+            <p className="mt-4 max-w-md text-primary-100">
+              {t("needHelpBody")}
+            </p>
           </div>
           <EnquirySection
             locale={locale}
@@ -240,6 +258,7 @@ export default async function UniversityCoursePage({
             universitySlug={university.slug}
             courseSlug={courseSlug}
             searchParams={await searchParams}
+            className="border-0 border-t-4 border-t-gold-400 shadow-xl"
           />
         </div>
       </section>

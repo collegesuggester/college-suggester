@@ -4,7 +4,18 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import {
+  BookOpen,
+  Briefcase,
+  ClipboardCheck,
+  ClipboardList,
+  GraduationCap,
+  type LucideIcon,
+  School,
+} from "lucide-react";
+
 import { UniversityCard } from "@/components/catalogue/university-card";
+import { PageHero } from "@/components/layout/page-hero";
 import { EnquirySection } from "@/components/leads/enquiry-section";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -54,19 +65,30 @@ export async function generateMetadata({
   };
 }
 
+/** A section of the page: a white card with an icon beside its heading. */
 function Section({
   id,
   title,
+  icon: Icon,
   children,
 }: {
   id: string;
   title: string;
+  icon: LucideIcon;
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-32 border-t border-gray-200 pt-8">
-      <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
-      <div className="mt-4">{children}</div>
+    <section
+      id={id}
+      className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6"
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+        <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
+      </div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -141,120 +163,133 @@ export default async function CoursePage({
 
   return (
     <>
-      <div className="container-page py-8">
-        <nav className="flex flex-wrap gap-x-2 text-sm">
-          <Link href="/courses" className="text-primary-700 hover:underline">
-            {t("backToCourses")}
-          </Link>
-          <span aria-hidden="true" className="text-gray-400">
-            /
-          </span>
-          <Link
-            href={`/courses/${course.categorySlug}`}
-            className="text-primary-700 hover:underline"
-          >
-            {course.categoryName}
-          </Link>
-        </nav>
-
-        <header className="mt-4">
-          <h1 className="text-2xl font-bold sm:text-3xl">{course.name}</h1>
-          {course.shortDescription && (
-            <p className="mt-2 max-w-2xl text-gray-700">
-              {course.shortDescription}
-            </p>
-          )}
-          <p className="mt-1 text-gray-600">
-            {t("collegeCount", { count: stats.collegeCount })}
-          </p>
-        </header>
-
+      <PageHero
+        title={course.name}
+        intro={course.shortDescription ?? undefined}
+        above={
+          <nav className="flex flex-wrap gap-x-2">
+            <Link href="/courses">{t("backToCourses")}</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/courses/${course.categorySlug}`}>
+              {course.categoryName}
+            </Link>
+          </nav>
+        }
+      >
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur-sm">
+          <GraduationCap aria-hidden="true" className="size-4 text-gold-300" />
+          {t("collegeCount", { count: stats.collegeCount })}
+        </p>
         {facts.length > 0 && (
           <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {facts.map((fact) => (
               <div
                 key={fact.label}
-                className="rounded-lg border border-gray-200 bg-white p-3"
+                className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm"
               >
-                <dt className="text-sm text-gray-500">{fact.label}</dt>
-                <dd className="mt-0.5 font-semibold text-ink">{fact.value}</dd>
+                <dt className="text-sm text-primary-100">{fact.label}</dt>
+                <dd className="mt-0.5 font-semibold text-white">
+                  {fact.value}
+                </dd>
               </div>
             ))}
           </dl>
         )}
+      </PageHero>
 
-        <div className="mt-8 grid gap-8">
-          {course.overview && (
-            <Section id="overview" title={t("aboutCourse")}>
-              <p className="whitespace-pre-line text-gray-700">
-                {course.overview}
-              </p>
-            </Section>
-          )}
-
-          {course.eligibilitySummary && (
-            <Section id="eligibility" title={tUniversity("eligibility")}>
-              <p className="whitespace-pre-line text-gray-700">
-                {course.eligibilitySummary}
-              </p>
-            </Section>
-          )}
-
-          <Section
-            id="colleges"
-            title={t("collegesOffering", { course: course.name })}
-          >
-            {colleges.total === 0 ? (
-              <p className="text-gray-600">{t("noCollegesYet")}</p>
-            ) : (
-              <>
-                <ul className="grid gap-4 lg:grid-cols-2">
-                  {colleges.items.slice(0, TOP_COLLEGES).map((university) => (
-                    <li key={university.slug}>
-                      <UniversityCard university={university} />
-                    </li>
-                  ))}
-                </ul>
-                {colleges.total > TOP_COLLEGES && (
-                  <Link
-                    href={`/universities?course=${course.slug}`}
-                    className={`${buttonVariants({ variant: "outline" })} mt-4`}
-                  >
-                    {t("seeAllColleges", { count: colleges.total })}
-                  </Link>
-                )}
-              </>
+      <div className="bg-linear-to-b from-surface-alt to-white">
+        <div className="container-page py-8">
+          <div className="grid gap-6">
+            {course.overview && (
+              <Section id="overview" title={t("aboutCourse")} icon={BookOpen}>
+                <p className="whitespace-pre-line text-gray-700">
+                  {course.overview}
+                </p>
+              </Section>
             )}
-          </Section>
 
-          {course.careerScope && (
-            <Section id="career" title={t("careerScope")}>
-              <p className="whitespace-pre-line text-gray-700">
-                {course.careerScope}
-              </p>
+            {course.eligibilitySummary && (
+              <Section
+                id="eligibility"
+                title={tUniversity("eligibility")}
+                icon={ClipboardCheck}
+              >
+                <p className="whitespace-pre-line text-gray-700">
+                  {course.eligibilitySummary}
+                </p>
+              </Section>
+            )}
+
+            <Section
+              id="colleges"
+              title={t("collegesOffering", { course: course.name })}
+              icon={School}
+            >
+              {colleges.total === 0 ? (
+                <p className="text-gray-600">{t("noCollegesYet")}</p>
+              ) : (
+                <>
+                  <ul className="grid gap-4 lg:grid-cols-2">
+                    {colleges.items.slice(0, TOP_COLLEGES).map((university) => (
+                      <li key={university.slug}>
+                        <UniversityCard university={university} />
+                      </li>
+                    ))}
+                  </ul>
+                  {colleges.total > TOP_COLLEGES && (
+                    <Link
+                      href={`/universities?course=${course.slug}`}
+                      className={`${buttonVariants({ variant: "outline" })} mt-4`}
+                    >
+                      {t("seeAllColleges", { count: colleges.total })}
+                    </Link>
+                  )}
+                </>
+              )}
             </Section>
-          )}
 
-          {course.admissionProcess && (
-            <Section id="admission" title={tUniversity("admissionProcess")}>
-              <p className="whitespace-pre-line text-gray-700">
-                {course.admissionProcess}
-              </p>
-            </Section>
-          )}
+            {course.careerScope && (
+              <Section id="career" title={t("careerScope")} icon={Briefcase}>
+                <p className="whitespace-pre-line text-gray-700">
+                  {course.careerScope}
+                </p>
+              </Section>
+            )}
 
-          <p className="text-sm text-gray-500">{tUniversity("noticeBody")}</p>
+            {course.admissionProcess && (
+              <Section
+                id="admission"
+                title={tUniversity("admissionProcess")}
+                icon={ClipboardList}
+              >
+                <p className="whitespace-pre-line text-gray-700">
+                  {course.admissionProcess}
+                </p>
+              </Section>
+            )}
+
+            <p className="text-sm text-gray-500">{tUniversity("noticeBody")}</p>
+          </div>
         </div>
       </div>
 
       <section
         id="enquire"
-        className="scroll-mt-32 border-t border-gray-200 bg-surface-alt"
+        className="relative isolate scroll-mt-32 overflow-hidden text-white bg-hero"
       >
-        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_480px] lg:items-center">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots" />
+        <div className="container-page grid gap-8 py-12 lg:grid-cols-[1fr_460px] lg:items-center">
           <div>
-            <h2 className="text-xl font-bold sm:text-2xl">{t("needHelp")}</h2>
-            <p className="mt-2 max-w-md text-gray-600">{t("needHelpBody")}</p>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">
+              {t("needHelp")}
+            </h2>
+            <span
+              aria-hidden="true"
+              className="mt-4 block h-1.5 w-20 rounded-full bg-linear-to-r from-gold-300 to-gold-500"
+            />
+            <p className="mt-4 max-w-md text-primary-100">
+              {t("needHelpBody")}
+            </p>
           </div>
           <EnquirySection
             locale={locale}
@@ -262,6 +297,7 @@ export default async function CoursePage({
             sourcePage={path}
             courseSlug={course.slug}
             searchParams={await searchParams}
+            className="border-0 border-t-4 border-t-gold-400 shadow-xl"
           />
         </div>
       </section>

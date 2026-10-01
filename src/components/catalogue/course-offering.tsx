@@ -40,9 +40,9 @@ export async function CourseOffering({
   );
 
   return (
-    <div className="rounded-lg border border-gray-200 p-4">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary-200 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Heading className="font-semibold text-ink">
+        <Heading className="text-lg font-semibold text-ink">
           {href ? (
             <Link
               href={href}
@@ -54,7 +54,9 @@ export async function CourseOffering({
             title
           )}
         </Heading>
-        <p className="font-semibold text-ink">{formatCourseFee(course)}</p>
+        <p className="rounded-full bg-primary-50 px-3 py-1 font-bold text-primary-800">
+          {formatCourseFee(course)}
+        </p>
       </div>
 
       <div className="mt-3">

@@ -97,12 +97,19 @@ export default async function UniversityPage({
       {/* The inline enquiry form, with this college as its source (UNI-04). */}
       <section
         id="enquire"
-        className="scroll-mt-32 border-t border-gray-200 bg-surface-alt"
+        className="relative isolate scroll-mt-32 overflow-hidden text-white bg-hero"
       >
-        <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_480px] lg:items-center">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots" />
+        <div className="container-page grid gap-8 py-12 lg:grid-cols-[1fr_460px] lg:items-center">
           <div>
-            <h2 className="text-xl font-bold sm:text-2xl">{t("needHelp")}</h2>
-            <p className="mt-2 max-w-md text-gray-600">{t("noticeBody")}</p>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">
+              {t("needHelp")}
+            </h2>
+            <span
+              aria-hidden="true"
+              className="mt-4 block h-1.5 w-20 rounded-full bg-linear-to-r from-gold-300 to-gold-500"
+            />
+            <p className="mt-4 max-w-md text-primary-100">{t("noticeBody")}</p>
           </div>
           <EnquirySection
             locale={locale}
@@ -110,6 +117,7 @@ export default async function UniversityPage({
             sourcePage={`/universities/${slug}`}
             universitySlug={slug}
             searchParams={await searchParams}
+            className="border-0 border-t-4 border-t-gold-400 shadow-xl"
           />
         </div>
       </section>

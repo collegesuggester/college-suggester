@@ -63,3 +63,6 @@ collegeList_Requirement.xlsx
 # node tools/make-icon.mjs
 docs/brand/logo-clean.png
 docs/brand/icon-square.png
+
+# ---- Local working files (screenshots, test logs); never committed ----
+/.work/

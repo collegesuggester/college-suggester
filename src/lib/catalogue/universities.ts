@@ -616,6 +616,8 @@ export type UniversityDetail = {
   hostelFeeMax: number | null;
   admissionStatus: AdmissionStatusFilter | null;
   placementYear: number | null;
+  /** The team's placement rating, 1–5 stars; null = not rated. */
+  placementLevel: number | null;
   placementPercent: number | null;
   highestPackageLpa: number | null;
   averagePackageLpa: number | null;
@@ -682,6 +684,7 @@ export const getUniversityBySlug = cache(
         hostelFeeMax: true,
         admissionStatus: true,
         placementYear: true,
+        placementLevel: true,
         placementPercent: true,
         highestPackageLpa: true,
         averagePackageLpa: true,
@@ -811,6 +814,7 @@ export const getUniversityBySlug = cache(
         ? (toUrlValue(row.admissionStatus) as AdmissionStatusFilter)
         : null,
       placementYear: row.placementYear,
+      placementLevel: row.placementLevel,
       placementPercent: num(row.placementPercent),
       highestPackageLpa: num(row.highestPackageLpa),
       averagePackageLpa: num(row.averagePackageLpa),
