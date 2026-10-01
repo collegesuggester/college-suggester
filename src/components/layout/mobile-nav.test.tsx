@@ -21,6 +21,13 @@ vi.mock("@/i18n/navigation", () => ({
   ),
   usePathname: () => "/",
 }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: ComponentProps<"a">) => (
+    <a href={String(href)} {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 import { MobileNav } from "./mobile-nav";
 
@@ -157,6 +164,37 @@ describe("MobileNav", () => {
     expect(
       screen.getByRole("link", { name: "Join as Partner" }),
     ).toHaveAttribute("href", "/join-as-partner");
+  });
+
+  it("offers a signed-in student their dashboard instead of Login", async () => {
+    featuresMock.partnerPortal = true;
+    renderDrawer({ dashboardHref: "/hi/student" });
+    await open();
+
+    expect(screen.getByRole("link", { name: "My dashboard" })).toHaveAttribute(
+      "href",
+      "/hi/student",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Login" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Join as Partner" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves out Join as Partner for a partner or staff member", async () => {
+    featuresMock.partnerPortal = true;
+    renderDrawer({ dashboardHref: "/partner", showJoin: false });
+    await open();
+
+    expect(screen.getByRole("link", { name: "My dashboard" })).toHaveAttribute(
+      "href",
+      "/partner",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Join as Partner" }),
+    ).not.toBeInTheDocument();
   });
 
   it("always offers every language", async () => {

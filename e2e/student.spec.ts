@@ -152,6 +152,22 @@ test.describe("Student dashboard", () => {
     ).toBeVisible();
   });
 
+  test("the header offers My dashboard, not Login, once signed in", async ({
+    page,
+  }) => {
+    await signInAsStudent(page, uniqueMobile());
+    await page.goto("/universities");
+
+    // Phones keep it in the ☰ drawer; desktops show it in the header.
+    const hamburger = page.getByTestId("open-menu");
+    if (await hamburger.isVisible()) await hamburger.click();
+    await expect(
+      page.getByRole("link", { name: "Login", exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "My dashboard" }).click();
+    await expect(page).toHaveURL(onDashboard);
+  });
+
   test("fits the screen: only the menu may scroll sideways", async ({
     page,
   }) => {

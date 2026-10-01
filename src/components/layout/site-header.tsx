@@ -1,10 +1,16 @@
+import type { Route } from "next";
+import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { PhoneIcon } from "@/components/icons/phone-icon";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { features } from "@/config/features";
+import { localizedPath } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { homePathFor } from "@/lib/auth/permissions";
+import { getSignedInUser } from "@/lib/auth/session";
 import { telHref, whatsAppHref } from "@/lib/contact";
 import { getMenu } from "@/lib/content/menus";
 import type { MenuLink } from "@/lib/content/menu-tree";
@@ -63,16 +69,27 @@ function DesktopNavItem({ link }: { link: MenuLink }) {
  * Site header (docs/05 §8.4, GLB-01). Menu links and the phone numbers come
  * from the database, so the client changes them in the admin panel; a number
  * the client hasn't provided yet simply doesn't render as a button (TRUST-04).
+ *
+ * Someone signed in sees "My dashboard" (their own area) instead of Login.
  */
-export async function SiteHeader({ locale }: { locale: string }) {
-  const [t, links, contact] = await Promise.all([
+export async function SiteHeader({ locale }: { locale: Locale }) {
+  const [t, links, contact, user] = await Promise.all([
     getTranslations("Header"),
     getMenu("header", locale),
     getContactDetails(),
+    getSignedInUser(),
   ]);
 
   const callUrl = telHref(contact.phone);
   const whatsAppUrl = whatsAppHref(contact.whatsapp);
+  // The student area is in the visitor's language; the panels are English only.
+  const dashboardHref = user
+    ? user.role === "student"
+      ? localizedPath(locale, "/student")
+      : homePathFor(user.role)
+    : null;
+  // A partner or staff member has no use for the partner sign-up.
+  const showJoin = !user || user.role === "student";
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
@@ -129,22 +146,37 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
           {features.partnerPortal && (
             <>
-              <Link
-                href="/login"
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "sm",
-                  className: "hidden lg:inline-flex",
-                })}
-              >
-                {t("login")}
-              </Link>
-              <Link
-                href="/join-as-partner"
-                className="hidden text-sm font-medium text-primary-700 underline underline-offset-4 lg:inline"
-              >
-                {t("joinAsPartner")}
-              </Link>
+              {dashboardHref ? (
+                <NextLink
+                  href={dashboardHref as Route}
+                  className={buttonVariants({
+                    variant: "primary",
+                    size: "sm",
+                    className: "hidden lg:inline-flex",
+                  })}
+                >
+                  {t("myDashboard")}
+                </NextLink>
+              ) : (
+                <Link
+                  href="/login"
+                  className={buttonVariants({
+                    variant: "primary",
+                    size: "sm",
+                    className: "hidden lg:inline-flex",
+                  })}
+                >
+                  {t("login")}
+                </Link>
+              )}
+              {showJoin && (
+                <Link
+                  href="/join-as-partner"
+                  className="hidden text-sm font-medium text-primary-700 underline underline-offset-4 lg:inline"
+                >
+                  {t("joinAsPartner")}
+                </Link>
+              )}
             </>
           )}
 
@@ -152,6 +184,8 @@ export async function SiteHeader({ locale }: { locale: string }) {
             links={links}
             callUrl={callUrl}
             whatsAppUrl={whatsAppUrl}
+            dashboardHref={dashboardHref}
+            showJoin={showJoin}
             className="lg:hidden"
           />
         </div>

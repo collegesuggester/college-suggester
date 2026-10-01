@@ -1,6 +1,8 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import type { Route } from "next";
+import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -19,6 +21,10 @@ type MobileNavProps = {
   /** Ready-made tel: / wa.me links, or null when the client hasn't set a number. */
   callUrl: string | null;
   whatsAppUrl: string | null;
+  /** The signed-in person's own area, shown instead of Login; null if signed out. */
+  dashboardHref?: string | null;
+  /** False for partners and staff, who have no use for the partner sign-up. */
+  showJoin?: boolean;
   className?: string;
 };
 
@@ -34,6 +40,8 @@ export function MobileNav({
   links,
   callUrl,
   whatsAppUrl,
+  dashboardHref = null,
+  showJoin = true,
   className,
 }: MobileNavProps) {
   const [open, setOpen] = useState(false);
@@ -127,23 +135,38 @@ export function MobileNav({
             )}
             {features.partnerPortal && (
               <>
-                <Link
-                  href="/login"
-                  onClick={close}
-                  className={buttonVariants({
-                    variant: "primary",
-                    block: true,
-                  })}
-                >
-                  {t("login")}
-                </Link>
-                <Link
-                  href="/join-as-partner"
-                  onClick={close}
-                  className="flex min-h-11 items-center justify-center rounded-md text-sm font-medium text-primary-700 underline underline-offset-4"
-                >
-                  {t("joinAsPartner")}
-                </Link>
+                {dashboardHref ? (
+                  <NextLink
+                    href={dashboardHref as Route}
+                    onClick={close}
+                    className={buttonVariants({
+                      variant: "primary",
+                      block: true,
+                    })}
+                  >
+                    {t("myDashboard")}
+                  </NextLink>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={close}
+                    className={buttonVariants({
+                      variant: "primary",
+                      block: true,
+                    })}
+                  >
+                    {t("login")}
+                  </Link>
+                )}
+                {showJoin && (
+                  <Link
+                    href="/join-as-partner"
+                    onClick={close}
+                    className="flex min-h-11 items-center justify-center rounded-md text-sm font-medium text-primary-700 underline underline-offset-4"
+                  >
+                    {t("joinAsPartner")}
+                  </Link>
+                )}
               </>
             )}
           </div>
