@@ -12,6 +12,7 @@ import { getSignedInUser } from "@/lib/auth/session";
 import { formatFee } from "@/lib/catalogue/format";
 import { formatPhone, telHref, whatsAppHref } from "@/lib/contact";
 import { getLeadForAdmin } from "@/lib/leads/admin-leads";
+import { isLeadStatus, LEAD_STATUS_LABELS } from "@/lib/leads/lead-status";
 import { listAssignablePartners } from "@/lib/partners/admin-partners";
 
 import {
@@ -22,6 +23,12 @@ import {
 import { AssignForm } from "../../assign-form";
 import { RemoveLeadPanel } from "../remove-forms";
 import { WorkLeadForm } from "./work-lead-form";
+
+/** "Paid", not "subscription_purchased". */
+function statusLabel(status: string | null): string {
+  if (!status) return "—";
+  return isLeadStatus(status) ? LEAD_STATUS_LABELS[status] : status;
+}
 
 const dateTime = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -193,9 +200,13 @@ export default async function AdminLeadPage({
                   >
                     <p className="text-sm text-gray-800">
                       {activity.type === "status_change"
-                        ? `Status: ${activity.fromStatus ?? "—"} → ${activity.toStatus ?? "—"}`
+                        ? `Status: ${statusLabel(activity.fromStatus)} → ${statusLabel(activity.toStatus)}`
                         : (activity.note ?? activity.type.replace(/_/g, " "))}
                     </p>
+                    {/* Why the status changed, e.g. "Paid for Standard online (ORD-…)". */}
+                    {activity.type === "status_change" && activity.note && (
+                      <p className="text-sm text-gray-600">{activity.note}</p>
+                    )}
                     <p className="mt-0.5 text-xs text-gray-500">
                       {activity.actorName ?? "Website"} ·{" "}
                       {dateTime.format(activity.createdAt)}

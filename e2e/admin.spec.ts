@@ -151,7 +151,7 @@ test.describe("Working a lead", () => {
     await page.reload();
 
     // The history keeps who did what, and the remark can't be edited away.
-    await expect(page.getByText("Status: new → contacted")).toBeVisible();
+    await expect(page.getByText("Status: New → Contacted")).toBeVisible();
     // Shown twice on purpose: in the history, and as the latest remark.
     await expect(
       page.getByText("Called, wants B.Tech CSE.").first(),
