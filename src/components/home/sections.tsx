@@ -32,6 +32,7 @@ import {
   getHomepageTestimonials,
 } from "@/lib/content/homepage";
 import { getLivePlans } from "@/lib/content/plans";
+import { checkoutAvailable } from "@/lib/payments/availability";
 import { faqLd } from "@/lib/seo/json-ld";
 
 /**
@@ -388,6 +389,7 @@ async function PlansTeaser({ locale }: { locale: string }) {
           <li key={plan.slug}>
             <PlanCard
               plan={plan}
+              checkout={checkoutAvailable()}
               labels={{
                 mostPopular: tPlans("mostPopular"),
                 getStarted: tPlans("getStarted"),

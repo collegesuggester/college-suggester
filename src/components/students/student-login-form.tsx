@@ -25,10 +25,13 @@ export function StudentLoginForm({
   locale,
   turnstileSiteKey,
   nonce,
+  next,
 }: {
   locale: string;
   turnstileSiteKey: string | null;
   nonce?: string;
+  /** Where to go after signing in (already checked by the page). */
+  next?: string | null;
 }) {
   const t = useTranslations("Student");
   const id = useId();
@@ -55,6 +58,7 @@ export function StudentLoginForm({
         <form action={verifyAction} className="mt-5">
           <input type="hidden" name="phone" value={sent.phone} />
           <input type="hidden" name="locale" value={locale} />
+          {next && <input type="hidden" name="next" value={next} />}
           <label
             htmlFor={`${id}-code`}
             className="block text-sm font-medium text-gray-700"

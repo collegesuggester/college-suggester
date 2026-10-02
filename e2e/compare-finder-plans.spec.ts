@@ -149,14 +149,17 @@ test.describe("Plans", () => {
     await expect(page.getByText(/Without donation/)).toBeVisible();
   });
 
-  test("'Get started' collects interest in that plan", async ({ page }) => {
+  test("'Get started' starts buying that plan (PAY-01)", async ({ page }) => {
+    // The browser tests have online payment on (the practice gateway), so the
+    // button opens the checkout; without a gateway it opens the enquiry form
+    // instead. A visitor signs in first. The whole purchase: checkout.spec.ts.
     await page.goto("/plans");
     await page.getByRole("link", { name: "Get started" }).first().click();
 
-    await expect(page).toHaveURL(/\/plans\?plan=\w+#enquire/);
-    await expect(page.locator('input[name="planSlug"]')).toHaveValue("basic");
-    await expect(page.locator('input[name="formType"]')).toHaveValue(
-      "plan_interest",
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/login/student" &&
+        url.searchParams.get("next") === "/checkout/basic",
     );
   });
 });

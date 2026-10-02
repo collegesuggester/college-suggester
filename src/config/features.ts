@@ -11,4 +11,6 @@ export const features = {
   partnerPortal: true,
   /** Student mobile-OTP sign-up and dashboard (DASH-01…03) — Phase 2. */
   studentPortal: true,
+  /** Buying a plan online (PAY-01…05) — Phase 2. Also needs a payment gateway. */
+  payments: true,
 } as const;

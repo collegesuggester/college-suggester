@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getNonce } from "@/lib/security/nonce";
 import { studentLoginAvailable } from "@/lib/students/availability";
+import { safeStudentNext } from "@/lib/students/next-path";
 
 export async function generateMetadata({
   params,
@@ -23,8 +24,11 @@ export async function generateMetadata({
 /** Student sign-in by mobile number and SMS code (DASH-01, PRT-06). */
 export default async function StudentLoginPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/login/student">) {
   const { locale } = await params;
+  // Where to continue afterwards, e.g. the checkout of the plan they chose.
+  const next = safeStudentNext((await searchParams).next);
   if (!hasLocale(routing.locales, locale) || !studentLoginAvailable()) {
     notFound();
   }
@@ -33,7 +37,7 @@ export default async function StudentLoginPage({
   // Already signed in as a student: straight to the dashboard.
   const user = await getSignedInUser();
   if (user?.role === "student") {
-    redirect(localizedPath(locale, "/student") as Route);
+    redirect(localizedPath(locale, next ?? "/student") as Route);
   }
 
   const t = await getTranslations("Student");
@@ -44,7 +48,11 @@ export default async function StudentLoginPage({
       <div className="container-page flex justify-center py-12 sm:py-16">
         <div className="w-full max-w-md rounded-2xl border-t-4 border-t-gold-400 bg-white p-6 shadow-xl sm:p-8">
           <h1 className="text-2xl font-bold">{t("loginTitle")}</h1>
-          <p className="mt-2 text-gray-600">{t("loginIntro")}</p>
+          <p className="mt-2 text-gray-600">
+            {next?.startsWith("/checkout/")
+              ? t("loginIntroCheckout")
+              : t("loginIntro")}
+          </p>
           <div className="mt-6">
             <StudentLoginForm
               locale={locale}
@@ -52,6 +60,7 @@ export default async function StudentLoginPage({
                 process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null
               }
               nonce={await getNonce()}
+              next={next}
             />
           </div>
         </div>

@@ -29,6 +29,7 @@ import { createRateLimiter } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 
 import { signInVerifiedStudent } from "./account";
+import { safeStudentNext } from "./next-path";
 
 /**
  * Student sign-in by mobile number and SMS code (DASH-01). The only place a
@@ -250,5 +251,7 @@ export async function verifyStudentOtp(
     { id: result.userId, name: label, role: "student" },
   );
 
-  redirect(localizedPath(locale, "/student") as Route);
+  // Back to what they were doing, e.g. the plan they were buying (PAY-01).
+  const next = safeStudentNext(formData.get("next")) ?? "/student";
+  redirect(localizedPath(locale, next) as Route);
 }

@@ -1053,6 +1053,8 @@ model Plan {
 
   translations  PlanTranslation[]
   leadEnquiries LeadEnquiry[]
+  orders        Order[]
+  subscriptions Subscription[]
 
   @@map("plans")
 }
@@ -1175,6 +1177,7 @@ model Lead {
   activities      LeadActivity[]
   assignments     LeadAssignment[]
   contactEvents   LeadContactEvent[]
+  orders          Order[]
 
   @@index([assignedPartnerId, status])
   @@index([status, createdAt])
@@ -1278,6 +1281,9 @@ model User {
   catalogueImports     CatalogueImport[]
   leadImports          LeadImport[]         @relation("LeadImportCreatedBy")
   passwordResetTokens  PasswordResetToken[]
+  orders               Order[]              @relation("OrderStudent")
+  subscriptions        Subscription[]       @relation("SubscriptionStudent")
+  mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
 
   @@index([role, status])
   @@map("users")
@@ -1560,4 +1566,113 @@ model OtpChallenge {
   @@index([phone, createdAt(sort: Desc)])
   @@index([expiresAt])
   @@map("otp_challenges")
+}
+
+// ============================================================ payments (P2)
+// docs/04 §H. Refunds, invoices and gateway webhook events are added with
+// the steps that need them (Razorpay, GST receipts).
+
+/// Where an order has got to (PAY-01…04)
+enum OrderStatus {
+  /// Waiting for the student to pay
+  created
+  paid
+  /// The gateway said no; the student may try again with a new order
+  failed
+  cancelled
+  refunded
+  partially_refunded
+
+  @@map("order_status")
+}
+
+enum PaymentStatus {
+  captured
+  failed
+
+  @@map("payment_status")
+}
+
+enum SubscriptionStatus {
+  active
+  completed
+  cancelled
+
+  @@map("subscription_status")
+}
+
+/// One attempt to buy a plan. The price is copied from the plan when the
+/// order is made, so a later price change never alters what was charged.
+model Order {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  /// "ORD-2026-000045": from a database sequence (see the migration)
+  code           String      @unique @default(dbgenerated("((('ORD-'::text || to_char((now() AT TIME ZONE 'Asia/Kolkata'::text), 'YYYY'::text)) || '-'::text) || lpad((nextval('order_code_seq'::regclass))::text, 6, '0'::text))"))
+  studentUserId  String      @map("student_user_id") @db.Uuid
+  leadId         String      @map("lead_id") @db.Uuid
+  planId         String      @map("plan_id") @db.Uuid
+  /// Name, price and features as shown at the time of purchase
+  planSnapshot   Json        @map("plan_snapshot")
+  amountPaise    Int         @map("amount_paise")
+  currency       String      @default("INR") @db.Char(3)
+  status         OrderStatus @default(created)
+  /// "practice" (development and tests only) or "razorpay"
+  gateway        String      @db.VarChar(20)
+  gatewayOrderId String?     @unique @map("gateway_order_id")
+  paidAt         DateTime?   @map("paid_at") @db.Timestamptz(6)
+  failedReason   String?     @map("failed_reason")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student      User          @relation("OrderStudent", fields: [studentUserId], references: [id], onDelete: Restrict)
+  lead         Lead          @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments     Payment[]
+  subscription Subscription?
+
+  @@index([studentUserId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+/// Money that actually moved (or a declined attempt), as the gateway reported it.
+model Payment {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  orderId          String        @map("order_id") @db.Uuid
+  gateway          String        @db.VarChar(20)
+  /// The gateway's own payment id: one row per payment, however often it is reported
+  gatewayPaymentId String        @unique @map("gateway_payment_id")
+  /// upi, card, netbanking, wallet… as the gateway names it
+  method           String?       @db.VarChar(30)
+  amountPaise      Int           @map("amount_paise")
+  status           PaymentStatus
+  /// What the gateway sent, for disputes
+  raw              Json?
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// A plan the student has paid for. Their mentor is the partner assigned to
+/// their lead when they paid; later reassignments are read from the lead.
+model Subscription {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  studentUserId   String             @map("student_user_id") @db.Uuid
+  orderId         String             @unique @map("order_id") @db.Uuid
+  planId          String             @map("plan_id") @db.Uuid
+  mentorPartnerId String?            @map("mentor_partner_id") @db.Uuid
+  status          SubscriptionStatus @default(active)
+  startedAt       DateTime           @default(now()) @map("started_at") @db.Timestamptz(6)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student User  @relation("SubscriptionStudent", fields: [studentUserId], references: [id], onDelete: Restrict)
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  plan    Plan  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  mentor  User? @relation("SubscriptionMentor", fields: [mentorPartnerId], references: [id], onDelete: SetNull)
+
+  @@index([studentUserId, startedAt(sort: Desc)])
+  @@map("subscriptions")
 }

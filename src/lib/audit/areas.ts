@@ -25,6 +25,7 @@ export const ENTITY_TYPES = {
   testimonial: "Testimonials",
   menu_item: "Menus",
   plan: "Plans",
+  order: "Orders and payments",
 } as const;
 
 export type EntityType = keyof typeof ENTITY_TYPES;
@@ -61,6 +62,7 @@ export const ACTION_AREAS = [
   "testimonial",
   "menu_item",
   "plan",
+  "payment",
 ] as const;
 
 export type ActionArea = (typeof ACTION_AREAS)[number];

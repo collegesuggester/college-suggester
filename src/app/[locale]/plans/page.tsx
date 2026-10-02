@@ -19,6 +19,7 @@ import { PlanCard } from "@/components/plans/plan-card";
 import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { getLivePlans } from "@/lib/content/plans";
+import { checkoutAvailable } from "@/lib/payments/availability";
 
 const PATH = "/plans";
 
@@ -98,6 +99,7 @@ export default async function PlansPage({
               plan={plan}
               headingLevel="h2"
               showTerms
+              checkout={checkoutAvailable()}
               labels={{
                 mostPopular: t("mostPopular"),
                 getStarted: t("getStarted"),

@@ -81,6 +81,8 @@ export default defineConfig({
       OTP_SENDER: "log",
       OTP_LOG_FILE: path.resolve(E2E_OTP_FILE),
       OTP_RATE_LIMIT: "1000",
+      // Plans are bought with the practice gateway: no money moves.
+      PAYMENT_GATEWAY: "practice",
     },
   },
 });

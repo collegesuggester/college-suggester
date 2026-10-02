@@ -61,12 +61,15 @@ export function PlanCard({
   labels,
   headingLevel = "h3",
   showTerms = false,
+  checkout = false,
 }: {
   plan: PlanData;
   labels: { mostPopular: string; getStarted: string; dedicatedMentor: string };
   /** h2 on the Plans page, h3 under a homepage section heading. */
   headingLevel?: "h2" | "h3";
   showTerms?: boolean;
+  /** Online payment is on: the button starts the checkout (PAY-01). */
+  checkout?: boolean;
 }) {
   const tier = tierOf(plan.tier);
   const style = TIERS[tier];
@@ -124,14 +127,18 @@ export function PlanCard({
 
         {/* The action right under the price: no scrolling past the list. */}
         <Link
-          href={`/plans?plan=${plan.slug}#enquire`}
+          href={
+            checkout
+              ? `/checkout/${plan.slug}`
+              : `/plans?plan=${plan.slug}#enquire`
+          }
           className={buttonVariants({
             variant: tier,
             block: true,
             className: cn("mt-4", popular && "shadow-glow"),
           })}
         >
-          {/* Phase 1 collects interest; the checkout arrives with payments. */}
+          {/* Without online payment, the button asks for a call back. */}
           {labels.getStarted}
         </Link>
 
