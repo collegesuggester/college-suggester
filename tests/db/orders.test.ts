@@ -14,6 +14,13 @@ vi.mock("@/lib/db", () => ({ db }));
 
 const { createPlanOrder, getStudentOrder, markOrderPaid, recordFailedPayment } =
   await import("@/lib/payments/orders");
+const {
+  listOrdersForLead,
+  listPaymentsForAdmin,
+  listStudentPayments,
+  listStudentSubscriptions,
+} = await import("@/lib/payments/payment-lists");
+const { EMPTY_PAYMENT_FILTERS } = await import("@/lib/payments/admin-filters");
 
 afterAll(() => db.$disconnect());
 
@@ -299,5 +306,75 @@ describe("rules the database keeps itself", () => {
     await expect(
       db.user.delete({ where: { id: who.userId } }),
     ).rejects.toThrow();
+  });
+});
+
+describe("reading orders back", () => {
+  it("gives a student their own payments and plans, and nobody else's", async () => {
+    const owner = await student();
+    const someoneElse = await student();
+    const paid = await newOrder(owner);
+    await pay(paid, `pay_${paid.code}`);
+    const open = await newOrder(owner);
+    await newOrder(someoneElse);
+
+    const payments = await listStudentPayments(owner.userId);
+    expect(payments.map((p) => p.code)).toEqual([open.code, paid.code]);
+    expect(payments.map((p) => p.status)).toEqual(["created", "paid"]);
+
+    const plans = await listStudentSubscriptions(owner.userId);
+    expect(plans).toHaveLength(1);
+    expect(plans[0]).toMatchObject({
+      orderCode: paid.code,
+      status: "active",
+      planName: "Standard",
+    });
+    expect(plans[0]?.features.length).toBeGreaterThan(0);
+  });
+
+  it("lets the admin find an order by its code, the lead code or the number", async () => {
+    const who = await student();
+    const order = await newOrder(who);
+    await pay(order, `pay_${order.code}`);
+    const phone = (await db.lead.findUniqueOrThrow({
+      where: { id: who.leadId },
+      select: { phone: true },
+    }))!.phone!;
+
+    for (const q of [order.code.toLowerCase(), who.leadCode, phone.slice(2)]) {
+      const found = await listPaymentsForAdmin({ ...EMPTY_PAYMENT_FILTERS, q });
+      expect(
+        found.items.map((o) => o.code),
+        q,
+      ).toEqual([order.code]);
+      expect(found.collectedPaise, q).toBe(order.amountPaise);
+      expect(found.paidCount, q).toBe(1);
+    }
+    expect((await listOrdersForLead(who.leadCode)).map((o) => o.code)).toEqual([
+      order.code,
+    ]);
+  });
+
+  it("counts only paid orders in the money collected", async () => {
+    const who = await student();
+    const paid = await newOrder(who);
+    await pay(paid, `pay_${paid.code}`);
+    await newOrder(who);
+
+    const view = await listPaymentsForAdmin({
+      ...EMPTY_PAYMENT_FILTERS,
+      q: who.leadCode,
+    });
+    expect(view.total).toBe(2);
+    expect(view.paidCount).toBe(1);
+    expect(view.collectedPaise).toBe(paid.amountPaise);
+
+    const unpaidOnly = await listPaymentsForAdmin({
+      ...EMPTY_PAYMENT_FILTERS,
+      q: who.leadCode,
+      status: "created",
+    });
+    expect(unpaidOnly.total).toBe(1);
+    expect(unpaidOnly.collectedPaise).toBe(0);
   });
 });

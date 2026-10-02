@@ -31,6 +31,14 @@ describe("can", () => {
     expect(can("partner", "audit.read")).toBe(false);
   });
 
+  it("shows money to admins only, never to editors, partners or students", () => {
+    expect(can("super_admin", "payments.read")).toBe(true);
+    expect(can("admin", "payments.read")).toBe(true);
+    expect(can("content_editor", "payments.read")).toBe(false);
+    expect(can("partner", "payments.read")).toBe(false);
+    expect(can("student", "payments.read")).toBe(false);
+  });
+
   it("keeps a content editor away from leads entirely (docs/03 §2)", () => {
     expect(can("content_editor", "content.write")).toBe(true);
     expect(can("content_editor", "leads.read")).toBe(false);

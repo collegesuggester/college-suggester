@@ -35,6 +35,8 @@ export const CAPABILITIES = [
   "users.manage",
   /** Read the activity log: who changed what (A22). */
   "audit.read",
+  /** See orders and payments, and export them (PAY). Money: never editors or partners. */
+  "payments.read",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -55,6 +57,7 @@ const BY_ROLE: Record<Role, readonly Capability[]> = {
     "partners.manage",
     "settings.write",
     "audit.read",
+    "payments.read",
   ],
   content_editor: ["content.write"],
   partner: ["leads.read", "leads.write"],

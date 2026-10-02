@@ -9,11 +9,17 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
-import { formatFee } from "@/lib/catalogue/format";
+import { formatFee, formatRupees } from "@/lib/catalogue/format";
 import { formatPhone, telHref, whatsAppHref } from "@/lib/contact";
 import { getLeadForAdmin } from "@/lib/leads/admin-leads";
 import { isLeadStatus, LEAD_STATUS_LABELS } from "@/lib/leads/lead-status";
 import { listAssignablePartners } from "@/lib/partners/admin-partners";
+import {
+  isOrderStatus,
+  ORDER_STATUS_LABELS,
+} from "@/lib/payments/admin-filters";
+import { listOrdersForLead } from "@/lib/payments/payment-lists";
+import { paiseToRupees } from "@/lib/payments/rules";
 
 import {
   leadRemovalOptions,
@@ -88,9 +94,11 @@ export default async function AdminLeadPage({
     notFound();
   }
 
-  const partners = can(user.role, "leads.assign")
-    ? await listAssignablePartners()
-    : [];
+  const [partners, orders] = await Promise.all([
+    can(user.role, "leads.assign") ? listAssignablePartners() : [],
+    // Money is for admins only (PAY), not everyone who can read leads.
+    can(user.role, "payments.read") ? listOrdersForLead(lead.code) : null,
+  ]);
 
   const call = telHref(lead.phone);
   const whatsApp = whatsAppHref(lead.whatsappPhone ?? lead.phone);
@@ -216,6 +224,42 @@ export default async function AdminLeadPage({
               </ol>
             )}
           </Panel>
+
+          {orders && orders.length > 0 && (
+            <Panel title="Orders">
+              <ol className="grid gap-3">
+                {orders.map((order) => (
+                  <li key={order.code} className="text-sm">
+                    <p className="flex flex-wrap items-center gap-2 text-gray-800">
+                      <span className="font-mono font-semibold">
+                        {order.code}
+                      </span>
+                      <Badge tone={order.status === "paid" ? "green" : "gray"}>
+                        {isOrderStatus(order.status)
+                          ? ORDER_STATUS_LABELS[order.status]
+                          : order.status}
+                      </Badge>
+                      <span>
+                        {order.planName} ·{" "}
+                        {formatRupees(paiseToRupees(order.amountPaise))}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      Ordered {dateTime.format(order.createdAt)}
+                      {order.paidAt &&
+                        ` · paid ${dateTime.format(order.paidAt)}`}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <Link
+                href={`/admin/payments?q=${lead.code}`}
+                className="mt-3 inline-block text-sm text-primary-700 hover:underline"
+              >
+                See in Payments
+              </Link>
+            </Panel>
+          )}
 
           <Panel title="Enquiries">
             <ol className="grid gap-3">

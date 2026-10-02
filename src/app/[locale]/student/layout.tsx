@@ -1,4 +1,11 @@
-import { LayoutDashboard, LifeBuoy, LogOut, UserRound } from "lucide-react";
+import {
+  CreditCard,
+  LayoutDashboard,
+  LifeBuoy,
+  LogOut,
+  ReceiptText,
+  UserRound,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -49,6 +56,16 @@ export default async function StudentLayout({
       href: "/student/profile" as const,
       label: t("navProfile"),
       icon: UserRound,
+    },
+    {
+      href: "/student/subscription" as const,
+      label: t("navSubscription"),
+      icon: CreditCard,
+    },
+    {
+      href: "/student/payments" as const,
+      label: t("navPayments"),
+      icon: ReceiptText,
     },
     {
       href: "/student/support" as const,

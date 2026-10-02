@@ -36,6 +36,10 @@ export default async function AdminPanelLayout({
       label: "Dashboard",
     },
     can(user.role, "leads.read") && { href: "/admin" as const, label: "Leads" },
+    can(user.role, "payments.read") && {
+      href: "/admin/payments" as const,
+      label: "Payments",
+    },
     can(user.role, "partners.manage") && {
       href: "/admin/partners" as const,
       label: "Partners",
