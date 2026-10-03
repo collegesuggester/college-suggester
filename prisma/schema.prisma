@@ -1289,6 +1289,8 @@ model User {
   mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
   shortlist            Shortlist[]
   applicationsUpdated  Application[]        @relation("ApplicationUpdatedBy")
+  documents            StudentDocument[]    @relation("DocumentStudent")
+  documentsVerified    StudentDocument[]    @relation("DocumentVerifier")
 
   @@index([role, status])
   @@map("users")
@@ -1763,4 +1765,40 @@ model Application {
 
   @@index([leadId, createdAt])
   @@map("applications")
+}
+
+enum DocumentType {
+  marksheet_10
+  marksheet_12
+  id_proof
+  photo
+  other
+
+  @@map("document_type")
+}
+
+/// A file a student uploaded for their admission (DASH-02 "Documents"):
+/// marksheets, ID proof, photos. Personal data: the file sits in the private
+/// documents/ folder of the uploads directory, never under a public address,
+/// and only the student, their mentor and the admin can open it. Deleting
+/// the student's account deletes the rows; the files go with them.
+model StudentDocument {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  studentUserId String       @map("student_user_id") @db.Uuid
+  type          DocumentType
+  /// The student's own file name, tidied, for lists and downloads
+  fileName      String       @map("file_name") @db.VarChar(100)
+  /// "documents/2026/10/<id>.pdf", inside UPLOADS_DIR
+  filePath      String       @unique @map("file_path")
+  mime          String       @db.VarChar(40)
+  sizeBytes     Int          @map("size_bytes")
+  verifiedAt    DateTime?    @map("verified_at") @db.Timestamptz(6)
+  verifiedById  String?      @map("verified_by_id") @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student    User  @relation("DocumentStudent", fields: [studentUserId], references: [id], onDelete: Cascade)
+  verifiedBy User? @relation("DocumentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([studentUserId, createdAt])
+  @@map("student_documents")
 }

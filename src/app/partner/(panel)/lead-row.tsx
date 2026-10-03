@@ -12,6 +12,10 @@ import {
   ApplicationsEditor,
   type EditorApplication,
 } from "@/components/applications/applications-editor";
+import {
+  DocumentsPanel,
+  type PanelDocument,
+} from "@/components/documents/documents-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -36,6 +40,7 @@ type Row = {
   /** Universities the student saved in My colleges, newest first. */
   savedColleges: string[];
   applications: EditorApplication[];
+  documents: PanelDocument[];
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -263,6 +268,17 @@ export function LeadRow({ row }: { row: Row }) {
             Save
           </Button>
         </form>
+      )}
+
+      {row.documents.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm font-semibold text-primary-700">
+            Documents ({row.documents.length})
+          </summary>
+          <div className="mt-2">
+            <DocumentsPanel documents={row.documents} />
+          </div>
+        </details>
       )}
 
       <details className="mt-3">

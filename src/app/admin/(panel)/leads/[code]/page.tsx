@@ -21,6 +21,8 @@ import {
 import { listOrdersForLead } from "@/lib/payments/payment-lists";
 import { paiseToRupees } from "@/lib/payments/rules";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
+import { listDocumentsForLeads } from "@/lib/documents/documents";
 import {
   ApplicationsEditor,
   ApplicationUniversities,
@@ -104,7 +106,7 @@ export default async function AdminLeadPage({
   }
 
   const canWrite = can(user.role, "leads.write");
-  const [partners, orders, shortlists, applications, universities] =
+  const [partners, orders, shortlists, applications, universities, docs] =
     await Promise.all([
       can(user.role, "leads.assign") ? listAssignablePartners() : [],
       // Money is for admins only (PAY), not everyone who can read leads.
@@ -112,6 +114,10 @@ export default async function AdminLeadPage({
       shortlistNamesForLeads([lead.code]),
       listApplicationsForLeads([lead.code]),
       canWrite ? listApplicationUniversities() : [],
+      // Personal documents: admins only, like every lead (not editors).
+      user.role === "admin" || user.role === "super_admin"
+        ? listDocumentsForLeads([lead.code])
+        : null,
     ]);
   const savedColleges = shortlists.get(lead.code) ?? [];
 
@@ -248,6 +254,21 @@ export default async function AdminLeadPage({
                   applications={applications.get(lead.code) ?? []}
                 />
               </ApplicationUniversities>
+            </Panel>
+          )}
+
+          {docs && (
+            <Panel title="Documents">
+              <DocumentsPanel
+                documents={(docs.get(lead.code) ?? []).map((doc) => ({
+                  id: doc.id,
+                  type: doc.type,
+                  fileName: doc.fileName,
+                  sizeBytes: doc.sizeBytes,
+                  uploadedOn: dateTime.format(doc.createdAt),
+                  verified: doc.verified,
+                }))}
+              />
             </Panel>
           )}
 

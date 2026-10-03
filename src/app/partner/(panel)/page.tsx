@@ -5,6 +5,7 @@ import { getSignedInUser } from "@/lib/auth/session";
 import { getConsentText } from "@/lib/leads/consent";
 import { listPartnerLeads } from "@/lib/partners/partner-leads";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
+import { listDocumentsForLeads } from "@/lib/documents/documents";
 import {
   listApplicationsForLeads,
   listApplicationUniversities,
@@ -44,10 +45,11 @@ export default async function PartnerLeadSheetPage() {
   ]);
   // What each student saved in My colleges: where the next call can start.
   const codes = rows.map((row) => row.code);
-  const [saved, applications, universities] = await Promise.all([
+  const [saved, applications, universities, docs] = await Promise.all([
     shortlistNamesForLeads(codes),
     listApplicationsForLeads(codes),
     listApplicationUniversities(),
+    listDocumentsForLeads(codes),
   ]);
 
   const today = todayInIndia();
@@ -94,6 +96,14 @@ export default async function PartnerLeadSheetPage() {
                     phoneVerified: row.phoneVerified,
                     paidPlan: row.paidPlan,
                     savedColleges: saved.get(row.code) ?? [],
+                    documents: (docs.get(row.code) ?? []).map((doc) => ({
+                      id: doc.id,
+                      type: doc.type,
+                      fileName: doc.fileName,
+                      sizeBytes: doc.sizeBytes,
+                      uploadedOn: dateOnly.format(doc.createdAt),
+                      verified: doc.verified,
+                    })),
                     applications: (applications.get(row.code) ?? []).map(
                       (application) => ({
                         id: application.id,
