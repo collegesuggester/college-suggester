@@ -6,6 +6,13 @@ import { getConsentText } from "@/lib/leads/consent";
 import { listPartnerLeads } from "@/lib/partners/partner-leads";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
 import { listDocumentsForLeads } from "@/lib/documents/documents";
+import { PaymentLinks } from "@/components/payments/payment-links";
+import { siteConfig } from "@/config/site";
+import { formatRupees } from "@/lib/catalogue/format";
+import { getLivePlans } from "@/lib/content/plans";
+import { db } from "@/lib/db";
+import { checkoutAvailable } from "@/lib/payments/availability";
+import { paymentLinkPath } from "@/lib/payments/partner-link";
 import {
   listApplicationsForLeads,
   listApplicationUniversities,
@@ -45,12 +52,27 @@ export default async function PartnerLeadSheetPage() {
   ]);
   // What each student saved in My colleges: where the next call can start.
   const codes = rows.map((row) => row.code);
-  const [saved, applications, universities, docs] = await Promise.all([
-    shortlistNamesForLeads(codes),
-    listApplicationsForLeads(codes),
-    listApplicationUniversities(),
-    listDocumentsForLeads(codes),
-  ]);
+  const [saved, applications, universities, docs, profile, plans] =
+    await Promise.all([
+      shortlistNamesForLeads(codes),
+      listApplicationsForLeads(codes),
+      listApplicationUniversities(),
+      listDocumentsForLeads(codes),
+      db.partnerProfile.findUnique({
+        where: { userId: user.id },
+        select: { code: true },
+      }),
+      // Payment links only when students can actually pay online.
+      checkoutAvailable() ? getLivePlans("en") : [],
+    ]);
+  const base = siteConfig.url.replace(/\/$/, "");
+  const links = profile
+    ? plans.map((plan) => ({
+        plan: plan.name,
+        price: formatRupees(plan.priceRupees),
+        url: `${base}${paymentLinkPath(plan.slug, profile.code)}`,
+      }))
+    : [];
 
   const today = todayInIndia();
   const newCount = rows.filter((row) => row.isNew).length;
@@ -67,6 +89,21 @@ export default async function PartnerLeadSheetPage() {
         </div>
         {consentText && <AddStudentForm consentText={consentText} />}
       </div>
+
+      {links.length > 0 && (
+        <details className="mt-4 rounded-lg border border-gray-200 bg-surface-alt p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-primary-700">
+            Payment links: send a student a plan to buy
+          </summary>
+          <p className="mt-2 text-xs text-gray-600">
+            A student who buys through your link is your sale. A student who
+            already has another partner stays with them.
+          </p>
+          <div className="mt-3">
+            <PaymentLinks links={links} />
+          </div>
+        </details>
+      )}
 
       {rows.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">

@@ -138,6 +138,8 @@ export type ExportOrder = {
   email: string | null;
   partnerCode: string | null;
   partnerName: string | null;
+  /** The partner the sale is credited to (their payment link, or offline). */
+  creditedPartnerCode: string | null;
 };
 
 /** The header row, in the order of every data row. */
@@ -157,6 +159,7 @@ export const PAYMENT_EXPORT_HEADINGS = [
   "Email",
   "Partner ID",
   "Partner",
+  "Sale Credited To",
 ] as const;
 
 /** One order as a row of plain values, matching PAYMENT_EXPORT_HEADINGS. */
@@ -179,6 +182,7 @@ export function paymentExportRow(order: ExportOrder): (string | number)[] {
     safeCell(order.email),
     order.partnerCode ?? "",
     safeCell(order.partnerName),
+    order.creditedPartnerCode ?? "",
   ];
 }
 

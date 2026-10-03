@@ -33,6 +33,8 @@ export async function createPlanOrder(input: {
   planSlug: string;
   locale: string;
   gateway: PaymentGateway;
+  /** The partner whose payment link was used, if it counts (partner-credit.ts). */
+  creditedPartnerId?: string | null;
 }): Promise<
   { ok: true; code: string } | { ok: false; reason: "noPlan" | "gatewayError" }
 > {
@@ -77,6 +79,7 @@ export async function createPlanOrder(input: {
       planSnapshot: snapshot as unknown as Prisma.InputJsonValue,
       amountPaise: plan.pricePaise,
       gateway: input.gateway.name,
+      creditedPartnerId: input.creditedPartnerId ?? null,
     },
     select: { id: true, code: true },
   });

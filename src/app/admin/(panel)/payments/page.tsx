@@ -220,6 +220,9 @@ export default async function PaymentsPage({
                 {order.paidAt && ` · paid ${when.format(order.paidAt)}`}
                 {order.method && ` · ${order.method}`}
                 {order.gateway === "practice" && " · practice payment"}
+                {order.gateway === "offline" && " · recorded offline"}
+                {order.creditedPartnerCode &&
+                  ` · sale credited to ${order.creditedPartnerCode}`}
               </p>
             </li>
           ))}

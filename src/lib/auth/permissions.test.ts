@@ -37,6 +37,9 @@ describe("can", () => {
     expect(can("content_editor", "payments.read")).toBe(false);
     expect(can("partner", "payments.read")).toBe(false);
     expect(can("student", "payments.read")).toBe(false);
+    expect(can("admin", "payments.manage")).toBe(true);
+    expect(can("content_editor", "payments.manage")).toBe(false);
+    expect(can("partner", "payments.manage")).toBe(false);
   });
 
   it("keeps a content editor away from leads entirely (docs/03 §2)", () => {

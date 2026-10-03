@@ -37,6 +37,8 @@ export const CAPABILITIES = [
   "audit.read",
   /** See orders and payments, and export them (PAY). Money: never editors or partners. */
   "payments.read",
+  /** Record offline payments, complete or cancel a plan (ADM-03). */
+  "payments.manage",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -58,6 +60,7 @@ const BY_ROLE: Record<Role, readonly Capability[]> = {
     "settings.write",
     "audit.read",
     "payments.read",
+    "payments.manage",
   ],
   content_editor: ["content.write"],
   partner: ["leads.read", "leads.write"],

@@ -33,6 +33,7 @@ export function CheckoutForm({
   phone,
   consentText,
   values,
+  partnerRef,
 }: {
   locale: string;
   planSlug: string;
@@ -40,6 +41,8 @@ export function CheckoutForm({
   /** The verified number, ready to show: "+91 98765 43210". */
   phone: string;
   consentText: string;
+  /** A partner's code from their payment link, passed on unread. */
+  partnerRef?: string | null;
   values: {
     name: string;
     email: string;
@@ -70,6 +73,7 @@ export function CheckoutForm({
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="planSlug" value={planSlug} />
+      {partnerRef && <input type="hidden" name="ref" value={partnerRef} />}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">

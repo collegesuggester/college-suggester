@@ -1285,6 +1285,8 @@ model User {
   leadImports          LeadImport[]         @relation("LeadImportCreatedBy")
   passwordResetTokens  PasswordResetToken[]
   orders               Order[]              @relation("OrderStudent")
+  creditedOrders       Order[]              @relation("OrderCreditedPartner")
+  recordedOrders       Order[]              @relation("OrderRecordedBy")
   subscriptions        Subscription[]       @relation("SubscriptionStudent")
   mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
   shortlist            Shortlist[]
@@ -1611,33 +1613,42 @@ enum SubscriptionStatus {
 /// One attempt to buy a plan. The price is copied from the plan when the
 /// order is made, so a later price change never alters what was charged.
 model Order {
-  id             String      @id @default(uuid(7)) @db.Uuid
+  id                String      @id @default(uuid(7)) @db.Uuid
   /// "ORD-2026-000045": from a database sequence (see the migration)
-  code           String      @unique @default(dbgenerated("((('ORD-'::text || to_char((now() AT TIME ZONE 'Asia/Kolkata'::text), 'YYYY'::text)) || '-'::text) || lpad((nextval('order_code_seq'::regclass))::text, 6, '0'::text))"))
-  studentUserId  String      @map("student_user_id") @db.Uuid
-  leadId         String      @map("lead_id") @db.Uuid
-  planId         String      @map("plan_id") @db.Uuid
+  code              String      @unique @default(dbgenerated("((('ORD-'::text || to_char((now() AT TIME ZONE 'Asia/Kolkata'::text), 'YYYY'::text)) || '-'::text) || lpad((nextval('order_code_seq'::regclass))::text, 6, '0'::text))"))
+  studentUserId     String      @map("student_user_id") @db.Uuid
+  leadId            String      @map("lead_id") @db.Uuid
+  planId            String      @map("plan_id") @db.Uuid
   /// Name, price and features as shown at the time of purchase
-  planSnapshot   Json        @map("plan_snapshot")
-  amountPaise    Int         @map("amount_paise")
-  currency       String      @default("INR") @db.Char(3)
-  status         OrderStatus @default(created)
-  /// "practice" (development and tests only) or "razorpay"
-  gateway        String      @db.VarChar(20)
-  gatewayOrderId String?     @unique @map("gateway_order_id")
-  paidAt         DateTime?   @map("paid_at") @db.Timestamptz(6)
-  failedReason   String?     @map("failed_reason")
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  planSnapshot      Json        @map("plan_snapshot")
+  amountPaise       Int         @map("amount_paise")
+  currency          String      @default("INR") @db.Char(3)
+  status            OrderStatus @default(created)
+  /// "practice" (development and tests only), "razorpay", or "offline"
+  /// (paid in cash or by bank transfer, recorded by the admin)
+  gateway           String      @db.VarChar(20)
+  gatewayOrderId    String?     @unique @map("gateway_order_id")
+  paidAt            DateTime?   @map("paid_at") @db.Timestamptz(6)
+  failedReason      String?     @map("failed_reason")
+  /// The partner whose payment link the student used, when it was theirs to
+  /// send (see checkout-actions.ts); the client pays partners per sale.
+  creditedPartnerId String?     @map("credited_partner_id") @db.Uuid
+  /// Who recorded an offline payment (an admin)
+  recordedById      String?     @map("recorded_by_id") @db.Uuid
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  student      User          @relation("OrderStudent", fields: [studentUserId], references: [id], onDelete: Restrict)
-  lead         Lead          @relation(fields: [leadId], references: [id], onDelete: Restrict)
-  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
-  payments     Payment[]
-  subscription Subscription?
+  student         User          @relation("OrderStudent", fields: [studentUserId], references: [id], onDelete: Restrict)
+  lead            Lead          @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  plan            Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  creditedPartner User?         @relation("OrderCreditedPartner", fields: [creditedPartnerId], references: [id], onDelete: Restrict)
+  recordedBy      User?         @relation("OrderRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  payments        Payment[]
+  subscription    Subscription?
 
   @@index([studentUserId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
+  @@index([creditedPartnerId, paidAt])
   @@map("orders")
 }
 

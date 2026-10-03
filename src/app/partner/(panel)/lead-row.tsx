@@ -36,7 +36,11 @@ type Row = {
   ownStudent: boolean;
   isNew: boolean;
   phoneVerified: boolean;
-  paidPlan: { name: string; dedicatedMentor: boolean } | null;
+  paidPlan: {
+    name: string;
+    dedicatedMentor: boolean;
+    yourSale: boolean;
+  } | null;
   /** Universities the student saved in My colleges, newest first. */
   savedColleges: string[];
   applications: EditorApplication[];
@@ -99,7 +103,10 @@ export function LeadRow({ row }: { row: Row }) {
             {row.name}
             {row.isNew && <Badge tone="solid">NEW</Badge>}
             {row.paidPlan && (
-              <Badge tone="solid-green">Paid · {row.paidPlan.name}</Badge>
+              <Badge tone="solid-green">
+                Paid · {row.paidPlan.name}
+                {row.paidPlan.yourSale && " · your sale"}
+              </Badge>
             )}
             {row.paidPlan?.dedicatedMentor && (
               <Badge tone="indigo">Dedicated Mentor</Badge>

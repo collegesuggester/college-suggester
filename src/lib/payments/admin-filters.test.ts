@@ -115,6 +115,7 @@ describe("the Excel export", () => {
     email: null,
     partnerCode: "PT-001",
     partnerName: "Test Partner",
+    creditedPartnerCode: "PT-001",
   };
 
   it("has a heading for every value", () => {

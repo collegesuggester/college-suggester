@@ -15,6 +15,7 @@ import { getLivePlans } from "@/lib/content/plans";
 import { db } from "@/lib/db";
 import { getLeadFormConsentText } from "@/lib/leads/consent";
 import { checkoutAvailable } from "@/lib/payments/availability";
+import { readPartnerRef } from "@/lib/payments/partner-link";
 
 export async function generateMetadata({
   params,
@@ -33,8 +34,11 @@ export async function generateMetadata({
  */
 export default async function CheckoutPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/checkout/[plan]">) {
   const { locale, plan: slug } = await params;
+  // A partner's payment link: ?ref=PT-007 (see lib/payments/partner-link.ts).
+  const partnerRef = readPartnerRef((await searchParams).ref);
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
@@ -52,7 +56,9 @@ export default async function CheckoutPage({
   const user = await getSignedInUser();
   if (user?.role !== "student") {
     redirect(
-      `${localizedPath(locale, "/login/student")}?next=/checkout/${plan.slug}` as Route,
+      `${localizedPath(locale, "/login/student")}?next=${encodeURIComponent(
+        `/checkout/${plan.slug}${partnerRef ? `?ref=${partnerRef}` : ""}`,
+      )}` as Route,
     );
   }
 
@@ -125,6 +131,7 @@ export default async function CheckoutPage({
                 priceRupees={plan.priceRupees}
                 phone={formatPhone(account.phone) ?? account.phone}
                 consentText={consentText}
+                partnerRef={partnerRef}
                 values={{
                   name:
                     account.name !== "Student"

@@ -28,6 +28,7 @@ import {
   markOrderPaid,
   recordFailedPayment,
 } from "./orders";
+import { applyPartnerLink } from "./partner-credit";
 import { notifyOrderPaid } from "./payment-notices";
 import { fetchRazorpayPayment, paymentSignatureValid } from "./razorpay";
 import { settleRazorpayPayment } from "./razorpay-settle";
@@ -115,12 +116,20 @@ export async function startCheckout(
     });
   }
 
+  // Bought through a partner's payment link: credit the sale (when it is
+  // theirs to credit) and give a student with no partner to them.
+  const creditedPartnerId = await applyPartnerLink(
+    lead.id,
+    formData.get("ref"),
+  );
+
   const order = await createPlanOrder({
     studentUserId: user.id,
     leadId: lead.id,
     planSlug,
     locale,
     gateway,
+    creditedPartnerId,
   });
   if (!order.ok) return { status: "error", reason: order.reason };
 

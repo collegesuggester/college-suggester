@@ -20,6 +20,10 @@ import {
 } from "@/lib/payments/admin-filters";
 import { listOrdersForLead } from "@/lib/payments/payment-lists";
 import { paiseToRupees } from "@/lib/payments/rules";
+import { LeadOrders } from "@/components/payments/lead-orders";
+import { getLivePlans } from "@/lib/content/plans";
+import { todayInIndia } from "@/lib/catalogue/university-schema";
+import { isOfflineMethod, OFFLINE_METHOD_LABELS } from "@/lib/payments/offline";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { listDocumentsForLeads } from "@/lib/documents/documents";
@@ -106,6 +110,7 @@ export default async function AdminLeadPage({
   }
 
   const canWrite = can(user.role, "leads.write");
+  const canManagePayments = can(user.role, "payments.manage");
   const [partners, orders, shortlists, applications, universities, docs] =
     await Promise.all([
       can(user.role, "leads.assign") ? listAssignablePartners() : [],
@@ -119,6 +124,7 @@ export default async function AdminLeadPage({
         ? listDocumentsForLeads([lead.code])
         : null,
     ]);
+  const plans = canManagePayments ? await getLivePlans("en") : [];
   const savedColleges = shortlists.get(lead.code) ?? [];
 
   const call = telHref(lead.phone);
@@ -285,39 +291,45 @@ export default async function AdminLeadPage({
             </Panel>
           )}
 
-          {orders && orders.length > 0 && (
+          {orders && (canManagePayments || orders.length > 0) && (
             <Panel title="Orders">
-              <ol className="grid gap-3">
-                {orders.map((order) => (
-                  <li key={order.code} className="text-sm">
-                    <p className="flex flex-wrap items-center gap-2 text-gray-800">
-                      <span className="font-mono font-semibold">
-                        {order.code}
-                      </span>
-                      <Badge tone={order.status === "paid" ? "green" : "gray"}>
-                        {isOrderStatus(order.status)
-                          ? ORDER_STATUS_LABELS[order.status]
-                          : order.status}
-                      </Badge>
-                      <span>
-                        {order.planName} ·{" "}
-                        {formatRupees(paiseToRupees(order.amountPaise))}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      Ordered {dateTime.format(order.createdAt)}
-                      {order.paidAt &&
-                        ` · paid ${dateTime.format(order.paidAt)}`}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <Link
-                href={`/admin/payments?q=${lead.code}`}
-                className="mt-3 inline-block text-sm text-primary-700 hover:underline"
-              >
-                See in Payments
-              </Link>
+              <LeadOrders
+                leadCode={lead.code}
+                canManage={canManagePayments}
+                hasPartner={lead.assignedPartnerName !== null}
+                plans={plans.map((plan) => ({
+                  slug: plan.slug,
+                  name: plan.name,
+                  priceRupees: plan.priceRupees,
+                }))}
+                today={todayInIndia()}
+                orders={orders.map((order) => ({
+                  code: order.code,
+                  statusLabel: isOrderStatus(order.status)
+                    ? ORDER_STATUS_LABELS[order.status]
+                    : order.status,
+                  paid: order.status === "paid",
+                  planName: order.planName,
+                  amount: formatRupees(paiseToRupees(order.amountPaise)),
+                  when: order.paidAt
+                    ? `Paid ${dateTime.format(order.paidAt)}`
+                    : `Ordered ${dateTime.format(order.createdAt)}`,
+                  how:
+                    order.gateway === "offline"
+                      ? `Offline${order.method && isOfflineMethod(order.method) ? `, ${OFFLINE_METHOD_LABELS[order.method].toLowerCase()}` : ""}`
+                      : order.method,
+                  creditedPartner: order.creditedPartner,
+                  subscriptionStatus: order.subscriptionStatus,
+                }))}
+              />
+              {orders.length > 0 && (
+                <Link
+                  href={`/admin/payments?q=${lead.code}`}
+                  className="mt-3 inline-block text-sm text-primary-700 hover:underline"
+                >
+                  See in Payments
+                </Link>
+              )}
             </Panel>
           )}
 

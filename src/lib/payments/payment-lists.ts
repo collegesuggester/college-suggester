@@ -51,6 +51,9 @@ const adminSelect = {
     take: 1,
     select: { method: true, gatewayPaymentId: true },
   },
+  creditedPartner: {
+    select: { name: true, partnerProfile: { select: { code: true } } },
+  },
   lead: {
     select: {
       code: true,
@@ -84,6 +87,7 @@ function toExport(order: AdminOrderRow): ExportOrder {
     email: order.lead.email,
     partnerCode: order.lead.assignedPartner?.partnerProfile?.code ?? null,
     partnerName: order.lead.assignedPartner?.name ?? null,
+    creditedPartnerCode: order.creditedPartner?.partnerProfile?.code ?? null,
   };
 }
 
@@ -144,6 +148,12 @@ export type LeadOrder = {
   amountPaise: number;
   createdAt: Date;
   paidAt: Date | null;
+  gateway: string;
+  /** For an offline payment: "cash", "bank_transfer"… */
+  method: string | null;
+  creditedPartner: string | null;
+  /** The plan, once paid: active, completed or cancelled. */
+  subscriptionStatus: "active" | "completed" | "cancelled" | null;
 };
 
 /** A lead's orders, newest first, for its page in the admin panel. */
@@ -160,6 +170,16 @@ export async function listOrdersForLead(
       createdAt: true,
       paidAt: true,
       planSnapshot: true,
+      gateway: true,
+      payments: {
+        where: { status: "captured" },
+        take: 1,
+        select: { method: true },
+      },
+      creditedPartner: {
+        select: { name: true, partnerProfile: { select: { code: true } } },
+      },
+      subscription: { select: { status: true } },
     },
   });
   return rows.map((row) => ({
@@ -169,6 +189,12 @@ export async function listOrdersForLead(
     amountPaise: row.amountPaise,
     createdAt: row.createdAt,
     paidAt: row.paidAt,
+    gateway: row.gateway,
+    method: row.payments[0]?.method ?? null,
+    creditedPartner: row.creditedPartner
+      ? `${row.creditedPartner.name}${row.creditedPartner.partnerProfile ? ` (${row.creditedPartner.partnerProfile.code})` : ""}`
+      : null,
+    subscriptionStatus: row.subscription?.status ?? null,
   }));
 }
 

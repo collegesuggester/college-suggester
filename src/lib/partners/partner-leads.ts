@@ -34,7 +34,12 @@ export type SheetRow = {
    * The plan the student has paid for, newest first (PAY). The name only:
    * what the client charged stays between the client and the student.
    */
-  paidPlan: { name: string; dedicatedMentor: boolean } | null;
+  paidPlan: {
+    name: string;
+    dedicatedMentor: boolean;
+    /** Paid through this partner's link, or credited to them offline. */
+    yourSale: boolean;
+  } | null;
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -45,11 +50,18 @@ export type SheetRow = {
   assignedAt: Date | null;
 };
 
-function paidPlanOf(snapshot: unknown): SheetRow["paidPlan"] {
+function paidPlanOf(
+  snapshot: unknown,
+  yourSale: boolean,
+): SheetRow["paidPlan"] {
   if (snapshot === undefined) return null;
   const plan = readPlanSnapshot(snapshot);
   return plan
-    ? { name: plan.name, dedicatedMentor: plan.includesDedicatedMentor }
+    ? {
+        name: plan.name,
+        dedicatedMentor: plan.includesDedicatedMentor,
+        yourSale,
+      }
     : null;
 }
 
@@ -69,7 +81,7 @@ export const listPartnerLeads = cache(
           where: { status: "paid" },
           orderBy: { paidAt: "desc" },
           take: 1,
-          select: { planSnapshot: true },
+          select: { planSnapshot: true, creditedPartnerId: true },
         },
         status: true,
         preferredCourseText: true,
@@ -98,7 +110,10 @@ export const listPartnerLeads = cache(
         ownStudent,
         isNew: lead.partnerSeenAt === null,
         phoneVerified: lead.phoneVerified,
-        paidPlan: paidPlanOf(lead.orders[0]?.planSnapshot),
+        paidPlan: paidPlanOf(
+          lead.orders[0]?.planSnapshot,
+          lead.orders[0]?.creditedPartnerId === partnerId,
+        ),
         status: lead.status,
         course:
           lead.preferredCourse?.translations[0]?.name ??
