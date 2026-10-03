@@ -612,6 +612,7 @@
     "areaLabel": "Student area",
     "navDashboard": "Dashboard",
     "navProfile": "My profile",
+    "navColleges": "My colleges",
     "navSubscription": "My subscription",
     "navPayments": "Payment history",
     "navSupport": "Support",
@@ -675,7 +676,16 @@
     "payment_failed": "Failed",
     "payment_cancelled": "Cancelled",
     "payment_refunded": "Refunded",
-    "payment_partially_refunded": "Partly refunded"
+    "payment_partially_refunded": "Partly refunded",
+    "collegesTitle": "My colleges",
+    "collegesIntro": "Universities you have saved. Your mentor sees this list too, so your next call can start from it.",
+    "noColleges": "You haven't saved any colleges yet. Tap \"Save to My colleges\" on any university's page.",
+    "browseUniversities": "Browse universities",
+    "compareFirstTwo": "Compare the first two",
+    "saveCollege": "Save to My colleges",
+    "savedCollege": "Saved to My colleges",
+    "saveTooMany": "You have saved the most colleges allowed. Remove one first.",
+    "saveFailed": "We couldn't save that just now. Please try again."
   },
   "Checkout": {
     "title": "Get started with your plan",

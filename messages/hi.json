@@ -612,6 +612,7 @@
     "areaLabel": "स्टूडेंट क्षेत्र",
     "navDashboard": "डैशबोर्ड",
     "navProfile": "मेरी प्रोफ़ाइल",
+    "navColleges": "मेरे कॉलेज",
     "navSubscription": "मेरा सब्सक्रिप्शन",
     "navPayments": "भुगतान इतिहास",
     "navSupport": "सहायता",
@@ -675,7 +676,16 @@
     "payment_failed": "असफल",
     "payment_cancelled": "रद्द",
     "payment_refunded": "रिफंड हो गया",
-    "payment_partially_refunded": "आंशिक रिफंड"
+    "payment_partially_refunded": "आंशिक रिफंड",
+    "collegesTitle": "मेरे कॉलेज",
+    "collegesIntro": "आपके सेव किए गए विश्वविद्यालय। आपका मेंटर भी यह सूची देखता है, ताकि अगली कॉल यहीं से शुरू हो सके।",
+    "noColleges": "आपने अभी तक कोई कॉलेज सेव नहीं किया है। किसी भी विश्वविद्यालय के पेज पर \"मेरे कॉलेज में सेव करें\" दबाएँ।",
+    "browseUniversities": "विश्वविद्यालय देखें",
+    "compareFirstTwo": "पहले दो की तुलना करें",
+    "saveCollege": "मेरे कॉलेज में सेव करें",
+    "savedCollege": "मेरे कॉलेज में सेव है",
+    "saveTooMany": "आप अधिकतम संख्या में कॉलेज सेव कर चुके हैं। पहले एक हटाएँ।",
+    "saveFailed": "अभी सेव नहीं हो सका। कृपया फिर से प्रयास करें।"
   },
   "Checkout": {
     "title": "अपने प्लान की शुरुआत करें",

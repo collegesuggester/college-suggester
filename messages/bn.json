@@ -612,6 +612,7 @@
     "areaLabel": "স্টুডেন্ট এলাকা",
     "navDashboard": "ড্যাশবোর্ড",
     "navProfile": "আমার প্রোফাইল",
+    "navColleges": "আমার কলেজ",
     "navSubscription": "আমার সাবস্ক্রিপশন",
     "navPayments": "পেমেন্টের ইতিহাস",
     "navSupport": "সহায়তা",
@@ -675,7 +676,16 @@
     "payment_failed": "ব্যর্থ",
     "payment_cancelled": "বাতিল",
     "payment_refunded": "রিফান্ড হয়েছে",
-    "payment_partially_refunded": "আংশিক রিফান্ড"
+    "payment_partially_refunded": "আংশিক রিফান্ড",
+    "collegesTitle": "আমার কলেজ",
+    "collegesIntro": "আপনার সেভ করা বিশ্ববিদ্যালয়। আপনার মেন্টরও এই তালিকা দেখেন, তাই পরের কল এখান থেকেই শুরু হতে পারে।",
+    "noColleges": "আপনি এখনও কোনো কলেজ সেভ করেননি। যেকোনো বিশ্ববিদ্যালয়ের পেজে \"আমার কলেজে সেভ করুন\" চাপুন।",
+    "browseUniversities": "বিশ্ববিদ্যালয়গুলি দেখুন",
+    "compareFirstTwo": "প্রথম দুটির তুলনা করুন",
+    "saveCollege": "আমার কলেজে সেভ করুন",
+    "savedCollege": "আমার কলেজে সেভ করা আছে",
+    "saveTooMany": "আপনি সর্বোচ্চ সংখ্যক কলেজ সেভ করেছেন। আগে একটি সরান।",
+    "saveFailed": "এখন সেভ করা গেল না। অনুগ্রহ করে আবার চেষ্টা করুন।"
   },
   "Checkout": {
     "title": "আপনার প্ল্যান শুরু করুন",

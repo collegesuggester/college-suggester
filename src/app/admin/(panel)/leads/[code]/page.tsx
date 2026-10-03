@@ -20,6 +20,7 @@ import {
 } from "@/lib/payments/admin-filters";
 import { listOrdersForLead } from "@/lib/payments/payment-lists";
 import { paiseToRupees } from "@/lib/payments/rules";
+import { shortlistNamesForLeads } from "@/lib/students/shortlist";
 
 import {
   leadRemovalOptions,
@@ -94,11 +95,13 @@ export default async function AdminLeadPage({
     notFound();
   }
 
-  const [partners, orders] = await Promise.all([
+  const [partners, orders, shortlists] = await Promise.all([
     can(user.role, "leads.assign") ? listAssignablePartners() : [],
     // Money is for admins only (PAY), not everyone who can read leads.
     can(user.role, "payments.read") ? listOrdersForLead(lead.code) : null,
+    shortlistNamesForLeads([lead.code]),
   ]);
+  const savedColleges = shortlists.get(lead.code) ?? [];
 
   const call = telHref(lead.phone);
   const whatsApp = whatsAppHref(lead.whatsappPhone ?? lead.phone);
@@ -224,6 +227,19 @@ export default async function AdminLeadPage({
               </ol>
             )}
           </Panel>
+
+          {savedColleges.length > 0 && (
+            <Panel title="Saved colleges">
+              <p className="mb-2 text-xs text-gray-500">
+                Saved by the student in My colleges, newest first.
+              </p>
+              <ul className="grid gap-1 text-sm text-gray-800">
+                {savedColleges.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </Panel>
+          )}
 
           {orders && orders.length > 0 && (
             <Panel title="Orders">

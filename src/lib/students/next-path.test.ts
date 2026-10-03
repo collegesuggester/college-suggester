@@ -6,6 +6,7 @@ describe("safeStudentNext", () => {
   it.each([
     "/checkout/standard",
     "/checkout/complete-admission-support",
+    "/universities/kiit-bhubaneswar",
     "/student",
     "/student/profile",
     "/student/orders/ord-2026-000045",
@@ -23,6 +24,8 @@ describe("safeStudentNext", () => {
     ["a query string", "/student?x=1"],
     ["a backslash trick", "/\\evil.example"],
     ["an empty checkout", "/checkout/"],
+    ["a university list with filters", "/universities?city=x"],
+    ["a path through a university", "/universities/kiit/../admin"],
     ["nothing", ""],
     ["not text", 42],
   ])("refuses %s", (_label, input) => {

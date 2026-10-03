@@ -29,6 +29,8 @@ type Row = {
   isNew: boolean;
   phoneVerified: boolean;
   paidPlan: { name: string; dedicatedMentor: boolean } | null;
+  /** Universities the student saved in My colleges, newest first. */
+  savedColleges: string[];
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -123,6 +125,14 @@ export function LeadRow({ row }: { row: Row }) {
         >
           {row.overdue ? "Overdue: " : "Follow up: "}
           {row.followUpLabel}
+        </p>
+      )}
+      {row.savedColleges.length > 0 && (
+        <p className="mt-1 text-sm text-gray-700">
+          <span className="font-medium">Saved colleges: </span>
+          {row.savedColleges.slice(0, 5).join(", ")}
+          {row.savedColleges.length > 5 &&
+            ` and ${row.savedColleges.length - 5} more`}
         </p>
       )}
       {row.lastRemark && (

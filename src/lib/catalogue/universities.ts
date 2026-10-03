@@ -950,3 +950,24 @@ export const getAllCourseOptions = cache(
       .filter((option) => option.label);
   },
 );
+
+/**
+ * Live universities by id, as cards, in the order the ids were given (a
+ * student's "My colleges", newest first). A university hidden since it was
+ * saved simply drops out.
+ */
+export async function getUniversityCardsByIds(
+  ids: string[],
+  locale: string,
+): Promise<UniversityCard[]> {
+  if (ids.length === 0) return [];
+  const rows = await db.university.findMany({
+    where: { id: { in: ids }, visibility: "live" },
+    select: { ...cardSelect, id: true },
+  });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [toCard(row, locale, null)] : [];
+  });
+}

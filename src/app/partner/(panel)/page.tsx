@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getConsentText } from "@/lib/leads/consent";
 import { listPartnerLeads } from "@/lib/partners/partner-leads";
+import { shortlistNamesForLeads } from "@/lib/students/shortlist";
 
 import { AddStudentForm } from "./add-student-form";
 import { LeadRow } from "./lead-row";
@@ -36,6 +37,8 @@ export default async function PartnerLeadSheetPage() {
     listPartnerLeads(user.id),
     getConsentText("partner_added_student", "en"),
   ]);
+  // What each student saved in My colleges: where the next call can start.
+  const saved = await shortlistNamesForLeads(rows.map((row) => row.code));
 
   const today = todayInIndia();
   const newCount = rows.filter((row) => row.isNew).length;
@@ -79,6 +82,7 @@ export default async function PartnerLeadSheetPage() {
                   isNew: row.isNew,
                   phoneVerified: row.phoneVerified,
                   paidPlan: row.paidPlan,
+                  savedColleges: saved.get(row.code) ?? [],
                   status: row.status,
                   course: row.course,
                   city: row.city,

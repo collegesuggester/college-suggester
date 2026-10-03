@@ -106,8 +106,11 @@ function Bullets({ items }: { items: string[] }) {
  */
 export async function UniversityDetailView({
   university,
+  saveButton,
 }: {
   university: UniversityDetail;
+  /** "Save to My colleges" (DASH-02), placed with the other actions. */
+  saveButton?: ReactNode;
 }) {
   const [t, tc, tHome, format] = await Promise.all([
     getTranslations("UniversityPage"),
@@ -298,6 +301,7 @@ export async function UniversityDetailView({
                 {t("coursesAndFees")}
               </a>
             )}
+            {saveButton}
           </div>
         </div>
       </section>

@@ -590,6 +590,7 @@ model University {
   images         UniversityImage[]
   testimonials   Testimonial[]
   landingPages   LandingPage[]
+  shortlists     Shortlist[]
 
   @@index([visibility, stateId, cityId])
   @@index([type])
@@ -1284,6 +1285,7 @@ model User {
   orders               Order[]              @relation("OrderStudent")
   subscriptions        Subscription[]       @relation("SubscriptionStudent")
   mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
+  shortlist            Shortlist[]
 
   @@index([role, status])
   @@map("users")
@@ -1704,4 +1706,20 @@ model WebhookEvent {
   @@unique([provider, eventId])
   @@index([receivedAt(sort: Desc)])
   @@map("webhook_events")
+}
+
+/// A university a student has saved to "My colleges" (DASH-02). Their mentor
+/// and the admin see the list on the lead, so counselling starts from it.
+model Shortlist {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  studentUserId String   @map("student_user_id") @db.Uuid
+  universityId  String   @map("university_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student    User       @relation(fields: [studentUserId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@unique([studentUserId, universityId])
+  @@index([universityId])
+  @@map("shortlists")
 }
