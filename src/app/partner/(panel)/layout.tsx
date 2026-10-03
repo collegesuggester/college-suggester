@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { homePathFor } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
+import { countWaiting } from "@/lib/support/tickets";
 import { signOut } from "@/lib/auth/sign-in-action";
 
 /**
@@ -20,6 +21,8 @@ export default async function PartnerPanelLayout({
   if (!user) redirect("/partner/login");
   if (user.role !== "partner") redirect(homePathFor(user.role) as Route);
   if (user.mustChangePassword) redirect("/partner/change-password");
+  // Questions from their students still waiting for an answer.
+  const waiting = await countWaiting(user);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -29,6 +32,28 @@ export default async function PartnerPanelLayout({
             College Suggester
           </Link>
           <span className="text-sm text-gray-500">Partner Panel</span>
+          <nav
+            aria-label="Partner sections"
+            className="flex items-center gap-1 text-sm"
+          >
+            <Link
+              href="/partner"
+              className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-gray-700 hover:bg-gray-100"
+            >
+              Students
+            </Link>
+            <Link
+              href="/partner/questions"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 font-medium text-gray-700 hover:bg-gray-100"
+            >
+              Questions
+              {waiting > 0 && (
+                <span className="rounded-full bg-amber-100 px-2 text-xs font-semibold text-amber-800">
+                  {waiting}
+                </span>
+              )}
+            </Link>
+          </nav>
           <div className="ms-auto flex items-center gap-3 text-sm">
             <span className="text-gray-600">{user.name}</span>
             <Link

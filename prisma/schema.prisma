@@ -1293,6 +1293,8 @@ model User {
   applicationsUpdated  Application[]        @relation("ApplicationUpdatedBy")
   documents            StudentDocument[]    @relation("DocumentStudent")
   documentsVerified    StudentDocument[]    @relation("DocumentVerifier")
+  supportTickets       SupportTicket[]      @relation("TicketStudent")
+  ticketMessages       TicketMessage[]      @relation("TicketMessageAuthor")
 
   @@index([role, status])
   @@map("users")
@@ -1827,4 +1829,56 @@ model ScheduledRun {
 
   @@unique([job, day])
   @@map("scheduled_runs")
+}
+
+/// Where a student's question has got to (R12, R13)
+enum TicketStatus {
+  /// Waiting for the mentor or the office to answer
+  open
+  /// Answered; waiting for the student, if anything
+  answered
+  closed
+
+  @@map("ticket_status")
+}
+
+/// A question a student asked from their dashboard (Phase 3 "messages /
+/// support tickets"). Their mentor (the partner holding their lead) and the
+/// admin can answer; nobody else sees it.
+model SupportTicket {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  /// "TK-000012", from a database sequence
+  code          String       @unique @default(dbgenerated("('TK-'::text || lpad((nextval('ticket_code_seq'::regclass))::text, 6, '0'::text))"))
+  studentUserId String       @map("student_user_id") @db.Uuid
+  subject       String       @db.VarChar(120)
+  status        TicketStatus @default(open)
+  lastMessageAt DateTime     @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  User            @relation("TicketStudent", fields: [studentUserId], references: [id], onDelete: Cascade)
+  messages TicketMessage[]
+
+  @@index([studentUserId, lastMessageAt(sort: Desc)])
+  @@index([status, lastMessageAt(sort: Desc)])
+  @@map("support_tickets")
+}
+
+/// One message in a question's thread: the student's, their mentor's or the
+/// office's. Kept as written; the author's role at the time is stored so the
+/// thread still reads right if their account changes.
+model TicketMessage {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  ticketId   String   @map("ticket_id") @db.Uuid
+  authorId   String?  @map("author_id") @db.Uuid
+  authorRole UserRole @map("author_role")
+  authorName String   @map("author_name") @db.VarChar(120)
+  body       String   @db.VarChar(2000)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User?         @relation("TicketMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
 }

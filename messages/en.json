@@ -725,7 +725,31 @@
     "documentError_notAllowed": "Only PDF, JPG or PNG files can be uploaded.",
     "documentError_unreadable": "We couldn't read that file. Try saving it again.",
     "documentError_tooMany": "You have uploaded the most documents allowed. Delete one first.",
-    "documentError_notFound": "That document no longer exists. Reload the page."
+    "documentError_notFound": "That document no longer exists. Reload the page.",
+    "askIntro": "Ask your question in writing. Your mentor or our team will answer here, and we'll email you when they do.",
+    "askSubject": "What is it about?",
+    "askMessage": "Your question",
+    "askSend": "Send question",
+    "replySent": "Sent.",
+    "askError_subject": "Write a short subject (3 to 120 characters).",
+    "askError_message": "Write your message (up to 2,000 characters).",
+    "askError_tooMany": "You have many questions open. Please wait for answers, or close ones you no longer need.",
+    "askError_signIn": "Please sign in again.",
+    "askError_notFound": "That question no longer exists.",
+    "yourQuestions": "Your questions",
+    "noQuestions": "You haven't asked anything yet.",
+    "ticket_open": "Waiting for a reply",
+    "ticket_answered": "Answered",
+    "ticket_closed": "Closed",
+    "reachUs": "Talk to us directly",
+    "allQuestions": "All your questions",
+    "closeQuestion": "Close question",
+    "reopenQuestion": "Open again",
+    "conversation": "Conversation",
+    "you": "You",
+    "replyLabel": "Reply",
+    "replyReopens": "Write again to open this question",
+    "replySend": "Send"
   },
   "Checkout": {
     "title": "Get started with your plan",
@@ -800,6 +824,11 @@
     "callBack": "A counsellor will call you within one working day to understand what you are looking for.",
     "meanwhile": "Meanwhile, explore universities, courses and fees: {url}",
     "track": "Sign in with your mobile number to follow your enquiry: {url}",
+    "signOff": "Team College Suggester"
+  },
+  "SupportEmail": {
+    "subject": "Your question {code} has a reply",
+    "body": "Your question \"{subject}\" has been answered. Read the reply here:",
     "signOff": "Team College Suggester"
   }
 }
