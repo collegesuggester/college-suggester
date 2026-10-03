@@ -349,6 +349,11 @@ const MENUS: Record<string, SeedMenuItem[]> = {
       live: true,
       labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
     },
+    {
+      // Hidden until the client publishes articles: switch it on in Menus.
+      url: "/blog",
+      labels: { en: "Blog", hi: "ब्लॉग", bn: "ব্লগ", or: "ବ୍ଲଗ୍" },
+    },
   ],
   footer_quick_links: [
     {
@@ -390,6 +395,11 @@ const MENUS: Record<string, SeedMenuItem[]> = {
       url: "/plans",
       live: true,
       labels: { en: "Plans", hi: "प्लान", bn: "প্ল্যান", or: "ପ୍ଲାନ" },
+    },
+    {
+      // Hidden until the client publishes articles: switch it on in Menus.
+      url: "/blog",
+      labels: { en: "Blog", hi: "ब्लॉग", bn: "ব্লগ", or: "ବ୍ଲଗ୍" },
     },
   ],
   footer_important: [

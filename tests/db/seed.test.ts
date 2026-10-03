@@ -53,8 +53,8 @@ describe("seed", () => {
       plans: 4,
       homepageSections: 13,
       menus: 4, // header + three footer columns
-      menuItems: 20,
-      menuItemTranslations: 20 * 4, // every label in all four languages
+      menuItems: 22,
+      menuItemTranslations: 22 * 4, // every label in all four languages
       starterUniversities: starters.universities.length,
     });
   });

@@ -14,6 +14,11 @@ const AREAS = [
     body: "Show, hide and reorder what is on the homepage.",
   },
   {
+    href: "/admin/content/blog",
+    title: "Blog",
+    body: "Articles and guides, with categories and related universities.",
+  },
+  {
     href: "/admin/content/pages",
     title: "Pages",
     body: "About, Contact, Terms, Privacy, Refund and Disclaimer.",

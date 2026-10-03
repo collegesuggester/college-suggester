@@ -115,6 +115,8 @@ describe("seeded menus", () => {
       "/college-finder",
       "/admission",
       "/plans",
+      // Hidden until the client publishes articles.
+      "/blog",
     ]);
   });
 
@@ -126,7 +128,7 @@ describe("seeded menus", () => {
     );
 
     expect(columns.map((items) => buildMenuTree(items, "en").length)).toEqual([
-      5, 4, 4,
+      6, 4, 4,
     ]);
     expect(
       buildMenuTree(columns[1] ?? [], "en").map((link) => link.href),

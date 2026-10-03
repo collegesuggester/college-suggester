@@ -30,6 +30,8 @@ export type SitemapInput = {
   /** "/courses/engineering" and "/courses/engineering/btech-cse" style paths. */
   coursePaths: string[];
   landingSlugs: string[];
+  /** Live blog articles and categories: "/blog/…" paths (BLOG-03). */
+  blog?: { path: string; updatedAt: Date }[];
 };
 
 function entriesFor(
@@ -92,6 +94,13 @@ export function buildSitemap(input: SitemapInput): SitemapEntry[] {
       entriesFor(baseUrl, `/${slug}`, {
         changeFrequency: "weekly",
         priority: 0.8,
+      }),
+    ),
+    ...(input.blog ?? []).flatMap((entry) =>
+      entriesFor(baseUrl, entry.path, {
+        lastModified: entry.updatedAt,
+        changeFrequency: "monthly",
+        priority: 0.6,
       }),
     ),
   ];

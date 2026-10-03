@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  articleLd,
   breadcrumbLd,
   faqLd,
   jsonLdString,
@@ -89,5 +90,26 @@ describe("jsonLdString", () => {
     expect(text).not.toContain("</script>");
     expect(text).toContain("\\u003c/script>");
     expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("articleLd", () => {
+  it("describes an article, without an image it doesn't have", () => {
+    const ld = articleLd({
+      headline: "KIIT fees 2026",
+      url: "https://x.test/blog/kiit-fees",
+      description: "What it costs.",
+      imageUrl: null,
+      datePublished: new Date("2026-10-01T05:00:00Z"),
+      dateModified: new Date("2026-10-02T05:00:00Z"),
+      authorName: "College Suggester team",
+      publisherName: "College Suggester",
+    });
+    expect(ld).toMatchObject({
+      "@type": "Article",
+      headline: "KIIT fees 2026",
+      datePublished: "2026-10-01T05:00:00.000Z",
+    });
+    expect(ld).not.toHaveProperty("image");
   });
 });

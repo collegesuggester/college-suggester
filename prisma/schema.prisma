@@ -331,6 +331,8 @@ model Language {
   testimonialTranslations      TestimonialTranslation[]
   landingPageTranslations      LandingPageTranslation[]
   planTranslations             PlanTranslation[]
+  blogCategoryTranslations     BlogCategoryTranslation[]
+  blogPostTranslations         BlogPostTranslation[]
   consentTexts                 ConsentText[]
   partnerApplications          PartnerApplication[]
   users                        User[]
@@ -592,6 +594,7 @@ model University {
   landingPages   LandingPage[]
   shortlists     Shortlist[]
   applications   Application[]
+  blogPosts      BlogPostUniversity[]
 
   @@index([visibility, stateId, cityId])
   @@index([type])
@@ -872,6 +875,7 @@ model Media {
   universityLogos  University[]      @relation("UniversityLogo")
   universityImages UniversityImage[]
   testimonials     Testimonial[]
+  blogCovers       BlogPost[]        @relation("BlogCover")
 
   @@map("media")
 }
@@ -1294,6 +1298,7 @@ model User {
   documents            StudentDocument[]    @relation("DocumentStudent")
   documentsVerified    StudentDocument[]    @relation("DocumentVerifier")
   supportTickets       SupportTicket[]      @relation("TicketStudent")
+  blogPosts            BlogPost[]           @relation("BlogAuthor")
   ticketMessages       TicketMessage[]      @relation("TicketMessageAuthor")
 
   @@index([role, status])
@@ -1881,4 +1886,99 @@ model TicketMessage {
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
+}
+
+// ============================================================ blog (P3)
+// docs/04 §K. Written in English for now (content translation is deferred by
+// the client, docs/02); every language shows the English text until a
+// translation row exists, like the client's pages.
+
+/// A blog section, e.g. "Admission guides" (BLOG-01)
+model BlogCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  slug      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  translations BlogCategoryTranslation[]
+  posts        BlogPost[]
+
+  @@map("blog_categories")
+}
+
+model BlogCategoryTranslation {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  locale     String   @db.VarChar(10)
+  name       String   @db.VarChar(80)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category BlogCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  language Language     @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@unique([categoryId, locale])
+  @@map("blog_category_translations")
+}
+
+/// An article (BLOG-01…04). Hidden until published; publishedAt is set the
+/// first time it goes live and kept after, so its date doesn't jump.
+model BlogPost {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  slug         String     @unique
+  categoryId   String?    @map("category_id") @db.Uuid
+  coverMediaId String?    @map("cover_media_id") @db.Uuid
+  authorId     String?    @map("author_id") @db.Uuid
+  /// The byline shown on the article, e.g. "College Suggester team"
+  authorName   String     @map("author_name") @db.VarChar(80)
+  visibility   Visibility @default(hidden)
+  publishedAt  DateTime?  @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category     BlogCategory?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  cover        Media?                @relation("BlogCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  author       User?                 @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  translations BlogPostTranslation[]
+  universities BlogPostUniversity[]
+
+  @@index([visibility, publishedAt(sort: Desc)])
+  @@index([categoryId])
+  @@map("blog_posts")
+}
+
+model BlogPostTranslation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  postId         String   @map("post_id") @db.Uuid
+  locale         String   @db.VarChar(10)
+  title          String   @db.VarChar(150)
+  /// One or two sentences for lists and search results
+  excerpt        String?  @db.VarChar(300)
+  /// Rich text from the editor, cleaned (sanitise-html.ts)
+  body           String
+  seoTitle       String?  @map("seo_title") @db.VarChar(70)
+  seoDescription String?  @map("seo_description") @db.VarChar(170)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  post     BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@unique([postId, locale])
+  @@map("blog_post_translations")
+}
+
+/// Universities an article is about, shown under it (BLOG-04)
+model BlogPostUniversity {
+  postId       String @map("post_id") @db.Uuid
+  universityId String @map("university_id") @db.Uuid
+  sortOrder    Int    @default(0) @map("sort_order")
+
+  post       BlogPost   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@id([postId, universityId])
+  @@index([universityId])
+  @@map("blog_post_universities")
 }

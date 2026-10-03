@@ -85,6 +85,31 @@ export function universityLd(input: {
   });
 }
 
+/** A blog article (BLOG-03): what Google shows as an article result. */
+export function articleLd(input: {
+  headline: string;
+  url: string;
+  description: string;
+  imageUrl: string | null;
+  datePublished: Date;
+  dateModified: Date;
+  authorName: string;
+  publisherName: string;
+}): Json {
+  return clean({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    mainEntityOfPage: input.url,
+    description: input.description,
+    image: input.imageUrl ? [input.imageUrl] : null,
+    datePublished: input.datePublished.toISOString(),
+    dateModified: input.dateModified.toISOString(),
+    author: { "@type": "Organization", name: input.authorName },
+    publisher: { "@type": "Organization", name: input.publisherName },
+  });
+}
+
 export function breadcrumbLd(items: { name: string; url: string }[]): Json {
   return {
     "@context": "https://schema.org",

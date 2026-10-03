@@ -830,5 +830,22 @@
     "subject": "Your question {code} has a reply",
     "body": "Your question \"{subject}\" has been answered. Read the reply here:",
     "signOff": "Team College Suggester"
+  },
+  "Blog": {
+    "title": "Blog",
+    "intro": "Admission guides, fees and college news, to help you choose well.",
+    "categories": "Categories",
+    "all": "All articles",
+    "empty": "No articles here yet. Please check back soon.",
+    "pages": "Pages",
+    "newer": "Newer articles",
+    "older": "Older articles",
+    "pageOf": "Page {page} of {pages}",
+    "minutes": "{count, plural, one {# min read} other {# min read}}",
+    "breadcrumb": "You are here",
+    "relatedUniversities": "Universities in this article",
+    "ctaTitle": "Want help with your choice?",
+    "ctaBody": "Tell us what you are looking for and a counsellor will call you for free.",
+    "moreArticles": "More to read"
   }
 }

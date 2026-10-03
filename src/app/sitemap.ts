@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/config/site";
+import { getBlogSitemapEntries } from "@/lib/blog/blog";
 import { getCourseCatalogue } from "@/lib/catalogue/courses";
 import { db } from "@/lib/db";
 import { buildSitemap } from "@/lib/seo/sitemap";
@@ -18,11 +19,12 @@ const STATIC_PATHS = [
   "/plans",
   "/admission",
   "/join-as-partner",
+  "/blog",
 ];
 
 /** sitemap.xml (NFR-02): every live page in every language, with hreflang. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, universities, states, cities, catalogue, landing] =
+  const [pages, universities, states, cities, catalogue, landing, blog] =
     await Promise.all([
       db.page.findMany({
         where: {
@@ -48,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         where: { visibility: "live", isIndexable: true },
         select: { slug: true },
       }),
+      getBlogSitemapEntries(),
     ]);
 
   const coursePaths = catalogue.flatMap((category) => [
@@ -66,5 +69,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     cities: cities.map((city) => city.slug),
     coursePaths,
     landingSlugs: landing.map((page) => page.slug),
+    blog,
   });
 }
