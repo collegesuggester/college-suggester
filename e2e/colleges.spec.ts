@@ -135,7 +135,11 @@ test.describe("My colleges", () => {
     await expect(
       adminPage.getByRole("heading", { name: "Saved colleges" }),
     ).toBeVisible();
-    await expect(adminPage.getByText(TECH.name)).toBeVisible();
+    await expect(
+      adminPage
+        .locator("section", { hasText: "Saved colleges" })
+        .getByText(TECH.name),
+    ).toBeVisible();
     await admin.close();
   });
 });

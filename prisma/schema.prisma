@@ -591,6 +591,7 @@ model University {
   testimonials   Testimonial[]
   landingPages   LandingPage[]
   shortlists     Shortlist[]
+  applications   Application[]
 
   @@index([visibility, stateId, cityId])
   @@index([type])
@@ -1179,6 +1180,7 @@ model Lead {
   assignments     LeadAssignment[]
   contactEvents   LeadContactEvent[]
   orders          Order[]
+  applications    Application[]
 
   @@index([assignedPartnerId, status])
   @@index([status, createdAt])
@@ -1286,6 +1288,7 @@ model User {
   subscriptions        Subscription[]       @relation("SubscriptionStudent")
   mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
   shortlist            Shortlist[]
+  applicationsUpdated  Application[]        @relation("ApplicationUpdatedBy")
 
   @@index([role, status])
   @@map("users")
@@ -1722,4 +1725,42 @@ model Shortlist {
   @@unique([studentUserId, universityId])
   @@index([universityId])
   @@map("shortlists")
+}
+
+/// Where a student's admission application has got to (DASH-02 "My
+/// Applications").
+enum ApplicationStatus {
+  shortlisted
+  applied
+  offer_received
+  admitted
+  rejected
+  withdrawn
+
+  @@map("application_status")
+}
+
+/// One admission application, recorded by the student's mentor or the
+/// admin and shown to the student. Kept on the lead, not the student account
+/// (docs/04 §I said student_user_id): a mentor can start recording before the
+/// student signs up, and the student sees it all once they do.
+model Application {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  leadId       String            @map("lead_id") @db.Uuid
+  universityId String            @map("university_id") @db.Uuid
+  /// "B.Tech CSE": free text, as the mentor knows it
+  courseText   String?           @map("course_text") @db.VarChar(100)
+  status       ApplicationStatus @default(shortlisted)
+  /// Shown to the student, e.g. "Interview on 12 Oct, bring your marksheets"
+  note         String?           @db.VarChar(500)
+  updatedById  String?           @map("updated_by_id") @db.Uuid
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  lead       Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  updatedBy  User?      @relation("ApplicationUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+  @@map("applications")
 }

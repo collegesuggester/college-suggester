@@ -613,6 +613,7 @@
     "navDashboard": "ড্যাশবোর্ড",
     "navProfile": "আমার প্রোফাইল",
     "navColleges": "আমার কলেজ",
+    "navApplications": "আমার আবেদন",
     "navSubscription": "আমার সাবস্ক্রিপশন",
     "navPayments": "পেমেন্টের ইতিহাস",
     "navSupport": "সহায়তা",
@@ -685,7 +686,18 @@
     "saveCollege": "আমার কলেজে সেভ করুন",
     "savedCollege": "আমার কলেজে সেভ করা আছে",
     "saveTooMany": "আপনি সর্বোচ্চ সংখ্যক কলেজ সেভ করেছেন। আগে একটি সরান।",
-    "saveFailed": "এখন সেভ করা গেল না। অনুগ্রহ করে আবার চেষ্টা করুন।"
+    "saveFailed": "এখন সেভ করা গেল না। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "applicationsTitle": "আমার আবেদন",
+    "applicationsIntro": "আপনার প্রতিটি ভর্তির আবেদন কোন পর্যায়ে আছে। আপনার মেন্টর এটি হালনাগাদ রাখেন।",
+    "noApplications": "এখনও কোনো আবেদন নেই। আপনি আবেদন করলে আপনার মেন্টর এখানে যোগ করবেন। পছন্দের কলেজ সেভ করে শুরু করুন।",
+    "application_shortlisted": "শর্টলিস্ট",
+    "application_applied": "আবেদন করা হয়েছে",
+    "application_offer_received": "অফার পাওয়া গেছে",
+    "application_admitted": "ভর্তি হয়েছে",
+    "application_rejected": "নির্বাচিত হয়নি",
+    "application_withdrawn": "প্রত্যাহার করা হয়েছে",
+    "mentorNote": "আপনার মেন্টরের নোট:",
+    "updatedOn": "{date} হালনাগাদ"
   },
   "Checkout": {
     "title": "আপনার প্ল্যান শুরু করুন",

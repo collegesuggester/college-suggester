@@ -140,7 +140,7 @@ test.describe("Working a lead", () => {
       page.getByText(/College Suggester and its counsellors may contact me/),
     ).toBeVisible();
 
-    await page.getByLabel("Status").selectOption("contacted");
+    await page.getByLabel("Status", { exact: true }).selectOption("contacted");
     await page.getByLabel("Add a remark").fill("Called, wants B.Tech CSE.");
     await page.getByLabel("Next follow-up").fill("2026-10-15");
     await page.getByRole("button", { name: "Save" }).click();

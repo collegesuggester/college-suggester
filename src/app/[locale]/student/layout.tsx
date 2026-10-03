@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  ClipboardList,
   CreditCard,
   LayoutDashboard,
   LifeBuoy,
@@ -62,6 +63,11 @@ export default async function StudentLayout({
       href: "/student/colleges" as const,
       label: t("navColleges"),
       icon: Bookmark,
+    },
+    {
+      href: "/student/applications" as const,
+      label: t("navApplications"),
+      icon: ClipboardList,
     },
     {
       href: "/student/subscription" as const,

@@ -21,6 +21,14 @@ import {
 import { listOrdersForLead } from "@/lib/payments/payment-lists";
 import { paiseToRupees } from "@/lib/payments/rules";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
+import {
+  ApplicationsEditor,
+  ApplicationUniversities,
+} from "@/components/applications/applications-editor";
+import {
+  listApplicationsForLeads,
+  listApplicationUniversities,
+} from "@/lib/applications/applications";
 
 import {
   leadRemovalOptions,
@@ -95,12 +103,16 @@ export default async function AdminLeadPage({
     notFound();
   }
 
-  const [partners, orders, shortlists] = await Promise.all([
-    can(user.role, "leads.assign") ? listAssignablePartners() : [],
-    // Money is for admins only (PAY), not everyone who can read leads.
-    can(user.role, "payments.read") ? listOrdersForLead(lead.code) : null,
-    shortlistNamesForLeads([lead.code]),
-  ]);
+  const canWrite = can(user.role, "leads.write");
+  const [partners, orders, shortlists, applications, universities] =
+    await Promise.all([
+      can(user.role, "leads.assign") ? listAssignablePartners() : [],
+      // Money is for admins only (PAY), not everyone who can read leads.
+      can(user.role, "payments.read") ? listOrdersForLead(lead.code) : null,
+      shortlistNamesForLeads([lead.code]),
+      listApplicationsForLeads([lead.code]),
+      canWrite ? listApplicationUniversities() : [],
+    ]);
   const savedColleges = shortlists.get(lead.code) ?? [];
 
   const call = telHref(lead.phone);
@@ -227,6 +239,17 @@ export default async function AdminLeadPage({
               </ol>
             )}
           </Panel>
+
+          {canWrite && (
+            <Panel title="Applications">
+              <ApplicationUniversities universities={universities}>
+                <ApplicationsEditor
+                  leadCode={lead.code}
+                  applications={applications.get(lead.code) ?? []}
+                />
+              </ApplicationUniversities>
+            </Panel>
+          )}
 
           {savedColleges.length > 0 && (
             <Panel title="Saved colleges">

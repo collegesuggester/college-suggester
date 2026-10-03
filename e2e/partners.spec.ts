@@ -250,7 +250,7 @@ test.describe("The Lead Sheet", () => {
 
     // Working it clears NEW and is saved to the lead's history.
     await row.getByRole("button", { name: "Update" }).click();
-    await row.getByLabel("Status").selectOption("contacted");
+    await row.getByLabel("Status", { exact: true }).selectOption("contacted");
     await row.getByLabel("Remark").fill("Spoke to the parent.");
     await row.getByRole("button", { name: "Save" }).click();
     await expect(row.getByText("Saved.")).toBeVisible();

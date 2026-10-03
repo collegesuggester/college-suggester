@@ -5,6 +5,11 @@ import { getSignedInUser } from "@/lib/auth/session";
 import { getConsentText } from "@/lib/leads/consent";
 import { listPartnerLeads } from "@/lib/partners/partner-leads";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
+import {
+  listApplicationsForLeads,
+  listApplicationUniversities,
+} from "@/lib/applications/applications";
+import { ApplicationUniversities } from "@/components/applications/applications-editor";
 
 import { AddStudentForm } from "./add-student-form";
 import { LeadRow } from "./lead-row";
@@ -38,7 +43,12 @@ export default async function PartnerLeadSheetPage() {
     getConsentText("partner_added_student", "en"),
   ]);
   // What each student saved in My colleges: where the next call can start.
-  const saved = await shortlistNamesForLeads(rows.map((row) => row.code));
+  const codes = rows.map((row) => row.code);
+  const [saved, applications, universities] = await Promise.all([
+    shortlistNamesForLeads(codes),
+    listApplicationsForLeads(codes),
+    listApplicationUniversities(),
+  ]);
 
   const today = todayInIndia();
   const newCount = rows.filter((row) => row.isNew).length;
@@ -64,41 +74,52 @@ export default async function PartnerLeadSheetPage() {
           </p>
         </div>
       ) : (
-        <ul className="mt-6 grid gap-3">
-          {rows.map((row) => {
-            const followUp = row.nextFollowUpAt
-              ? new Intl.DateTimeFormat("en-CA", {
-                  timeZone: "Asia/Kolkata",
-                }).format(row.nextFollowUpAt)
-              : "";
-            return (
-              <LeadRow
-                key={row.code}
-                row={{
-                  code: row.code,
-                  name: row.name,
-                  phoneLabel: row.phoneLabel,
-                  ownStudent: row.ownStudent,
-                  isNew: row.isNew,
-                  phoneVerified: row.phoneVerified,
-                  paidPlan: row.paidPlan,
-                  savedColleges: saved.get(row.code) ?? [],
-                  status: row.status,
-                  course: row.course,
-                  city: row.city,
-                  percentage: row.percentage,
-                  followUp,
-                  followUpLabel: row.nextFollowUpAt
-                    ? dateOnly.format(row.nextFollowUpAt)
-                    : null,
-                  overdue: followUp !== "" && followUp < today,
-                  lastRemark: row.lastRemark,
-                  enquiryCount: row.enquiryCount,
-                }}
-              />
-            );
-          })}
-        </ul>
+        <ApplicationUniversities universities={universities}>
+          <ul className="mt-6 grid gap-3">
+            {rows.map((row) => {
+              const followUp = row.nextFollowUpAt
+                ? new Intl.DateTimeFormat("en-CA", {
+                    timeZone: "Asia/Kolkata",
+                  }).format(row.nextFollowUpAt)
+                : "";
+              return (
+                <LeadRow
+                  key={row.code}
+                  row={{
+                    code: row.code,
+                    name: row.name,
+                    phoneLabel: row.phoneLabel,
+                    ownStudent: row.ownStudent,
+                    isNew: row.isNew,
+                    phoneVerified: row.phoneVerified,
+                    paidPlan: row.paidPlan,
+                    savedColleges: saved.get(row.code) ?? [],
+                    applications: (applications.get(row.code) ?? []).map(
+                      (application) => ({
+                        id: application.id,
+                        universityName: application.universityName,
+                        courseText: application.courseText,
+                        status: application.status,
+                        note: application.note,
+                      }),
+                    ),
+                    status: row.status,
+                    course: row.course,
+                    city: row.city,
+                    percentage: row.percentage,
+                    followUp,
+                    followUpLabel: row.nextFollowUpAt
+                      ? dateOnly.format(row.nextFollowUpAt)
+                      : null,
+                    overdue: followUp !== "" && followUp < today,
+                    lastRemark: row.lastRemark,
+                    enquiryCount: row.enquiryCount,
+                  }}
+                />
+              );
+            })}
+          </ul>
+        </ApplicationUniversities>
       )}
     </div>
   );

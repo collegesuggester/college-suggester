@@ -613,6 +613,7 @@
     "navDashboard": "ଡ୍ୟାସବୋର୍ଡ",
     "navProfile": "ମୋ ପ୍ରୋଫାଇଲ",
     "navColleges": "ମୋ କଲେଜ",
+    "navApplications": "ମୋ ଆବେଦନ",
     "navSubscription": "ମୋ ସବସ୍କ୍ରିପସନ୍",
     "navPayments": "ପେମେଣ୍ଟ ଇତିହାସ",
     "navSupport": "ସହାୟତା",
@@ -685,7 +686,18 @@
     "saveCollege": "ମୋ କଲେଜରେ ସେଭ୍ କରନ୍ତୁ",
     "savedCollege": "ମୋ କଲେଜରେ ସେଭ୍ ହୋଇଛି",
     "saveTooMany": "ଆପଣ ସର୍ବାଧିକ ସଂଖ୍ୟକ କଲେଜ ସେଭ୍ କରିସାରିଛନ୍ତି। ପ୍ରଥମେ ଗୋଟିଏ ହଟାନ୍ତୁ।",
-    "saveFailed": "ଏବେ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+    "saveFailed": "ଏବେ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+    "applicationsTitle": "ମୋ ଆବେଦନ",
+    "applicationsIntro": "ଆପଣଙ୍କ ପ୍ରତ୍ୟେକ ଆଡମିଶନ ଆବେଦନ କେଉଁ ପର୍ଯ୍ୟାୟରେ ଅଛି। ଆପଣଙ୍କ ମେଣ୍ଟର ଏହାକୁ ଅଦ୍ୟତନ ରଖନ୍ତି।",
+    "noApplications": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଆବେଦନ ନାହିଁ। ଆପଣ ଆବେଦନ କଲେ ଆପଣଙ୍କ ମେଣ୍ଟର ଏଠାରେ ଯୋଡ଼ିବେ। ପସନ୍ଦର କଲେଜ ସେଭ୍ କରି ଆରମ୍ଭ କରନ୍ତୁ।",
+    "application_shortlisted": "ସର୍ଟଲିଷ୍ଟ",
+    "application_applied": "ଆବେଦନ କରାଯାଇଛି",
+    "application_offer_received": "ଅଫର ମିଳିଛି",
+    "application_admitted": "ଆଡମିଶନ ମିଳିଛି",
+    "application_rejected": "ଚୟନ ହୋଇନାହିଁ",
+    "application_withdrawn": "ପ୍ରତ୍ୟାହାର କରାଯାଇଛି",
+    "mentorNote": "ଆପଣଙ୍କ ମେଣ୍ଟରଙ୍କ ନୋଟ୍:",
+    "updatedOn": "{date} ରେ ଅଦ୍ୟତନ"
   },
   "Checkout": {
     "title": "ଆପଣଙ୍କ ପ୍ଲାନ୍ ଆରମ୍ଭ କରନ୍ତୁ",

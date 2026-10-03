@@ -613,6 +613,7 @@
     "navDashboard": "डैशबोर्ड",
     "navProfile": "मेरी प्रोफ़ाइल",
     "navColleges": "मेरे कॉलेज",
+    "navApplications": "मेरे आवेदन",
     "navSubscription": "मेरा सब्सक्रिप्शन",
     "navPayments": "भुगतान इतिहास",
     "navSupport": "सहायता",
@@ -685,7 +686,18 @@
     "saveCollege": "मेरे कॉलेज में सेव करें",
     "savedCollege": "मेरे कॉलेज में सेव है",
     "saveTooMany": "आप अधिकतम संख्या में कॉलेज सेव कर चुके हैं। पहले एक हटाएँ।",
-    "saveFailed": "अभी सेव नहीं हो सका। कृपया फिर से प्रयास करें।"
+    "saveFailed": "अभी सेव नहीं हो सका। कृपया फिर से प्रयास करें।",
+    "applicationsTitle": "मेरे आवेदन",
+    "applicationsIntro": "आपके हर प्रवेश आवेदन की स्थिति। आपका मेंटर इसे अपडेट रखता है।",
+    "noApplications": "अभी तक कोई आवेदन नहीं। आवेदन करने पर आपका मेंटर उन्हें यहाँ जोड़ेगा। शुरुआत अपने पसंदीदा कॉलेज सेव करके करें।",
+    "application_shortlisted": "शॉर्टलिस्ट",
+    "application_applied": "आवेदन किया",
+    "application_offer_received": "ऑफ़र मिला",
+    "application_admitted": "प्रवेश मिला",
+    "application_rejected": "चयन नहीं हुआ",
+    "application_withdrawn": "वापस लिया",
+    "mentorNote": "आपके मेंटर का नोट:",
+    "updatedOn": "{date} को अपडेट किया"
   },
   "Checkout": {
     "title": "अपने प्लान की शुरुआत करें",

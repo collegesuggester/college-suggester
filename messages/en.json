@@ -613,6 +613,7 @@
     "navDashboard": "Dashboard",
     "navProfile": "My profile",
     "navColleges": "My colleges",
+    "navApplications": "My applications",
     "navSubscription": "My subscription",
     "navPayments": "Payment history",
     "navSupport": "Support",
@@ -685,7 +686,18 @@
     "saveCollege": "Save to My colleges",
     "savedCollege": "Saved to My colleges",
     "saveTooMany": "You have saved the most colleges allowed. Remove one first.",
-    "saveFailed": "We couldn't save that just now. Please try again."
+    "saveFailed": "We couldn't save that just now. Please try again.",
+    "applicationsTitle": "My applications",
+    "applicationsIntro": "Where each of your admission applications has got to. Your mentor keeps this up to date.",
+    "noApplications": "No applications yet. Your mentor will add them here as you apply. Start by saving the colleges you like.",
+    "application_shortlisted": "Shortlisted",
+    "application_applied": "Applied",
+    "application_offer_received": "Offer received",
+    "application_admitted": "Admitted",
+    "application_rejected": "Not selected",
+    "application_withdrawn": "Withdrawn",
+    "mentorNote": "Note from your mentor:",
+    "updatedOn": "Updated {date}"
   },
   "Checkout": {
     "title": "Get started with your plan",

@@ -8,6 +8,10 @@ import {
   keepValuesOnSubmit,
   useResetAfterSuccess,
 } from "@/components/forms/keep-values-on-submit";
+import {
+  ApplicationsEditor,
+  type EditorApplication,
+} from "@/components/applications/applications-editor";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -31,6 +35,7 @@ type Row = {
   paidPlan: { name: string; dedicatedMentor: boolean } | null;
   /** Universities the student saved in My colleges, newest first. */
   savedColleges: string[];
+  applications: EditorApplication[];
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -259,6 +264,18 @@ export function LeadRow({ row }: { row: Row }) {
           </Button>
         </form>
       )}
+
+      <details className="mt-3">
+        <summary className="cursor-pointer text-sm font-semibold text-primary-700">
+          Applications ({row.applications.length})
+        </summary>
+        <div className="mt-2">
+          <ApplicationsEditor
+            leadCode={row.code}
+            applications={row.applications}
+          />
+        </div>
+      </details>
     </li>
   );
 }
