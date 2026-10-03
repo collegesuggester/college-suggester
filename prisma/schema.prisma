@@ -1813,3 +1813,18 @@ model StudentDocument {
   @@index([studentUserId, createdAt])
   @@map("student_documents")
 }
+
+/// Scheduled jobs that ran (the daily reminder emails): one row per job per
+/// Indian day, so a timer that fires twice, or a retry, never sends twice.
+model ScheduledRun {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  job        String    @db.VarChar(40)
+  /// "2026-10-03", the Indian day it ran for
+  day        String    @db.VarChar(10)
+  summary    Json?
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  @@unique([job, day])
+  @@map("scheduled_runs")
+}

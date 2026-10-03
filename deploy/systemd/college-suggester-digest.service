@@ -1,0 +1,14 @@
+[Unit]
+Description=College Suggester morning reminders (partners' calls, admin summary)
+After=college-suggester.service
+Requires=college-suggester.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+# CRON_SECRET comes from the app's own settings file.
+EnvironmentFile=/etc/college-suggester/production.env
+ExecStart=/usr/bin/curl --fail --silent --show-error --max-time 300 \
+  -X POST -H "Authorization: Bearer ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/cron/daily-digest

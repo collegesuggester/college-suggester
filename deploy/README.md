@@ -18,6 +18,7 @@ Uploads: /var/lib/college-suggester/uploads      Backups: nightly → Cloudflare
 | `nginx/college-suggester-proxy.conf`       | Shared proxy settings (copied to `/etc/nginx/snippets/`)                                                |
 | `systemd/college-suggester.service`        | Runs the site; restarts it if it stops                                                                  |
 | `systemd/college-suggester-backup.*`       | Nightly backup timer                                                                                    |
+| `systemd/college-suggester-digest.*`       | Morning reminder emails (8:00 IST)                                                                      |
 | `scripts/release.sh`                       | On the server: migrate, switch release, health check, roll back on failure                              |
 | `scripts/rollback.sh`                      | Put the previous release back                                                                           |
 | `scripts/backup.sh` / `scripts/restore.sh` | Nightly backup; restore (into a scratch database by default)                                            |
@@ -127,6 +128,22 @@ Check the site in a browser, sign in to `/admin`, fill Settings, then load the c
    ```
 5. Run it once by hand (`systemctl start college-suggester-backup`) and check the files appear in R2.
 6. Keep Hostinger's weekly snapshots on as a second, separate safety net.
+
+## 7a. Morning reminders
+
+Each morning at 8:00 India time, every partner gets their calls for the day and the admin team a
+summary of yesterday (`src/lib/reminders/digest.ts`). They go out once a day, however often the
+timer fires.
+
+1. In `/etc/college-suggester/production.env`, set `CRON_SECRET` to 32+ random characters
+   (`openssl rand -hex 32`), and restart the app.
+2. Enable the timer:
+   ```
+   cp deploy/systemd/college-suggester-digest.* /etc/systemd/system/
+   systemctl daemon-reload && systemctl enable --now college-suggester-digest.timer
+   ```
+3. Check it: `systemctl list-timers | grep digest`. After 8:00, `journalctl -u college-suggester-digest`
+   shows `{"status":"sent",…}` (or `"skipped"` on a second run the same day).
 
 ## 8. Restore runbook (rehearse once before launch)
 

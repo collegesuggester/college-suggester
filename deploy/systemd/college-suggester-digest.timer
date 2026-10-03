@@ -1,0 +1,11 @@
+[Unit]
+Description=Send the College Suggester morning reminders at 8:00 India time
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Asia/Kolkata
+# Missed (server off at 8:00)? Run when it starts; the app sends once a day.
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

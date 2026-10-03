@@ -83,6 +83,8 @@ export default defineConfig({
       OTP_RATE_LIMIT: "1000",
       // Plans are bought with the practice gateway: no money moves.
       PAYMENT_GATEWAY: "practice",
+      // The morning reminders' address, called as the server's timer would.
+      CRON_SECRET: "e2e-cron-secret-0123456789abcdef0123456789",
     },
   },
 });

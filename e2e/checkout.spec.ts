@@ -71,7 +71,7 @@ test.describe("Buying a plan", () => {
     await expect(
       page.getByRole("heading", { name: "Welcome to College Suggester!" }),
     ).toBeVisible();
-    await expect(page.getByText(code)).toBeVisible();
+    await expect(page.getByText(code, { exact: true })).toBeVisible();
     await expect(page.getByText("Standard", { exact: true })).toBeVisible();
     await expect(page.getByText("Your mentor is being assigned")).toBeVisible();
 
