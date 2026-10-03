@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit/audit";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { notifyPartnerAssigned } from "@/lib/notifications/assignment-alert";
 
 /**
  * Giving leads to a partner, one at a time or many at once (LEAD-06).
@@ -141,6 +142,9 @@ export async function assignLeads(
   for (const code of codes) revalidatePath(`/admin/leads/${code}`);
 
   const skipped = codes.length - moved;
+  // The partner hears about it at once (NOTIF-03).
+  await notifyPartnerAssigned(partner.id, movedCodes);
+
   return {
     status: "done",
     message:

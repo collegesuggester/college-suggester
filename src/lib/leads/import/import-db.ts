@@ -2,6 +2,8 @@ import "server-only";
 
 import { db } from "@/lib/db";
 
+import { notifyPartnersAssigned } from "@/lib/notifications/assignment-alert";
+
 import { adminConsentTextId, saveLead } from "../save-lead";
 import { MANUAL_SOURCES, type ManualSource } from "../manual-lead-schema";
 import {
@@ -297,6 +299,8 @@ export async function applyImport(
     assigned: 0,
   };
 
+  // Who got which new rows, for one email per partner afterwards.
+  const assigned = new Map<string, string[]>();
   await db.$transaction(
     async (tx) => {
       for (const row of planned) {
@@ -344,7 +348,13 @@ export async function applyImport(
 
         if (saved.kind === "created") {
           summary.created += 1;
-          if (partnerId) summary.assigned += 1;
+          if (partnerId) {
+            summary.assigned += 1;
+            assigned.set(partnerId, [
+              ...(assigned.get(partnerId) ?? []),
+              saved.code,
+            ]);
+          }
         } else {
           summary.keptExisting += 1;
           if (saved.partnerName) summary.keptWithPartner += 1;
@@ -361,5 +371,6 @@ export async function applyImport(
     { timeout: 5 * 60 * 1000, maxWait: 30 * 1000 },
   );
 
+  await notifyPartnersAssigned(assigned);
   return { ok: true, summary };
 }

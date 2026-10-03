@@ -792,5 +792,14 @@
     "mentorSoon": "We are assigning your mentor, who will call you within one working day.",
     "dashboard": "See your plan and payments any time: {url}",
     "signOff": "Team College Suggester"
+  },
+  "EnquiryEmail": {
+    "subject": "We have your enquiry ({code})",
+    "greeting": "Dear {name},",
+    "received": "Thank you for contacting College Suggester. Your reference is {code}.",
+    "callBack": "A counsellor will call you within one working day to understand what you are looking for.",
+    "meanwhile": "Meanwhile, explore universities, courses and fees: {url}",
+    "track": "Sign in with your mobile number to follow your enquiry: {url}",
+    "signOff": "Team College Suggester"
   }
 }

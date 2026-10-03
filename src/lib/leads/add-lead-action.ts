@@ -9,6 +9,8 @@ import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 
 import { parseManualLead } from "./manual-lead-schema";
+import { notifyPartnerAssigned } from "@/lib/notifications/assignment-alert";
+
 import { adminConsentTextId, saveLead } from "./save-lead";
 
 /**
@@ -118,6 +120,9 @@ export async function addLead(
         ? `This number is already in the CRM as ${saved.code}, with ${saved.partnerName}. They keep the student; the new enquiry was added to the history.`
         : `This number is already in the CRM as ${saved.code}, not yet assigned. The new enquiry was added to the history. Use Assign on that lead to give it to a partner.`,
     };
+  }
+  if (values.partnerId) {
+    await notifyPartnerAssigned(values.partnerId, [saved.code]);
   }
   return {
     status: "added",

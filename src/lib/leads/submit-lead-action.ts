@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 
+import { sendEnquiryAcknowledgement } from "@/lib/notifications/enquiry-ack";
 import { sendNewLeadAlert } from "@/lib/notifications/lead-alert";
 import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
@@ -99,6 +100,13 @@ export async function submitLead(
       formType: values.formType,
       sourcePage: values.sourcePage,
       sourceChannel: attribution.sourceChannel,
+    });
+    await sendEnquiryAcknowledgement({
+      email: values.email,
+      name: values.name,
+      code: lead.code,
+      locale: values.locale,
+      isNew: lead.isNew,
     });
 
     return { status: "success", leadCode: lead.code, isNew: lead.isNew };
