@@ -1,1 +1,4 @@
-npm run typecheck && npm test
+# Two test workers, not four: on a busy laptop Vitest sometimes can't start
+# all its workers in time and fails the push with no test actually failing.
+# Slower, but dependable; CI on GitHub runs the full suite on every push.
+npm run typecheck && npm test -- --maxWorkers=2
