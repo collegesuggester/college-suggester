@@ -23,6 +23,18 @@ const TRACKING_CONNECT = [
   "https://connect.facebook.net",
 ];
 const TURNSTILE = "https://challenges.cloudflare.com";
+/**
+ * Razorpay's checkout (PAY-02): its script (loaded by our own nonce'd code)
+ * opens a payment window in a frame from these hosts and reports to them.
+ */
+const RAZORPAY_FRAMES = [
+  "https://api.razorpay.com",
+  "https://checkout.razorpay.com",
+];
+const RAZORPAY_CONNECT = [
+  "https://api.razorpay.com",
+  "https://lumberjack.razorpay.com",
+];
 
 export function buildCsp({
   nonce,
@@ -47,9 +59,15 @@ export function buildCsp({
     // Tracking pixels are images from many Google and Meta hosts.
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...TRACKING_CONNECT, TURNSTILE],
+    "connect-src": [
+      "'self'",
+      ...TRACKING_CONNECT,
+      TURNSTILE,
+      ...RAZORPAY_CONNECT,
+    ],
     "frame-src": [
       TURNSTILE,
+      ...RAZORPAY_FRAMES,
       "https://www.googletagmanager.com",
       "https://td.doubleclick.net",
       "https://www.facebook.com",
@@ -81,7 +99,7 @@ export const SECURITY_HEADERS: { key: string; value: string }[] = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    // Not "payment": Razorpay's checkout (Phase 2) may use it.
+    // Not "payment": Razorpay's checkout uses it.
     value: "camera=(), microphone=(), geolocation=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

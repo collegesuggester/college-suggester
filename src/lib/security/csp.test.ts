@@ -45,6 +45,19 @@ describe("buildCsp", () => {
     );
     expect(directive(csp, "connect-src")).toContain("https://www.facebook.com");
   });
+
+  it("lets Razorpay's payment window open, and nothing else of theirs", () => {
+    expect(directive(csp, "frame-src")).toEqual(
+      expect.arrayContaining([
+        "https://api.razorpay.com",
+        "https://checkout.razorpay.com",
+      ]),
+    );
+    expect(directive(csp, "connect-src")).toContain("https://api.razorpay.com");
+    // Its script is allowed by 'strict-dynamic' (our own code loads it), so
+    // no host is ever added to script-src.
+    expect(directive(csp, "script-src").join(" ")).not.toContain("razorpay");
+  });
 });
 
 describe("createNonce", () => {

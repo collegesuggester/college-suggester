@@ -33,7 +33,9 @@ export async function createPlanOrder(input: {
   planSlug: string;
   locale: string;
   gateway: PaymentGateway;
-}): Promise<{ ok: true; code: string } | { ok: false; reason: "noPlan" }> {
+}): Promise<
+  { ok: true; code: string } | { ok: false; reason: "noPlan" | "gatewayError" }
+> {
   const plan = await db.plan.findFirst({
     where: { slug: input.planSlug, visibility: "live" },
     select: {
@@ -79,14 +81,28 @@ export async function createPlanOrder(input: {
     select: { id: true, code: true },
   });
 
-  const registered = await input.gateway.createOrder({
-    code: order.code,
-    amountPaise: plan.pricePaise,
-  });
-  await db.order.update({
-    where: { id: order.id },
-    data: { gatewayOrderId: registered.gatewayOrderId },
-  });
+  try {
+    const registered = await input.gateway.createOrder({
+      code: order.code,
+      amountPaise: plan.pricePaise,
+    });
+    await db.order.update({
+      where: { id: order.id },
+      data: { gatewayOrderId: registered.gatewayOrderId },
+    });
+  } catch (error) {
+    // The gateway is down or refused (wrong keys): this order can never be
+    // paid, so it is closed, and the student is asked to try again.
+    console.error("Registering an order with the gateway failed.", error);
+    await db.order.update({
+      where: { id: order.id },
+      data: {
+        status: "cancelled",
+        failedReason: `Gateway refused the order: ${String(error).slice(0, 200)}`,
+      },
+    });
+    return { ok: false, reason: "gatewayError" };
+  }
 
   return { ok: true, code: order.code };
 }
@@ -276,6 +292,8 @@ export type StudentOrder = {
   status: string;
   amountPaise: number;
   gateway: string;
+  /** The gateway's id for it, e.g. Razorpay's "order_…". */
+  gatewayOrderId: string | null;
   createdAt: Date;
   paidAt: Date | null;
   plan: PlanSnapshot | null;
@@ -300,6 +318,7 @@ export async function getStudentOrder(
       status: true,
       amountPaise: true,
       gateway: true,
+      gatewayOrderId: true,
       createdAt: true,
       paidAt: true,
       planSnapshot: true,
@@ -332,6 +351,7 @@ export async function getStudentOrder(
     gateway: order.gateway,
     createdAt: order.createdAt,
     paidAt: order.paidAt,
+    gatewayOrderId: order.gatewayOrderId,
     plan: readPlanSnapshot(order.planSnapshot),
     lastAttemptFailed:
       order.status === "created" && order.payments[0]?.status === "failed",

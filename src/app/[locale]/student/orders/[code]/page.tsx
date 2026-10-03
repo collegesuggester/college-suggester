@@ -12,13 +12,17 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { PracticePay } from "@/components/payments/practice-pay";
+import { RazorpayPay } from "@/components/payments/razorpay-pay";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getSignedInUser } from "@/lib/auth/session";
 import { formatRupees } from "@/lib/catalogue/format";
 import { telHref, whatsAppHref } from "@/lib/contact";
+import { db } from "@/lib/db";
+import { razorpayKeys } from "@/lib/payments/gateway";
 import { getStudentOrder } from "@/lib/payments/orders";
 import { normaliseOrderCode, paiseToRupees } from "@/lib/payments/rules";
+import { getNonce } from "@/lib/security/nonce";
 
 export async function generateMetadata({
   params,
@@ -58,6 +62,21 @@ export default async function StudentOrderPage({
   });
 
   if (order.status === "created") {
+    // Razorpay's window needs the key id (public by design) and the order it
+    // registered; prefilled details save the student typing them again.
+    const razorpay =
+      order.gateway === "razorpay" && order.gatewayOrderId
+        ? {
+            keyId: razorpayKeys()?.keyId ?? null,
+            orderId: order.gatewayOrderId,
+            student: await db.user.findUnique({
+              where: { id: user.id },
+              select: { name: true, email: true, phone: true },
+            }),
+            nonce: await getNonce(),
+          }
+        : null;
+
     return (
       <div className="grid gap-6">
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
@@ -95,6 +114,22 @@ export default async function StudentOrderPage({
                 code={order.code}
                 locale={locale}
                 payLabel={t("payNow", { price })}
+              />
+            ) : razorpay?.keyId ? (
+              <RazorpayPay
+                code={order.code}
+                locale={locale}
+                keyId={razorpay.keyId}
+                razorpayOrderId={razorpay.orderId}
+                amountPaise={order.amountPaise}
+                planName={planName}
+                prefill={{
+                  name: razorpay.student?.name ?? "",
+                  email: razorpay.student?.email ?? null,
+                  contact: razorpay.student?.phone ?? null,
+                }}
+                payLabel={t("payNow", { price })}
+                nonce={razorpay.nonce}
               />
             ) : (
               <p className="text-gray-600">{t("gatewayUnavailable")}</p>

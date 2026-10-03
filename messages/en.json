@@ -724,6 +724,9 @@
     "mentorSoon": "Your mentor is being assigned and will call you soon.",
     "nextStepTitle": "What happens next",
     "nextStepBody": "Your mentor will call you within one working day to understand your goals and plan your admission step by step.",
-    "goToDashboard": "Go to my dashboard"
+    "goToDashboard": "Go to my dashboard",
+    "error_gatewayError": "We couldn't start the payment just now. Please try again in a minute.",
+    "razorpayNote": "Secure payment by Razorpay: UPI, cards, net banking or wallets. We never see your card details.",
+    "razorpayCheckProblem": "We couldn't confirm your payment yet. If money was taken, it will show as paid within a few minutes. Please don't pay again; contact us if it doesn't."
   }
 }

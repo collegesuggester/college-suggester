@@ -21,13 +21,15 @@ import { recordLead } from "@/lib/leads/record-lead";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 
 import { checkoutAvailable } from "./availability";
-import { getPaymentGateway } from "./gateway";
+import { getPaymentGateway, razorpayKeys } from "./gateway";
 import {
   createPlanOrder,
   getStudentOrder,
   markOrderPaid,
   recordFailedPayment,
 } from "./orders";
+import { fetchRazorpayPayment, paymentSignatureValid } from "./razorpay";
+import { settleRazorpayPayment } from "./razorpay-settle";
 
 /**
  * The checkout (PAY-01): the signed-in student confirms their details, an
@@ -41,7 +43,7 @@ export type CheckoutState =
   | { status: "invalid"; errors: LeadFormErrors }
   | {
       status: "error";
-      reason: "signIn" | "unavailable" | "noPlan" | "tooMany";
+      reason: "signIn" | "unavailable" | "noPlan" | "gatewayError" | "tooMany";
     };
 
 // A student makes one or two orders; dozens in minutes is a script.
@@ -119,7 +121,7 @@ export async function startCheckout(
     locale,
     gateway,
   });
-  if (!order.ok) return { status: "error", reason: "noPlan" };
+  if (!order.ok) return { status: "error", reason: order.reason };
 
   redirect(localizedPath(locale, `/student/orders/${order.code}`) as Route);
 }
@@ -168,4 +170,120 @@ export async function payPractice(formData: FormData): Promise<void> {
     actor: { id: user.id, name: label, role: "student" },
   });
   redirect(localizedPath(locale, `/student/orders/${code}?welcome=1`) as Route);
+}
+
+export type RazorpayResult =
+  | { status: "paid"; next: string }
+  | { status: "failed" }
+  | { status: "error"; reason: "notYours" | "badSignature" | "gateway" };
+
+async function studentLabel(userId: string): Promise<string> {
+  const lead = await db.lead.findFirst({
+    where: { studentUserId: userId },
+    select: { code: true },
+  });
+  return lead ? `Student (${lead.code})` : "Student";
+}
+
+/**
+ * Razorpay's payment window closed with a payment (PAY-04). The three values
+ * come from the browser, so: the order must be this student's, the signature
+ * must be Razorpay's, and then the payment is fetched from Razorpay itself,
+ * whose amount and status are what we record.
+ */
+export async function confirmRazorpayPayment(input: {
+  code: string;
+  locale: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}): Promise<RazorpayResult> {
+  const user = await getSignedInUser();
+  const keys = razorpayKeys();
+  if (user?.role !== "student" || !keys) {
+    return { status: "error", reason: "notYours" };
+  }
+  const order = await getStudentOrder(String(input.code), user.id);
+  if (
+    !order ||
+    order.gateway !== "razorpay" ||
+    order.gatewayOrderId !== input.razorpayOrderId
+  ) {
+    return { status: "error", reason: "notYours" };
+  }
+  if (
+    !paymentSignatureValid({
+      orderId: input.razorpayOrderId,
+      paymentId: String(input.razorpayPaymentId),
+      signature: String(input.razorpaySignature),
+      keySecret: keys.keySecret,
+    })
+  ) {
+    return { status: "error", reason: "badSignature" };
+  }
+
+  try {
+    const payment = await fetchRazorpayPayment(keys, input.razorpayPaymentId);
+    const result = await settleRazorpayPayment({
+      keys,
+      payment,
+      actor: {
+        id: user.id,
+        name: await studentLabel(user.id),
+        role: "student",
+      },
+    });
+    if (result.status === "paid" || result.status === "alreadyPaid") {
+      const locale = hasLocale(routing.locales, input.locale)
+        ? input.locale
+        : routing.defaultLocale;
+      return {
+        status: "paid",
+        next: localizedPath(locale, `/student/orders/${order.code}?welcome=1`),
+      };
+    }
+    return result.status === "failedRecorded"
+      ? { status: "failed" }
+      : { status: "error", reason: "gateway" };
+  } catch (error) {
+    // Razorpay unreachable: the webhook will still settle it.
+    console.error("Confirming a Razorpay payment failed.", error);
+    return { status: "error", reason: "gateway" };
+  }
+}
+
+/**
+ * Razorpay's window reported a declined payment. Recorded only after asking
+ * Razorpay about that payment, so nobody can mark someone's order "failed".
+ */
+export async function reportRazorpayFailure(input: {
+  code: string;
+  razorpayPaymentId: string;
+}): Promise<void> {
+  const user = await getSignedInUser();
+  const keys = razorpayKeys();
+  if (user?.role !== "student" || !keys) return;
+  const order = await getStudentOrder(String(input.code), user.id);
+  if (!order || order.gateway !== "razorpay" || order.status !== "created") {
+    return;
+  }
+  try {
+    const payment = await fetchRazorpayPayment(
+      keys,
+      String(input.razorpayPaymentId),
+    );
+    if (payment.orderId === order.gatewayOrderId) {
+      await settleRazorpayPayment({
+        keys,
+        payment,
+        actor: {
+          id: user.id,
+          name: await studentLabel(user.id),
+          role: "student",
+        },
+      });
+    }
+  } catch (error) {
+    console.error("Recording a declined Razorpay payment failed.", error);
+  }
 }

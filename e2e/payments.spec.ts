@@ -155,3 +155,23 @@ test.describe("The admin's Payments page", () => {
     );
   });
 });
+
+test.describe("Razorpay", () => {
+  test("the webhook stays shut until Razorpay is set up", async ({
+    request,
+  }) => {
+    // The browser tests have no Razorpay secret: nothing is read or stored.
+    const response = await request.post("/api/payments/razorpay/webhook", {
+      data: { event: "payment.captured" },
+      headers: { "x-razorpay-signature": "0".repeat(64) },
+    });
+    expect(response.status()).toBe(503);
+  });
+
+  test("pages may open Razorpay's payment window", async ({ page }) => {
+    const response = await page.goto("/plans");
+    const csp = response?.headers()["content-security-policy"] ?? "";
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/api\.razorpay\.com/);
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/checkout\.razorpay\.com/);
+  });
+});

@@ -1676,3 +1676,32 @@ model Subscription {
   @@index([studentUserId, startedAt(sort: Desc)])
   @@map("subscriptions")
 }
+
+enum WebhookEventStatus {
+  received
+  processed
+  /// A valid event we have nothing to do for (another event type, an unknown order)
+  ignored
+  failed
+
+  @@map("webhook_event_status")
+}
+
+/// Every notification a payment gateway sends us (PAY-04). The gateway may
+/// send the same event more than once; the unique provider + event id means
+/// it is acted on once. Kept as received, for disputes.
+model WebhookEvent {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  provider    String             @db.VarChar(20)
+  eventId     String             @map("event_id") @db.VarChar(100)
+  eventType   String             @map("event_type") @db.VarChar(60)
+  payload     Json
+  status      WebhookEventStatus @default(received)
+  error       String?
+  receivedAt  DateTime           @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt DateTime?          @map("processed_at") @db.Timestamptz(6)
+
+  @@unique([provider, eventId])
+  @@index([receivedAt(sort: Desc)])
+  @@map("webhook_events")
+}
