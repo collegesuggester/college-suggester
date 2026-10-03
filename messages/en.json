@@ -728,5 +728,19 @@
     "error_gatewayError": "We couldn't start the payment just now. Please try again in a minute.",
     "razorpayNote": "Secure payment by Razorpay: UPI, cards, net banking or wallets. We never see your card details.",
     "razorpayCheckProblem": "We couldn't confirm your payment yet. If money was taken, it will show as paid within a few minutes. Please don't pay again; contact us if it doesn't."
+  },
+  "PaymentEmail": {
+    "subject": "Payment received: {code}",
+    "greeting": "Dear {name},",
+    "thanks": "Thank you. We have received your payment and your plan is now active.",
+    "plan": "Plan",
+    "amount": "Amount paid",
+    "orderId": "Order ID",
+    "paymentId": "Payment ID",
+    "paidOn": "Paid on",
+    "mentorAssigned": "Your mentor, {name}, will call you within one working day.",
+    "mentorSoon": "We are assigning your mentor, who will call you within one working day.",
+    "dashboard": "See your plan and payments any time: {url}",
+    "signOff": "Team College Suggester"
   }
 }

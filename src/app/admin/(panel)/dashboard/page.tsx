@@ -6,19 +6,25 @@ import type { Route } from "next";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getDashboardStats } from "@/lib/leads/dashboard";
+import { formatRupees } from "@/lib/catalogue/format";
 import { exportWords } from "@/lib/leads/lead-export";
+import { getPaymentStats } from "@/lib/payments/payment-lists";
+import { paiseToRupees } from "@/lib/payments/rules";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 function Tile({
   label,
   value,
+  display,
   note,
   href,
   tone = "plain",
 }: {
   label: string;
   value: number;
+  /** Shown instead of the number, e.g. an amount in rupees. */
+  display?: string;
   note?: string;
   href?: string;
   tone?: "plain" | "alert";
@@ -31,7 +37,7 @@ function Tile({
           tone === "alert" && value > 0 ? "text-amber-700" : "text-ink"
         }`}
       >
-        {value}
+        {display ?? value}
       </dd>
       {note && <dd className="text-xs text-gray-500">{note}</dd>}
     </>
@@ -55,7 +61,12 @@ export default async function DashboardPage() {
   if (!user || !isStaff(user.role) || !can(user.role, "leads.read")) {
     notFound();
   }
-  const stats = await getDashboardStats();
+  const canPayments = can(user.role, "payments.read");
+  const [stats, money] = await Promise.all([
+    getDashboardStats(),
+    // Money is for admins only, never everyone who reads leads.
+    canPayments ? getPaymentStats() : null,
+  ]);
   const canPartners = can(user.role, "partners.manage");
 
   return (
@@ -98,6 +109,24 @@ export default async function DashboardPage() {
             label="Active partners"
             value={stats.activePartners}
             href="/admin/partners"
+          />
+        )}
+        {money && (
+          <Tile
+            label="Collected this month"
+            value={money.collectedThisMonthPaise}
+            display={formatRupees(paiseToRupees(money.collectedThisMonthPaise))}
+            note={`${money.plansSoldThisMonth} ${money.plansSoldThisMonth === 1 ? "plan" : "plans"} sold`}
+            href="/admin/payments?status=paid"
+          />
+        )}
+        {money && (
+          <Tile
+            label="Paid, no mentor yet"
+            value={money.paidWithoutMentor}
+            note="Assign a partner today"
+            href="/admin?assignee=unassigned&status=subscription_purchased"
+            tone="alert"
           />
         )}
         <Tile

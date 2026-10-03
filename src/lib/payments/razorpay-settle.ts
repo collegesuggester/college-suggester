@@ -5,6 +5,7 @@ import type { AuditActor } from "@/lib/audit/record";
 import { db } from "@/lib/db";
 
 import { markOrderPaid, type PaidResult, recordFailedPayment } from "./orders";
+import { notifyOrderPaid } from "./payment-notices";
 import {
   captureRazorpayPayment,
   type RazorpayKeys,
@@ -50,7 +51,7 @@ export async function settleRazorpayPayment(input: {
   }
 
   if (payment.status === "captured") {
-    return markOrderPaid({
+    const result = await markOrderPaid({
       orderId: order.id,
       gatewayPaymentId: payment.id,
       method: payment.method,
@@ -58,6 +59,9 @@ export async function settleRazorpayPayment(input: {
       raw: payment as unknown as Prisma.InputJsonValue,
       actor,
     });
+    // Only the road that recorded it sends the receipt: never twice.
+    if (result.status === "paid") await notifyOrderPaid(order.id);
+    return result;
   }
 
   if (payment.status === "failed") {

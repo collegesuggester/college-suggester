@@ -9,6 +9,10 @@ import { latestOtpFor } from "./helpers/otp";
  * the practice gateway: no money moves.
  */
 const ADMIN = { email: "admin@example.test", password: "test-admin-password" };
+const PARTNER = {
+  email: "partner@example.test",
+  password: "test-partner-password",
+};
 const EDITOR = {
   email: "editor@example.test",
   password: "test-editor-password",
@@ -29,6 +33,11 @@ async function buyStandard(page: Page, phone: string, name: string) {
   await expect(page).toHaveURL((url) => url.pathname === "/checkout/standard");
 
   await page.getByLabel("Student's name").fill(name);
+  // With an email, paying also sends a receipt (written to the server log
+  // in the tests, since no email provider is set up).
+  await page
+    .getByLabel("Email for your receipt (optional)")
+    .fill(`student${phone}@example.test`);
   await page.getByRole("checkbox", { name: /College Suggester/ }).check();
   await page.getByRole("button", { name: "Continue to pay ₹5,000" }).click();
   await expect(page).toHaveURL(/\/student\/orders\/ORD-\d{4}-\d{6}$/);
@@ -40,8 +49,12 @@ async function buyStandard(page: Page, phone: string, name: string) {
   return code;
 }
 
-async function signInStaff(page: Page, who: typeof ADMIN) {
-  await page.goto("/admin/login");
+async function signInStaff(
+  page: Page,
+  who: typeof ADMIN,
+  path: "/admin/login" | "/partner/login" = "/admin/login",
+) {
+  await page.goto(path);
   await page.getByLabel("Email").fill(who.email);
   await page.getByLabel("Password", { exact: true }).fill(who.password);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -173,5 +186,51 @@ test.describe("Razorpay", () => {
     const csp = response?.headers()["content-security-policy"] ?? "";
     expect(csp).toMatch(/frame-src [^;]*https:\/\/api\.razorpay\.com/);
     expect(csp).toMatch(/frame-src [^;]*https:\/\/checkout\.razorpay\.com/);
+  });
+});
+
+test.describe("After a student pays", () => {
+  test("the dashboard asks for a mentor, and the partner sees the plan", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const phone = uniqueMobile();
+    const name = `Paid Student ${phone.slice(-4)}`;
+    const student = await browser.newContext();
+    const code = await buyStandard(await student.newPage(), phone, name);
+    await student.close();
+
+    await signInStaff(page, ADMIN);
+    await page.goto("/admin/dashboard");
+    const tile = page.getByRole("link", { name: /Paid, no mentor yet/ });
+    await expect(tile).toBeVisible();
+    await expect(page.getByText("Collected this month")).toBeVisible();
+
+    // Give the student to the test partner.
+    await page.goto(`/admin/payments?q=${code}`);
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: code })
+      .getByRole("link", { name: /LD-\d+/ })
+      .click();
+    const option = page
+      .getByLabel("Partner")
+      .locator("option", { hasText: "Test Partner" })
+      .first();
+    await page
+      .getByLabel("Partner")
+      .selectOption((await option.getAttribute("value")) ?? "");
+    await page.getByRole("button", { name: "Assign" }).click();
+    await expect(page.getByText(/assigned to Test Partner/)).toBeVisible();
+
+    const partner = await browser.newContext();
+    const partnerPage = await partner.newPage();
+    await signInStaff(partnerPage, PARTNER, "/partner/login");
+    const row = partnerPage.getByRole("listitem").filter({ hasText: name });
+    await expect(row.getByText("Paid · Standard")).toBeVisible();
+    // The plan, never the amount the client charged.
+    await expect(row).not.toContainText("₹");
+    await partner.close();
   });
 });

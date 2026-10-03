@@ -28,6 +28,7 @@ import {
   markOrderPaid,
   recordFailedPayment,
 } from "./orders";
+import { notifyOrderPaid } from "./payment-notices";
 import { fetchRazorpayPayment, paymentSignatureValid } from "./razorpay";
 import { settleRazorpayPayment } from "./razorpay-settle";
 
@@ -162,13 +163,14 @@ export async function payPractice(formData: FormData): Promise<void> {
     select: { code: true },
   });
   const label = lead ? `Student (${lead.code})` : "Student";
-  await markOrderPaid({
+  const paid = await markOrderPaid({
     orderId: order.id,
     gatewayPaymentId: paymentId,
     method: "upi",
     amountPaise: order.amountPaise,
     actor: { id: user.id, name: label, role: "student" },
   });
+  if (paid.status === "paid") await notifyOrderPaid(order.id);
   redirect(localizedPath(locale, `/student/orders/${code}?welcome=1`) as Route);
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { todayInIndia } from "@/lib/catalogue/university-schema";
 import { db } from "@/lib/db";
 import { leadSearchWhere } from "@/lib/leads/lead-search";
 
@@ -254,4 +255,38 @@ export async function listStudentSubscriptions(
       includesDedicatedMentor: plan?.includesDedicatedMentor ?? false,
     };
   });
+}
+
+export type PaymentStats = {
+  /** Paise received since the 1st of this month, India time. */
+  collectedThisMonthPaise: number;
+  plansSoldThisMonth: number;
+  /** Students who have paid but have no partner yet: call them first. */
+  paidWithoutMentor: number;
+};
+
+/** The money tiles on the admin dashboard. */
+export async function getPaymentStats(): Promise<PaymentStats> {
+  const monthStart = new Date(
+    `${todayInIndia().slice(0, 7)}-01T00:00:00+05:30`,
+  );
+  const [month, paidWithoutMentor] = await Promise.all([
+    db.order.aggregate({
+      where: { status: "paid", paidAt: { gte: monthStart } },
+      _sum: { amountPaise: true },
+      _count: true,
+    }),
+    db.lead.count({
+      where: {
+        archivedAt: null,
+        assignedPartnerId: null,
+        orders: { some: { status: "paid" } },
+      },
+    }),
+  ]);
+  return {
+    collectedThisMonthPaise: month._sum.amountPaise ?? 0,
+    plansSoldThisMonth: month._count,
+    paidWithoutMentor,
+  };
 }

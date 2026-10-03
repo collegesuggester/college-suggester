@@ -5,6 +5,7 @@ import { cache } from "react";
 import { maskPhone } from "@/lib/contact";
 import { db } from "@/lib/db";
 import type { LeadStatus } from "@/lib/leads/lead-status";
+import { readPlanSnapshot } from "@/lib/payments/rules";
 
 import { sortSheet } from "./sheet-order";
 
@@ -29,6 +30,11 @@ export type SheetRow = {
   isNew: boolean;
   /** The student signed up and verified this number by OTP (LEAD-07). */
   phoneVerified: boolean;
+  /**
+   * The plan the student has paid for, newest first (PAY). The name only:
+   * what the client charged stays between the client and the student.
+   */
+  paidPlan: { name: string; dedicatedMentor: boolean } | null;
   status: LeadStatus;
   course: string | null;
   city: string | null;
@@ -38,6 +44,14 @@ export type SheetRow = {
   enquiryCount: number;
   assignedAt: Date | null;
 };
+
+function paidPlanOf(snapshot: unknown): SheetRow["paidPlan"] {
+  if (snapshot === undefined) return null;
+  const plan = readPlanSnapshot(snapshot);
+  return plan
+    ? { name: plan.name, dedicatedMentor: plan.includesDedicatedMentor }
+    : null;
+}
 
 export const listPartnerLeads = cache(
   async (partnerId: string): Promise<SheetRow[]> => {
@@ -51,6 +65,12 @@ export const listPartnerLeads = cache(
         addedByUserId: true,
         partnerSeenAt: true,
         phoneVerified: true,
+        orders: {
+          where: { status: "paid" },
+          orderBy: { paidAt: "desc" },
+          take: 1,
+          select: { planSnapshot: true },
+        },
         status: true,
         preferredCourseText: true,
         preferredCourse: {
@@ -78,6 +98,7 @@ export const listPartnerLeads = cache(
         ownStudent,
         isNew: lead.partnerSeenAt === null,
         phoneVerified: lead.phoneVerified,
+        paidPlan: paidPlanOf(lead.orders[0]?.planSnapshot),
         status: lead.status,
         course:
           lead.preferredCourse?.translations[0]?.name ??

@@ -19,6 +19,7 @@ const {
   listPaymentsForAdmin,
   listStudentPayments,
   listStudentSubscriptions,
+  getPaymentStats,
 } = await import("@/lib/payments/payment-lists");
 const { EMPTY_PAYMENT_FILTERS } = await import("@/lib/payments/admin-filters");
 
@@ -376,5 +377,29 @@ describe("reading orders back", () => {
     });
     expect(unpaidOnly.total).toBe(1);
     expect(unpaidOnly.collectedPaise).toBe(0);
+  });
+});
+
+describe("the dashboard's money figures", () => {
+  it("adds a payment to this month and flags a paying student with no mentor", async () => {
+    const before = await getPaymentStats();
+    const who = await student();
+    const order = await newOrder(who);
+    await pay(order, `pay_${order.code}`);
+
+    const after = await getPaymentStats();
+    expect(after.collectedThisMonthPaise - before.collectedThisMonthPaise).toBe(
+      order.amountPaise,
+    );
+    expect(after.plansSoldThisMonth - before.plansSoldThisMonth).toBe(1);
+    expect(after.paidWithoutMentor - before.paidWithoutMentor).toBe(1);
+
+    // An unpaid order is not money, and not a student to chase.
+    await newOrder(await student());
+    const unchanged = await getPaymentStats();
+    expect(unchanged.collectedThisMonthPaise).toBe(
+      after.collectedThisMonthPaise,
+    );
+    expect(unchanged.paidWithoutMentor).toBe(after.paidWithoutMentor);
   });
 });
