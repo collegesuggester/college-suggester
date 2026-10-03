@@ -1,5 +1,4 @@
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
@@ -7,12 +6,10 @@ import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { formatRupees } from "@/lib/catalogue/format";
 import { paiseToRupees } from "@/lib/payments/rules";
-import {
-  formatHours,
-  readPeriod,
-  REPORT_PERIODS,
-} from "@/lib/reports/partner-performance";
+import { formatHours, readPeriod } from "@/lib/reports/partner-performance";
 import { getPartnerReport } from "@/lib/reports/partner-report";
+
+import { ReportsNav } from "../reports-nav";
 
 export const metadata: Metadata = { title: "Partner performance" };
 
@@ -52,22 +49,7 @@ export default async function PartnerReportPage({
         </p>
       </div>
 
-      <nav aria-label="Period" className="flex gap-2 text-sm">
-        {REPORT_PERIODS.map((period) => (
-          <Link
-            key={period}
-            href={`/admin/reports/partners?days=${period}` as Route}
-            aria-current={period === days ? "page" : undefined}
-            className={
-              period === days
-                ? "rounded-md bg-primary-700 px-3 py-2 font-semibold text-white"
-                : "rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 hover:bg-gray-50"
-            }
-          >
-            Last {period} days
-          </Link>
-        ))}
-      </nav>
+      <ReportsNav current="/admin/reports/partners" days={days} />
 
       {rows.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center text-gray-600">

@@ -73,3 +73,42 @@ test("the reminders run only for the server's timer, once a day", async ({
   });
   expect(await again.json()).toEqual({ status: "skipped", day: result.day });
 });
+
+test("the channel report shows where leads came from", async ({ page }) => {
+  // A lead with a campaign, so the campaign table has a row.
+  const phone = `9016${String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0")}`;
+  await page.goto(
+    "/?utm_source=instagram&utm_medium=social&utm_campaign=E2E%20Reels",
+  );
+  await page.getByRole("button", { name: "Find my colleges" }).click();
+  await page.getByLabel("Your name").fill("Channel Student");
+  await page.getByLabel("Mobile number").fill(phone);
+  await page.getByRole("checkbox", { name: /College Suggester/ }).check();
+  await page.getByRole("button", { name: "Get free counselling" }).click();
+  await expect(page).toHaveURL(/\/thank-you\?ref=LD-\d+/);
+
+  await signIn(page, ADMIN);
+  await page.goto("/admin/reports/partners?days=7");
+  await page
+    .getByRole("navigation", { name: "Reports" })
+    .getByRole("link", { name: "Channels" })
+    .click();
+  // The period carries across reports.
+  await expect(page).toHaveURL(/\/admin\/reports\/channels\?days=7$/);
+
+  const channels = page.getByRole("table", { name: "Channels, last 7 days" });
+  await expect(
+    channels.getByRole("rowheader", { name: "Instagram" }),
+  ).toBeVisible();
+  await expect(
+    channels.getByRole("rowheader", { name: "All channels" }),
+  ).toBeVisible();
+  await expect(
+    channels.getByRole("columnheader", { name: "Money received" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("table", { name: "Campaigns, last 7 days" })
+      .getByRole("rowheader", { name: "E2E Reels" }),
+  ).toBeVisible();
+});
