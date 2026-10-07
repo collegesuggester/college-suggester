@@ -129,6 +129,8 @@ export type ExportOrder = {
   status: string;
   planName: string;
   amountPaise: number;
+  /** Given back, in paise (including refunds on their way). */
+  refundedPaise: number;
   gateway: string;
   method: string | null;
   gatewayPaymentId: string | null;
@@ -150,6 +152,7 @@ export const PAYMENT_EXPORT_HEADINGS = [
   "Status",
   "Plan",
   "Amount (Rs)",
+  "Refunded (Rs)",
   "Gateway",
   "Method",
   "Gateway Payment ID",
@@ -173,6 +176,7 @@ export function paymentExportRow(order: ExportOrder): (string | number)[] {
       : exportWords(order.status),
     safeCell(order.planName),
     paiseToRupees(order.amountPaise),
+    order.refundedPaise ? paiseToRupees(order.refundedPaise) : "",
     exportWords(order.gateway),
     order.method ? exportWords(order.method) : "",
     safeCell(order.gatewayPaymentId),

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   captureRazorpayPayment,
   createRazorpayOrder,
+  createRazorpayRefund,
   fetchRazorpayPayment,
   paymentSignatureValid,
   RazorpayError,
@@ -192,6 +193,63 @@ describe("the Razorpay API calls", () => {
       amount: 500_000,
       currency: "INR",
     });
+  });
+
+  it("refunds part of a payment, with our refund and order ids", async () => {
+    const fetcher = fakeFetch(200, {
+      id: "rfnd_ABC",
+      entity: "refund",
+      payment_id: "pay_ABC",
+      amount: 100_000,
+      currency: "INR",
+      status: "pending",
+    });
+    expect(
+      await createRazorpayRefund(
+        KEYS,
+        {
+          paymentId: "pay_ABC",
+          amountPaise: 100_000,
+          receipt: "0199c0de-0000-7000-8000-000000000001",
+          orderCode: "ORD-2026-000045",
+        },
+        fetcher,
+      ),
+    ).toEqual({
+      id: "rfnd_ABC",
+      paymentId: "pay_ABC",
+      amount: 100_000,
+      status: "pending",
+    });
+    const [url, init] = fetcher.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe("https://api.razorpay.com/v1/payments/pay_ABC/refund");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({
+      amount: 100_000,
+      speed: "normal",
+      receipt: "0199c0de-0000-7000-8000-000000000001",
+      notes: { order_code: "ORD-2026-000045" },
+    });
+  });
+
+  it("never refunds to a strange payment id", async () => {
+    const fetcher = fakeFetch(200, {});
+    await expect(
+      createRazorpayRefund(
+        KEYS,
+        {
+          paymentId: "offline_123",
+          amountPaise: 100,
+          receipt: "r",
+          orderCode: "ORD-1",
+        },
+        fetcher,
+      ),
+    ).rejects.toBeInstanceOf(RazorpayError);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("turns Razorpay's error into a message we can log", async () => {

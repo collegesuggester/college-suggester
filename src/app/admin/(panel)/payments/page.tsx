@@ -77,11 +77,17 @@ export default async function PaymentsPage({
         </a>
       </div>
 
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <dt className="text-sm text-gray-600">Collected</dt>
+          <dt className="text-sm text-gray-600">Collected, after refunds</dt>
           <dd className="mt-1 text-2xl font-bold text-ink">
             {formatRupees(paiseToRupees(result.collectedPaise))}
+          </dd>
+        </div>
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
+          <dt className="text-sm text-gray-600">Refunded</dt>
+          <dd className="mt-1 text-2xl font-bold text-ink">
+            {formatRupees(paiseToRupees(result.refundedPaise))}
           </dd>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-4">
@@ -223,6 +229,8 @@ export default async function PaymentsPage({
                 {order.gateway === "offline" && " · recorded offline"}
                 {order.creditedPartnerCode &&
                   ` · sale credited to ${order.creditedPartnerCode}`}
+                {order.refundedPaise > 0 &&
+                  ` · ${formatRupees(paiseToRupees(order.refundedPaise))} refunded`}
               </p>
             </li>
           ))}

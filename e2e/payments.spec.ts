@@ -146,7 +146,9 @@ test.describe("The admin's Payments page", () => {
     expect(rows).toHaveLength(2);
     expect(rows[1]![0]).toBe(code);
     expect(rows[1]![5]).toBe(5000);
-    expect(rows[1]![10]).toBe(`'${name}`);
+    // Nothing refunded: an empty cell.
+    expect([null, ""]).toContain(rows[1]![6]);
+    expect(rows[1]![11]).toBe(`'${name}`);
   });
 
   test("is closed to content editors and to anyone signed out", async ({
@@ -232,5 +234,82 @@ test.describe("After a student pays", () => {
     // The plan, never the amount the client charged.
     await expect(row).not.toContainText("₹");
     await partner.close();
+  });
+});
+
+test.describe("Refunds", () => {
+  test("the admin refunds part, then the rest; the student sees it", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const name = `Refund Student ${Math.floor(Math.random() * 10_000)}`;
+    const code = await buyStandard(page, uniqueMobile(), name);
+
+    const admin = await browser.newContext();
+    const adminPage = await admin.newPage();
+    await signInStaff(adminPage, ADMIN);
+    await adminPage.goto(`/admin/payments?q=${code}`);
+    await adminPage.getByRole("link", { name: new RegExp(name) }).click();
+    await expect(adminPage).toHaveURL(/\/admin\/leads\/LD-\d+$/);
+
+    const orders = adminPage.getByRole("list", { name: "Orders" });
+    const refund = orders.locator("details", { hasText: "Refund" });
+    await refund.locator("summary").click();
+    // The whole amount is offered; more than that is refused.
+    await expect(refund.getByLabel("Amount to refund (₹)")).toHaveValue("5000");
+    await refund.getByLabel("Amount to refund (₹)").fill("6000");
+    await refund.getByLabel("Reason").fill("Too much");
+    await refund.getByRole("button", { name: `Refund ${code}` }).click();
+    await expect(refund.getByRole("alert")).toContainText(
+      "more than is left to refund",
+    );
+
+    await refund.getByLabel("Amount to refund (₹)").fill("2,000");
+    await refund.getByLabel("Reason").fill("Hostel not needed");
+    await refund.getByRole("button", { name: `Refund ${code}` }).click();
+    await expect(refund.getByRole("status")).toHaveText("Refunded.");
+    await adminPage.reload();
+    await expect(orders).toContainText("Partly refunded");
+    await expect(
+      orders.getByRole("list", { name: `Refunds for ${code}` }),
+    ).toContainText("₹2,000 refunded");
+    await expect(
+      adminPage.getByText(/Refunded ₹2,000 of ORD-.*Hostel not needed/),
+    ).toBeVisible();
+
+    // The rest: the plan ends.
+    const rest = orders.locator("details", { hasText: "Refund" });
+    await rest.locator("summary").click();
+    await expect(rest.getByLabel("Amount to refund (₹)")).toHaveValue("3000");
+    await rest.getByLabel("Reason").fill("Admission cancelled");
+    await rest.getByRole("button", { name: `Refund ${code}` }).click();
+    // Nothing is left to refund, so the form goes and the order says so.
+    await expect(orders.getByText("Refunded", { exact: true })).toBeVisible();
+    await adminPage.reload();
+    await expect(orders.getByText("Refunded", { exact: true })).toBeVisible();
+    await expect(
+      orders.locator("span", { hasText: "Plan cancelled" }),
+    ).toBeVisible();
+    // Nothing left to refund.
+    await expect(orders.locator("details", { hasText: "Refund" })).toHaveCount(
+      0,
+    );
+
+    // The Payments page counts what was kept.
+    await adminPage.goto(`/admin/payments?q=${code}`);
+    await expect(
+      adminPage.getByRole("definition").filter({ hasText: "₹5,000" }),
+    ).toBeVisible();
+    await admin.close();
+
+    await page.goto(`/student/orders/${code}`);
+    await expect(page.getByText("This order has been refunded.")).toBeVisible();
+    await expect(page.getByText(/₹2,000 refunded on/)).toBeVisible();
+    await expect(page.getByText(/₹3,000 refunded on/)).toBeVisible();
+    await page.goto("/student/payments");
+    await expect(
+      page.getByRole("link", { name: new RegExp(code) }),
+    ).toContainText("Refunded");
   });
 });

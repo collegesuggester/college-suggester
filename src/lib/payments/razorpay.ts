@@ -173,6 +173,68 @@ export async function fetchRazorpayPayment(
   );
 }
 
+export type RazorpayRefund = {
+  id: string;
+  paymentId: string;
+  /** Paise */
+  amount: number;
+  /** pending, processed, failed */
+  status: string;
+};
+
+type RawRefund = {
+  id: string;
+  payment_id: string;
+  amount: number;
+  status: string;
+};
+
+export function readRazorpayRefund(raw: RawRefund): RazorpayRefund {
+  return {
+    id: raw.id,
+    paymentId: raw.payment_id,
+    amount: raw.amount,
+    status: raw.status,
+  };
+}
+
+/**
+ * Gives back all or part of a captured payment, to the card, UPI account or
+ * bank it came from. Razorpay usually answers "pending" and confirms with a
+ * refund.processed (or refund.failed) webhook.
+ */
+export async function createRazorpayRefund(
+  keys: RazorpayKeys,
+  refund: {
+    paymentId: string;
+    amountPaise: number;
+    /** Our refund's id, shown in the Razorpay dashboard. */
+    receipt: string;
+    orderCode: string;
+  },
+  fetcher: Fetch = fetch,
+): Promise<RazorpayRefund> {
+  if (!/^pay_[A-Za-z0-9]+$/.test(refund.paymentId)) {
+    throw new RazorpayError("Not a Razorpay payment id", 400);
+  }
+  return readRazorpayRefund(
+    await call<RawRefund>(
+      keys,
+      fetcher,
+      `/payments/${refund.paymentId}/refund`,
+      {
+        method: "POST",
+        body: {
+          amount: refund.amountPaise,
+          speed: "normal",
+          receipt: refund.receipt,
+          notes: { order_code: refund.orderCode },
+        },
+      },
+    ),
+  );
+}
+
 /**
  * Takes the money for a payment the bank has only authorised. Accounts are
  * normally set to capture automatically; this covers one that isn't, so a

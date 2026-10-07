@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   type AdminPaymentState,
   recordOfflinePayment,
+  refundOrder,
   setSubscriptionStatus,
 } from "@/lib/payments/admin-actions";
 import {
@@ -27,6 +28,12 @@ export type LeadOrderItem = {
   how: string | null;
   creditedPartner: string | null;
   subscriptionStatus: SubscriptionStatus | null;
+  /** Refunds so far, one line each: "₹2,000 refunded through Razorpay…". */
+  refundLines: string[];
+  /** What can still be given back, in rupees ("4999" or "4999.50"); null when nothing can. */
+  refundableRupees: string | null;
+  /** Paid by hand, so a refund is recorded by hand too. */
+  offline: boolean;
 };
 
 const fieldClasses =
@@ -44,14 +51,121 @@ const ERRORS: Record<string, string> = {
   noPhone: "This lead has no mobile number, so it can't hold a plan.",
   notStudentNumber:
     "This number belongs to a partner or staff account, not a student.",
+  tooMuch: "That is more than is left to refund on this order.",
+  reason: "Write why, in a few words (3 to 300 characters).",
+  notRefundable:
+    "This order can't be refunded (it isn't paid, or is fully refunded).",
+  gatewayUnavailable:
+    "Razorpay isn't set up on this server, so this online payment can't be refunded here. Refund it in the Razorpay dashboard: it will show here by itself.",
+  gatewayRefused: "Razorpay refused the refund:",
 };
 
 function Problem({ state }: { state: AdminPaymentState }) {
   return state.status === "error" ? (
     <p role="alert" className="text-sm text-red-700">
       {ERRORS[state.reason]}
+      {state.message && ` ${state.message}`}
     </p>
   ) : null;
+}
+
+function RefundForm({ order }: { order: LeadOrderItem }) {
+  const id = useId();
+  const [state, action, pending] = useActionState<AdminPaymentState, FormData>(
+    refundOrder,
+    { status: "idle" },
+  );
+  return (
+    <details className="mt-2 rounded-md border border-dashed border-gray-300 p-3">
+      <summary className="cursor-pointer text-sm font-semibold text-primary-700">
+        Refund
+      </summary>
+      <p className="mt-2 text-xs text-gray-500">
+        {order.offline
+          ? "Record money you have given back by hand. It comes off what was collected, and the student is told by email."
+          : "The money goes back to the account, card or UPI ID the student paid with; banks take 5 to 7 working days. The student is told by email."}{" "}
+        Refunding everything ends the plan.
+      </p>
+      <form action={action} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="orderCode" value={order.code} />
+        <div>
+          <label className={labelClasses} htmlFor={`${id}-amount`}>
+            Amount to refund (₹)
+          </label>
+          <input
+            id={`${id}-amount`}
+            name="amount"
+            inputMode="decimal"
+            required
+            defaultValue={order.refundableRupees ?? ""}
+            className={fieldClasses}
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Up to ₹{order.refundableRupees}.
+          </p>
+        </div>
+        {order.offline && (
+          <div>
+            <label className={labelClasses} htmlFor={`${id}-method`}>
+              Given back by
+            </label>
+            <select
+              id={`${id}-method`}
+              name="method"
+              required
+              className={fieldClasses}
+            >
+              {OFFLINE_METHODS.map((method) => (
+                <option key={method} value={method}>
+                  {OFFLINE_METHOD_LABELS[method]}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="sm:col-span-2">
+          <label className={labelClasses} htmlFor={`${id}-reason`}>
+            Reason
+          </label>
+          <input
+            id={`${id}-reason`}
+            name="reason"
+            required
+            maxLength={300}
+            placeholder="e.g. Admission cancelled by the student"
+            className={fieldClasses}
+          />
+        </div>
+        {order.offline && (
+          <div className="sm:col-span-2">
+            <label className={labelClasses} htmlFor={`${id}-reference`}>
+              Reference (optional)
+            </label>
+            <input
+              id={`${id}-reference`}
+              name="reference"
+              maxLength={100}
+              placeholder="UTR or cheque number"
+              className={fieldClasses}
+            />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <Button type="submit" size="sm" variant="outline" loading={pending}>
+            Refund {order.code}
+          </Button>
+          {state.status === "saved" && (
+            <span role="status" className="text-sm text-green-700">
+              {state.pending
+                ? "Refund started. Razorpay confirms it in a few minutes."
+                : "Refunded."}
+            </span>
+          )}
+          <Problem state={state} />
+        </div>
+      </form>
+    </details>
+  );
 }
 
 function PlanStatusForm({ order }: { order: LeadOrderItem }) {
@@ -271,8 +385,21 @@ export function LeadOrders({
                 {order.creditedPartner &&
                   ` · sale credited to ${order.creditedPartner}`}
               </p>
+              {order.refundLines.length > 0 && (
+                <ul
+                  aria-label={`Refunds for ${order.code}`}
+                  className="mt-1 grid gap-0.5 text-xs text-violet-800"
+                >
+                  {order.refundLines.map((line, index) => (
+                    <li key={index}>{line}</li>
+                  ))}
+                </ul>
+              )}
               {canManage && order.subscriptionStatus && (
                 <PlanStatusForm order={order} />
+              )}
+              {canManage && order.refundableRupees && (
+                <RefundForm order={order} />
               )}
             </li>
           ))}

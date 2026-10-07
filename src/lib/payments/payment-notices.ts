@@ -8,7 +8,12 @@ import { routing } from "@/i18n/routing";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notifications/email";
 
-import { paymentAlertEmail, receiptEmail } from "./notice-text";
+import {
+  paymentAlertEmail,
+  receiptEmail,
+  refundAlertEmail,
+  refundEmail,
+} from "./notice-text";
 import { readPlanSnapshot } from "./rules";
 
 /**
@@ -110,5 +115,89 @@ export async function notifyOrderPaid(orderId: string): Promise<void> {
     for (const to of team) await sendEmail({ to, ...alert });
   } catch (error) {
     console.error("Payment notices could not be sent.", orderId, error);
+  }
+}
+
+/**
+ * After a refund is made (to the student, in their language, and the team),
+ * or after the gateway refuses one (the team only: nothing reached the
+ * student). Never throws, like notifyOrderPaid.
+ */
+export async function notifyRefund(refundId: string): Promise<void> {
+  try {
+    const refund = await db.refund.findUnique({
+      where: { id: refundId },
+      select: {
+        amountPaise: true,
+        status: true,
+        method: true,
+        reason: true,
+        failedReason: true,
+        order: {
+          select: {
+            code: true,
+            status: true,
+            planSnapshot: true,
+            student: {
+              select: { name: true, email: true, preferredLocale: true },
+            },
+            lead: { select: { code: true, name: true, email: true } },
+          },
+        },
+      },
+    });
+    if (!refund) return;
+    const { order } = refund;
+    const facts = {
+      code: order.code,
+      planName: readPlanSnapshot(order.planSnapshot)?.name ?? "—",
+      amountPaise: refund.amountPaise,
+      online: refund.method === "razorpay" || refund.method === "practice",
+      planEnded: order.status === "refunded",
+      studentName:
+        order.student.name !== "Student" ? order.student.name : order.lead.name,
+      leadCode: order.lead.code,
+      reason: refund.reason,
+      failedReason: refund.status === "failed" ? refund.failedReason : null,
+    };
+
+    const email = order.student.email ?? order.lead.email;
+    if (email && refund.status !== "failed") {
+      const locale =
+        routing.locales.find((l) => l === order.student.preferredLocale) ??
+        routing.defaultLocale;
+      const t = await getTranslations({ locale, namespace: "RefundEmail" });
+      await sendEmail({
+        to: email,
+        ...refundEmail(
+          facts,
+          {
+            subject: (v) => t("subject", v),
+            greeting: (v) => t("greeting", v),
+            online: (v) => t("online", v),
+            offline: (v) => t("offline", v),
+            planEnded: t("planEnded"),
+            dashboard: (v) => t("dashboard", v),
+            signOff: t("signOff"),
+          },
+          `${siteConfig.url}${localizedPath(locale, "/student/payments")}`,
+        ),
+      });
+    }
+
+    const team = (process.env.LEAD_ALERT_EMAIL ?? "")
+      .split(",")
+      .map((address) => address.trim())
+      .filter(Boolean);
+    const alert = refundAlertEmail(
+      facts,
+      `${siteConfig.url}/admin/leads/${order.lead.code}`,
+    );
+    if (team.length === 0) {
+      console.info(`[refund alert — email not configured]\n${alert.text}`);
+    }
+    for (const to of team) await sendEmail({ to, ...alert });
+  } catch (error) {
+    console.error("Refund notices could not be sent.", refundId, error);
   }
 }

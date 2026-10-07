@@ -24,6 +24,12 @@ import { LeadOrders } from "@/components/payments/lead-orders";
 import { getLivePlans } from "@/lib/content/plans";
 import { todayInIndia } from "@/lib/catalogue/university-schema";
 import { isOfflineMethod, OFFLINE_METHOD_LABELS } from "@/lib/payments/offline";
+import {
+  isRefundable,
+  paiseToInput,
+  refundablePaise,
+  refundLine,
+} from "@/lib/payments/refund-rules";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { listDocumentsForLeads } from "@/lib/documents/documents";
@@ -308,7 +314,9 @@ export default async function AdminLeadPage({
                   statusLabel: isOrderStatus(order.status)
                     ? ORDER_STATUS_LABELS[order.status]
                     : order.status,
-                  paid: order.status === "paid",
+                  paid:
+                    order.status === "paid" ||
+                    order.status === "partially_refunded",
                   planName: order.planName,
                   amount: formatRupees(paiseToRupees(order.amountPaise)),
                   when: order.paidAt
@@ -320,6 +328,14 @@ export default async function AdminLeadPage({
                       : order.method,
                   creditedPartner: order.creditedPartner,
                   subscriptionStatus: order.subscriptionStatus,
+                  refundLines: order.refunds.map((refund) =>
+                    refundLine(refund, (date) => dateTime.format(date)),
+                  ),
+                  refundableRupees:
+                    isRefundable(order.status) && refundablePaise(order) > 0
+                      ? paiseToInput(refundablePaise(order))
+                      : null,
+                  offline: order.gateway === "offline",
                 }))}
               />
               {orders.length > 0 && (

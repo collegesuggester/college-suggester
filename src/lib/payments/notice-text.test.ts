@@ -8,6 +8,10 @@ import {
   paymentAlertEmail,
   receiptEmail,
   type ReceiptWords,
+  refundAlertEmail,
+  refundEmail,
+  type RefundFacts,
+  type RefundWords,
 } from "./notice-text";
 
 const ORDER: PaidOrderFacts = {
@@ -104,5 +108,87 @@ describe("the client's payment alert", () => {
         "https://example.test",
       ).text,
     ).toContain("This plan includes a Dedicated Mentor.");
+  });
+});
+
+const REFUND: RefundFacts = {
+  code: "ORD-2026-000045",
+  planName: "Standard",
+  amountPaise: 200_000,
+  online: true,
+  planEnded: false,
+  studentName: "Priya Nayak",
+  leadCode: "LD-000012",
+  reason: "Joined another counsellor",
+  failedReason: null,
+};
+
+function refundWordsFrom(messages: typeof en): RefundWords {
+  const m = messages.RefundEmail;
+  const fill = (text: string, values: Record<string, string>) =>
+    text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+  return {
+    subject: (v) => fill(m.subject, v),
+    greeting: (v) => fill(m.greeting, v),
+    online: (v) => fill(m.online, v),
+    offline: (v) => fill(m.offline, v),
+    planEnded: m.planEnded,
+    dashboard: (v) => fill(m.dashboard, v),
+    signOff: m.signOff,
+  };
+}
+
+describe("the student's refund email", () => {
+  const url = "https://example.test/student/payments";
+
+  it("says how much went back, and how long the bank takes", () => {
+    const { subject, text } = refundEmail(REFUND, refundWordsFrom(en), url);
+    expect(subject).toBe("Refund for order ORD-2026-000045");
+    expect(text).toContain("Dear Priya Nayak,");
+    expect(text).toContain(
+      "We have refunded ₹2,000 for your Standard plan (order ORD-2026-000045).",
+    );
+    expect(text).toContain("5 to 7 working days");
+    expect(text).not.toContain("Your plan has now ended");
+    expect(text).toContain(url);
+  });
+
+  it("for money returned by hand, and a plan that has ended", () => {
+    const { text } = refundEmail(
+      { ...REFUND, online: false, planEnded: true },
+      refundWordsFrom(en),
+      url,
+    );
+    expect(text).toContain("We have returned ₹2,000 to you");
+    expect(text).not.toContain("working days");
+    expect(text).toContain("Your plan has now ended.");
+  });
+
+  it("is written in the student's language", () => {
+    expect(refundEmail(REFUND, refundWordsFrom(hi), url).subject).toBe(
+      "ऑर्डर ORD-2026-000045 का रिफ़ंड",
+    );
+  });
+});
+
+describe("the client's refund alert", () => {
+  it("says who got what back, and why", () => {
+    const { subject, text } = refundAlertEmail(
+      { ...REFUND, planEnded: true },
+      "https://example.test/admin/leads/LD-000012",
+    );
+    expect(subject).toBe("Refund: ORD-2026-000045, ₹2,000 (Standard)");
+    expect(text).toContain("Reason: Joined another counsellor");
+    expect(text).toContain("the plan has ended");
+  });
+
+  it("raises a refund the gateway refused", () => {
+    const { subject, text } = refundAlertEmail(
+      { ...REFUND, failedReason: "Payment too old" },
+      "https://example.test/admin/leads/LD-000012",
+    );
+    expect(subject).toBe("Refund failed: ORD-2026-000045, ₹2,000");
+    expect(text).toContain("failed: Payment too old.");
+    expect(text).toContain("The money is still with us.");
   });
 });

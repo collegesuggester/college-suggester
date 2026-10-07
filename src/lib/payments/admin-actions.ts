@@ -18,7 +18,9 @@ import {
   SUBSCRIPTION_STATUS_LABELS,
 } from "./offline";
 import { markOrderPaid } from "./orders";
-import { notifyOrderPaid } from "./payment-notices";
+import { notifyOrderPaid, notifyRefund } from "./payment-notices";
+import { isRefundable, parseRefund, type RefundError } from "./refund-rules";
+import { refundOrder as makeRefund } from "./refunds";
 import { paiseToRupees, planSnapshot } from "./rules";
 
 /**
@@ -30,15 +32,21 @@ import { paiseToRupees, planSnapshot } from "./rules";
 
 export type AdminPaymentState =
   | { status: "idle" }
-  | { status: "saved"; code?: string }
+  | { status: "saved"; code?: string; pending?: boolean }
   | {
       status: "error";
       reason:
         | OfflineError
+        | RefundError
         | "notAllowed"
         | "notFound"
         | "noPhone"
-        | "notStudentNumber";
+        | "notStudentNumber"
+        | "notRefundable"
+        | "gatewayUnavailable"
+        | "gatewayRefused";
+      /** What the gateway said, when it refused. */
+      message?: string;
     };
 
 async function admin() {
@@ -243,4 +251,47 @@ export async function setSubscriptionStatus(
   revalidatePath(`/admin/leads/${order.lead.code}`);
   revalidatePath("/admin/payments");
   return { status: "saved" };
+}
+
+/**
+ * Gives back all or part of a payment (ADM-03): online payments through
+ * their gateway, offline ones recorded as returned by hand. See refunds.ts.
+ */
+export async function refundOrder(
+  _previous: AdminPaymentState,
+  formData: FormData,
+): Promise<AdminPaymentState> {
+  const user = await admin();
+  if (!user) return { status: "error", reason: "notAllowed" };
+
+  const order = await db.order.findUnique({
+    where: { code: String(formData.get("orderCode") ?? "") },
+    select: {
+      id: true,
+      status: true,
+      gateway: true,
+      amountPaise: true,
+      refundedPaise: true,
+      lead: { select: { code: true } },
+    },
+  });
+  if (!order) return { status: "error", reason: "notFound" };
+  if (!isRefundable(order.status)) {
+    return { status: "error", reason: "notRefundable" };
+  }
+  const parsed = parseRefund(Object.fromEntries(formData), order);
+  if (!parsed.ok) return { status: "error", reason: parsed.error };
+
+  const result = await makeRefund({
+    orderId: order.id,
+    ...parsed.values,
+    actor: { id: user.id, name: user.name, role: user.role },
+  });
+  revalidatePath(`/admin/leads/${order.lead.code}`);
+  revalidatePath("/admin/payments");
+  if (!result.ok) {
+    return { status: "error", reason: result.reason, message: result.message };
+  }
+  await notifyRefund(result.refundId);
+  return { status: "saved", pending: result.status === "pending" };
 }

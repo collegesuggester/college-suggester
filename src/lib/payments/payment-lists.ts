@@ -13,6 +13,7 @@ import {
   PAYMENTS_PAGE_SIZE,
   paymentsWindow,
 } from "./admin-filters";
+import { MONEY_STATUSES, SOLD_STATUSES } from "./refund-rules";
 import { readPlanSnapshot } from "./rules";
 
 /**
@@ -42,6 +43,7 @@ const adminSelect = {
   code: true,
   status: true,
   amountPaise: true,
+  refundedPaise: true,
   gateway: true,
   createdAt: true,
   paidAt: true,
@@ -78,6 +80,7 @@ function toExport(order: AdminOrderRow): ExportOrder {
     status: order.status,
     planName: readPlanSnapshot(order.planSnapshot)?.name ?? "",
     amountPaise: order.amountPaise,
+    refundedPaise: order.refundedPaise,
     gateway: order.gateway,
     method: payment?.method ?? null,
     gatewayPaymentId: payment?.gatewayPaymentId ?? null,
@@ -94,8 +97,11 @@ function toExport(order: AdminOrderRow): ExportOrder {
 export type AdminPayments = {
   items: ExportOrder[];
   total: number;
-  /** Money received in this view: paid orders only, in paise. */
+  /** Money kept in this view, in paise: received less refunded. */
   collectedPaise: number;
+  /** Given back in this view, in paise (including refunds on their way). */
+  refundedPaise: number;
+  /** Orders that are a sale: paid, or only partly refunded. */
   paidCount: number;
   pages: number;
 };
@@ -104,7 +110,7 @@ export async function listPaymentsForAdmin(
   filters: PaymentFilters,
 ): Promise<AdminPayments> {
   const where = adminWhere(filters);
-  const [rows, total, collected] = await Promise.all([
+  const [rows, total, money, sold] = await Promise.all([
     db.order.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -114,16 +120,20 @@ export async function listPaymentsForAdmin(
     }),
     db.order.count({ where }),
     db.order.aggregate({
-      where: { AND: [where, { status: "paid" }] },
-      _sum: { amountPaise: true },
-      _count: true,
+      where: { AND: [where, { status: { in: [...MONEY_STATUSES] } }] },
+      _sum: { amountPaise: true, refundedPaise: true },
+    }),
+    db.order.count({
+      where: { AND: [where, { status: { in: [...SOLD_STATUSES] } }] },
     }),
   ]);
   return {
     items: rows.map(toExport),
     total,
-    collectedPaise: collected._sum.amountPaise ?? 0,
-    paidCount: collected._count,
+    collectedPaise:
+      (money._sum.amountPaise ?? 0) - (money._sum.refundedPaise ?? 0),
+    refundedPaise: money._sum.refundedPaise ?? 0,
+    paidCount: sold,
     pages: Math.max(1, Math.ceil(total / PAYMENTS_PAGE_SIZE)),
   };
 }
@@ -146,6 +156,15 @@ export type LeadOrder = {
   status: string;
   planName: string;
   amountPaise: number;
+  refundedPaise: number;
+  refunds: {
+    amountPaise: number;
+    status: "pending" | "processed" | "failed";
+    method: string;
+    reason: string;
+    failedReason: string | null;
+    createdAt: Date;
+  }[];
   createdAt: Date;
   paidAt: Date | null;
   gateway: string;
@@ -167,6 +186,7 @@ export async function listOrdersForLead(
       code: true,
       status: true,
       amountPaise: true,
+      refundedPaise: true,
       createdAt: true,
       paidAt: true,
       planSnapshot: true,
@@ -175,6 +195,17 @@ export async function listOrdersForLead(
         where: { status: "captured" },
         take: 1,
         select: { method: true },
+      },
+      refunds: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          amountPaise: true,
+          status: true,
+          method: true,
+          reason: true,
+          failedReason: true,
+          createdAt: true,
+        },
       },
       creditedPartner: {
         select: { name: true, partnerProfile: { select: { code: true } } },
@@ -187,6 +218,8 @@ export async function listOrdersForLead(
     status: row.status,
     planName: readPlanSnapshot(row.planSnapshot)?.name ?? "—",
     amountPaise: row.amountPaise,
+    refundedPaise: row.refundedPaise,
+    refunds: row.refunds,
     createdAt: row.createdAt,
     paidAt: row.paidAt,
     gateway: row.gateway,
@@ -284,7 +317,8 @@ export async function listStudentSubscriptions(
 }
 
 export type PaymentStats = {
-  /** Paise received since the 1st of this month, India time. */
+  /** Paise kept (received less refunded) from payments since the 1st of
+   * this month, India time. */
   collectedThisMonthPaise: number;
   plansSoldThisMonth: number;
   /** Students who have paid but have no partner yet: call them first. */
@@ -296,23 +330,32 @@ export async function getPaymentStats(): Promise<PaymentStats> {
   const monthStart = new Date(
     `${todayInIndia().slice(0, 7)}-01T00:00:00+05:30`,
   );
-  const [month, paidWithoutMentor] = await Promise.all([
+  const [month, sold, paidWithoutMentor] = await Promise.all([
     db.order.aggregate({
-      where: { status: "paid", paidAt: { gte: monthStart } },
-      _sum: { amountPaise: true },
-      _count: true,
+      where: {
+        status: { in: [...MONEY_STATUSES] },
+        paidAt: { gte: monthStart },
+      },
+      _sum: { amountPaise: true, refundedPaise: true },
+    }),
+    db.order.count({
+      where: {
+        status: { in: [...SOLD_STATUSES] },
+        paidAt: { gte: monthStart },
+      },
     }),
     db.lead.count({
       where: {
         archivedAt: null,
         assignedPartnerId: null,
-        orders: { some: { status: "paid" } },
+        orders: { some: { status: { in: [...SOLD_STATUSES] } } },
       },
     }),
   ]);
   return {
-    collectedThisMonthPaise: month._sum.amountPaise ?? 0,
-    plansSoldThisMonth: month._count,
+    collectedThisMonthPaise:
+      (month._sum.amountPaise ?? 0) - (month._sum.refundedPaise ?? 0),
+    plansSoldThisMonth: sold,
     paidWithoutMentor,
   };
 }

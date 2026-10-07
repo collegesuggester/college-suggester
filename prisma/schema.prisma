@@ -1291,6 +1291,7 @@ model User {
   orders               Order[]              @relation("OrderStudent")
   creditedOrders       Order[]              @relation("OrderCreditedPartner")
   recordedOrders       Order[]              @relation("OrderRecordedBy")
+  recordedRefunds      Refund[]             @relation("RefundRecordedBy")
   subscriptions        Subscription[]       @relation("SubscriptionStudent")
   mentoredPlans        Subscription[]       @relation("SubscriptionMentor")
   shortlist            Shortlist[]
@@ -1585,8 +1586,8 @@ model OtpChallenge {
 }
 
 // ============================================================ payments (P2)
-// docs/04 §H. Refunds, invoices and gateway webhook events are added with
-// the steps that need them (Razorpay, GST receipts).
+// docs/04 §H. Refunds, invoices and gateway webhook events were added with
+// the steps that need them (Razorpay, refunds, receipts).
 
 /// Where an order has got to (PAY-01…04)
 enum OrderStatus {
@@ -1642,6 +1643,9 @@ model Order {
   creditedPartnerId String?     @map("credited_partner_id") @db.Uuid
   /// Who recorded an offline payment (an admin)
   recordedById      String?     @map("recorded_by_id") @db.Uuid
+  /// Paise refunded or being refunded (refunds not failed); never more than
+  /// the amount. Kept here so totals are one query (see refunds.ts).
+  refundedPaise     Int         @default(0) @map("refunded_paise")
   createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -1652,6 +1656,7 @@ model Order {
   recordedBy      User?         @relation("OrderRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
   payments        Payment[]
   subscription    Subscription?
+  refunds         Refund[]
 
   @@index([studentUserId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -1700,6 +1705,46 @@ model Subscription {
 
   @@index([studentUserId, startedAt(sort: Desc)])
   @@map("subscriptions")
+}
+
+enum RefundStatus {
+  /// Asked of the gateway; the money is on its way back
+  pending
+  processed
+  /// The gateway could not refund it; the amount counts as kept again
+  failed
+
+  @@map("refund_status")
+}
+
+/// Money given back to a student (ADM-03), all of it or part. An online
+/// payment is refunded through its gateway; an offline one is recorded by the
+/// admin who returned the money.
+model Refund {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  orderId         String       @map("order_id") @db.Uuid
+  amountPaise     Int          @map("amount_paise")
+  status          RefundStatus
+  /// "razorpay" or "practice" (through the gateway), or how an offline
+  /// refund was paid: "cash", "bank_transfer", "upi", "cheque"
+  method          String       @db.VarChar(20)
+  /// Razorpay's "rfnd_…" id
+  gatewayRefundId String?      @unique @map("gateway_refund_id")
+  reason          String
+  /// UTR, cheque number…, for an offline refund
+  reference       String?
+  failedReason    String?      @map("failed_reason")
+  /// The admin who made it; empty when it was made in the Razorpay dashboard
+  recordedById    String?      @map("recorded_by_id") @db.Uuid
+  processedAt     DateTime?    @map("processed_at") @db.Timestamptz(6)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  recordedBy User? @relation("RefundRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("refunds")
 }
 
 enum WebhookEventStatus {

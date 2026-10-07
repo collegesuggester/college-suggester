@@ -801,7 +801,11 @@
     "goToDashboard": "Go to my dashboard",
     "error_gatewayError": "We couldn't start the payment just now. Please try again in a minute.",
     "razorpayNote": "Secure payment by Razorpay: UPI, cards, net banking or wallets. We never see your card details.",
-    "razorpayCheckProblem": "We couldn't confirm your payment yet. If money was taken, it will show as paid within a few minutes. Please don't pay again; contact us if it doesn't."
+    "razorpayCheckProblem": "We couldn't confirm your payment yet. If money was taken, it will show as paid within a few minutes. Please don't pay again; contact us if it doesn't.",
+    "orderRefunded": "This order has been refunded.",
+    "refunded": "Refunded",
+    "refundDone": "{amount} refunded on {date}",
+    "refundPending": "{amount} is on its way back to you. Banks usually take 5 to 7 working days to show it."
   },
   "PaymentEmail": {
     "subject": "Payment received: {code}",
@@ -815,6 +819,15 @@
     "mentorAssigned": "Your mentor, {name}, will call you within one working day.",
     "mentorSoon": "We are assigning your mentor, who will call you within one working day.",
     "dashboard": "See your plan and payments any time: {url}",
+    "signOff": "Team College Suggester"
+  },
+  "RefundEmail": {
+    "subject": "Refund for order {code}",
+    "greeting": "Dear {name},",
+    "online": "We have refunded {amount} for your {plan} plan (order {code}). It goes back to the account, card or UPI ID you paid with. Banks usually take 5 to 7 working days to show it.",
+    "offline": "We have returned {amount} to you for your {plan} plan (order {code}).",
+    "planEnded": "Your plan has now ended. If you have any question, please contact us.",
+    "dashboard": "See your payments any time: {url}",
     "signOff": "Team College Suggester"
   },
   "EnquiryEmail": {

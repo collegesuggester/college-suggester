@@ -5,6 +5,7 @@ import { todayInIndia } from "@/lib/catalogue/university-schema";
 import { formatRupees } from "@/lib/catalogue/format";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notifications/email";
+import { SOLD_STATUSES } from "@/lib/payments/refund-rules";
 import { paiseToRupees } from "@/lib/payments/rules";
 
 import {
@@ -123,10 +124,10 @@ export async function runDailyDigest(now = new Date()): Promise<DigestResult> {
       }),
       db.order.aggregate({
         where: {
-          status: "paid",
+          status: { in: [...SOLD_STATUSES] },
           paidAt: { gte: yesterdayStart, lt: todayStart },
         },
-        _sum: { amountPaise: true },
+        _sum: { amountPaise: true, refundedPaise: true },
         _count: true,
       }),
       db.lead.count({ where: { archivedAt: null, assignedPartnerId: null } }),
@@ -134,7 +135,7 @@ export async function runDailyDigest(now = new Date()): Promise<DigestResult> {
         where: {
           archivedAt: null,
           assignedPartnerId: null,
-          orders: { some: { status: "paid" } },
+          orders: { some: { status: { in: [...SOLD_STATUSES] } } },
         },
       }),
     ]);
@@ -149,7 +150,9 @@ export async function runDailyDigest(now = new Date()): Promise<DigestResult> {
       leadsYesterday,
       paidYesterday: paid._count,
       collectedYesterday: formatRupees(
-        paiseToRupees(paid._sum.amountPaise ?? 0),
+        paiseToRupees(
+          (paid._sum.amountPaise ?? 0) - (paid._sum.refundedPaise ?? 0),
+        ),
       ),
       unassigned,
       paidWithoutMentor,

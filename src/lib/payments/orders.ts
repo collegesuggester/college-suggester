@@ -303,6 +303,8 @@ export type StudentOrder = {
   /** The last attempt was declined (and nothing has succeeded since). */
   lastAttemptFailed: boolean;
   mentor: { name: string; phone: string | null } | null;
+  /** Money given back or on its way, oldest first (failed ones left out). */
+  refunds: { amountPaise: number; done: boolean; at: Date }[];
 };
 
 /**
@@ -329,6 +331,16 @@ export async function getStudentOrder(
         orderBy: { createdAt: "desc" },
         take: 1,
         select: { status: true },
+      },
+      refunds: {
+        where: { status: { not: "failed" } },
+        orderBy: { createdAt: "asc" },
+        select: {
+          amountPaise: true,
+          status: true,
+          processedAt: true,
+          createdAt: true,
+        },
       },
       lead: {
         select: {
@@ -358,6 +370,11 @@ export async function getStudentOrder(
     plan: readPlanSnapshot(order.planSnapshot),
     lastAttemptFailed:
       order.status === "created" && order.payments[0]?.status === "failed",
+    refunds: order.refunds.map((refund) => ({
+      amountPaise: refund.amountPaise,
+      done: refund.status === "processed",
+      at: refund.processedAt ?? refund.createdAt,
+    })),
     mentor:
       partner && partner.status === "active"
         ? {

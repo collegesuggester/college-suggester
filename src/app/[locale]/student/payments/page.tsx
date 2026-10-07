@@ -18,6 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const STATUS_STYLES: Record<string, string> = {
   paid: "bg-green-100 text-green-800",
   created: "bg-amber-100 text-amber-800",
+  refunded: "bg-violet-100 text-violet-800",
+  partially_refunded: "bg-violet-100 text-violet-800",
 };
 
 /**

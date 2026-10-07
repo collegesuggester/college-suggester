@@ -140,7 +140,34 @@ export default async function StudentOrderPage({
     );
   }
 
-  if (order.status !== "paid") {
+  const refundLines = order.refunds.map((refund) => {
+    const amount = formatRupees(paiseToRupees(refund.amountPaise));
+    return refund.done
+      ? t("refundDone", { amount, date: dateFormat.format(refund.at) })
+      : t("refundPending", { amount });
+  });
+  const refundList = refundLines.length > 0 && (
+    <ul className="grid gap-1 text-sm text-gray-700">
+      {refundLines.map((line, index) => (
+        <li key={index}>{line}</li>
+      ))}
+    </ul>
+  );
+
+  if (order.status === "refunded") {
+    return (
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
+        <p className="text-sm font-medium text-gray-500">
+          {t("orderRef", { code: order.code })}
+        </p>
+        <h1 className="mt-1 text-2xl font-bold">{planName}</h1>
+        <p className="mt-4 font-semibold text-ink">{t("orderRefunded")}</p>
+        <div className="mt-2">{refundList}</div>
+      </section>
+    );
+  }
+
+  if (order.status !== "paid" && order.status !== "partially_refunded") {
     return (
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
         <p className="text-sm font-medium text-gray-500">
@@ -203,6 +230,14 @@ export default async function StudentOrderPage({
               </div>
             )}
           </dl>
+          {refundList && (
+            <div className="mt-4 border-t border-gray-100 pt-3">
+              <h3 className="text-sm font-semibold text-ink">
+                {t("refunded")}
+              </h3>
+              <div className="mt-1">{refundList}</div>
+            </div>
+          )}
         </section>
 
         <section

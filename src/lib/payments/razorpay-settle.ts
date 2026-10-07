@@ -5,13 +5,14 @@ import type { AuditActor } from "@/lib/audit/record";
 import { db } from "@/lib/db";
 
 import { markOrderPaid, type PaidResult, recordFailedPayment } from "./orders";
-import { notifyOrderPaid } from "./payment-notices";
+import { notifyOrderPaid, notifyRefund } from "./payment-notices";
 import {
   captureRazorpayPayment,
   type RazorpayKeys,
   type RazorpayPayment,
   webhookSignatureValid,
 } from "./razorpay";
+import { settleGatewayRefund } from "./refunds";
 
 /**
  * Settling a Razorpay payment (PAY-04). Two roads lead here and both are
@@ -96,8 +97,19 @@ type WebhookBody = {
         error_description?: string | null;
       };
     };
+    refund?: {
+      entity?: {
+        id?: string;
+        payment_id?: string;
+        amount?: number;
+        status?: string;
+        receipt?: string | null;
+      };
+    };
   };
 };
+
+const REFUND_EVENTS = ["refund.created", "refund.processed", "refund.failed"];
 
 export type WebhookOutcome =
   | { status: 200 | 400 | 401 | 503; message: string }
@@ -162,6 +174,10 @@ export async function handleRazorpayWebhook(input: {
         select: { id: true },
       });
 
+  if (REFUND_EVENTS.includes(eventType)) {
+    return handleRefundEvent(row.id, eventType, body);
+  }
+
   const entity = body.payload?.payment?.entity;
   const handled =
     eventType === "payment.captured" ||
@@ -217,6 +233,66 @@ export async function handleRazorpayWebhook(input: {
       data: { status: "failed", error: String(error).slice(0, 500) },
     });
     console.error("Razorpay webhook failed", eventId, error);
+    return { status: 500, message: "Will retry." };
+  }
+}
+
+/** refund.created / processed / failed: see settleGatewayRefund. */
+async function handleRefundEvent(
+  rowId: string,
+  eventType: string,
+  body: WebhookBody,
+): Promise<WebhookOutcome> {
+  const entity = body.payload?.refund?.entity;
+  if (
+    !entity?.id ||
+    !entity.payment_id ||
+    typeof entity.amount !== "number" ||
+    !entity.status
+  ) {
+    await db.webhookEvent.update({
+      where: { id: rowId },
+      data: { status: "ignored", processedAt: new Date() },
+    });
+    return { status: 200, message: "Ignored." };
+  }
+  try {
+    const result = await settleGatewayRefund({
+      refund: {
+        id: entity.id,
+        paymentId: entity.payment_id,
+        amount: entity.amount,
+        // The event names what happened, even if the entity lags behind.
+        status:
+          eventType === "refund.failed"
+            ? "failed"
+            : eventType === "refund.processed"
+              ? "processed"
+              : entity.status,
+        receipt: entity.receipt ?? null,
+      },
+      actor: RAZORPAY,
+    });
+    await db.webhookEvent.update({
+      where: { id: rowId },
+      data: {
+        status: result.outcome === "unknown" ? "ignored" : "processed",
+        processedAt: new Date(),
+      },
+    });
+    if (
+      result.refundId &&
+      (result.outcome === "recorded" || result.outcome === "failed")
+    ) {
+      await notifyRefund(result.refundId);
+    }
+    return { status: 200, message: result.outcome };
+  } catch (error) {
+    await db.webhookEvent.update({
+      where: { id: rowId },
+      data: { status: "failed", error: String(error).slice(0, 500) },
+    });
+    console.error("Razorpay refund webhook failed", eventType, error);
     return { status: 500, message: "Will retry." };
   }
 }

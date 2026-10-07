@@ -106,6 +106,7 @@ describe("the Excel export", () => {
     status: "paid",
     planName: "Standard",
     amountPaise: 500_000,
+    refundedPaise: 0,
     gateway: "razorpay",
     method: "netbanking",
     gatewayPaymentId: "pay_ABC",
@@ -129,13 +130,24 @@ describe("the Excel export", () => {
     expect(row[1]).toBe("2026-10-01 10:00");
     expect(row[3]).toBe("Paid");
     expect(row[5]).toBe(5000);
-    expect(row[6]).toBe("Razorpay");
-    expect(row[7]).toBe("Netbanking");
-    expect(row[11]).toBe("+91 98765 43210");
+    expect(row[6]).toBe("");
+    expect(row[7]).toBe("Razorpay");
+    expect(row[8]).toBe("Netbanking");
+    expect(row[12]).toBe("+91 98765 43210");
+  });
+
+  it("shows what was refunded", () => {
+    const row = paymentExportRow({
+      ...order,
+      status: "partially_refunded",
+      refundedPaise: 200_000,
+    });
+    expect(row[3]).toBe("Partly refunded");
+    expect(row[6]).toBe(2000);
   });
 
   it("never lets a student's text run as a formula", () => {
-    expect(paymentExportRow(order)[10]).toBe("'=HYPERLINK(evil)");
+    expect(paymentExportRow(order)[11]).toBe("'=HYPERLINK(evil)");
   });
 
   it("names the file by the day", () => {

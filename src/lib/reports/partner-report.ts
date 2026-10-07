@@ -2,6 +2,7 @@ import "server-only";
 
 import { todayInIndia } from "@/lib/catalogue/university-schema";
 import { db } from "@/lib/db";
+import { SOLD_STATUSES } from "@/lib/payments/refund-rules";
 
 import {
   buildPartnerReport,
@@ -48,11 +49,15 @@ export async function getPartnerReport(days: ReportPeriod): Promise<{
     }),
     db.order.findMany({
       where: {
-        status: "paid",
+        status: { in: [...SOLD_STATUSES] },
         paidAt: { gte: from },
         creditedPartnerId: { not: null },
       },
-      select: { creditedPartnerId: true, amountPaise: true },
+      select: {
+        creditedPartnerId: true,
+        amountPaise: true,
+        refundedPaise: true,
+      },
     }),
   ]);
 
@@ -83,7 +88,7 @@ export async function getPartnerReport(days: ReportPeriod): Promise<{
       })),
       sales: sales.map((s) => ({
         partnerId: s.creditedPartnerId!,
-        amountPaise: s.amountPaise,
+        amountPaise: s.amountPaise - s.refundedPaise,
       })),
       todayStart,
     }),

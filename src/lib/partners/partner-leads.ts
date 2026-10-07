@@ -5,6 +5,7 @@ import { cache } from "react";
 import { maskPhone } from "@/lib/contact";
 import { db } from "@/lib/db";
 import type { LeadStatus } from "@/lib/leads/lead-status";
+import { SOLD_STATUSES } from "@/lib/payments/refund-rules";
 import { readPlanSnapshot } from "@/lib/payments/rules";
 
 import { sortSheet } from "./sheet-order";
@@ -78,7 +79,7 @@ export const listPartnerLeads = cache(
         partnerSeenAt: true,
         phoneVerified: true,
         orders: {
-          where: { status: "paid" },
+          where: { status: { in: [...SOLD_STATUSES] } },
           orderBy: { paidAt: "desc" },
           take: 1,
           select: { planSnapshot: true, creditedPartnerId: true },

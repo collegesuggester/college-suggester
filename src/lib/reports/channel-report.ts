@@ -2,6 +2,7 @@ import "server-only";
 
 import { todayInIndia } from "@/lib/catalogue/university-schema";
 import { db } from "@/lib/db";
+import { SOLD_STATUSES } from "@/lib/payments/refund-rules";
 
 import { buildChannelReport, type ChannelReport } from "./channel-performance";
 import type { ReportPeriod } from "./partner-performance";
@@ -22,13 +23,18 @@ export async function getChannelReport(
         sourceChannel: true,
         campaign: true,
         utmCampaign: true,
-        orders: { where: { status: "paid" }, take: 1, select: { id: true } },
+        orders: {
+          where: { status: { in: [...SOLD_STATUSES] } },
+          take: 1,
+          select: { id: true },
+        },
       },
     }),
     db.order.findMany({
-      where: { status: "paid", paidAt: { gte: from } },
+      where: { status: { in: [...SOLD_STATUSES] }, paidAt: { gte: from } },
       select: {
         amountPaise: true,
+        refundedPaise: true,
         lead: {
           select: { sourceChannel: true, campaign: true, utmCampaign: true },
         },
@@ -47,7 +53,8 @@ export async function getChannelReport(
       payments.map((payment) => ({
         channel: payment.lead.sourceChannel,
         campaign: payment.lead.campaign ?? payment.lead.utmCampaign,
-        amountPaise: payment.amountPaise,
+        // What was kept: a partial refund comes off.
+        amountPaise: payment.amountPaise - payment.refundedPaise,
       })),
     ),
   };
