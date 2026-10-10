@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { comparePairSlug, isCanonicalPair, parseComparePair } from "./compare";
+import {
+  comparePairSlug,
+  compareSlug,
+  isCanonicalPair,
+  parseCompare,
+  parseComparePair,
+} from "./compare";
 
 describe("comparePairSlug", () => {
   it("puts the two colleges in alphabetical order", () => {
@@ -56,5 +62,38 @@ describe("isCanonicalPair", () => {
 
   it("rejects an address that isn't a pair at all", () => {
     expect(isCanonicalPair("kiit-bhubaneswar")).toBe(false);
+  });
+});
+
+describe("three colleges", () => {
+  it("gives one alphabetical address, whatever the order", () => {
+    expect(compareSlug(["soa", "kiit", "cv-raman"])).toBe(
+      "cv-raman-vs-kiit-vs-soa",
+    );
+    expect(compareSlug(["kiit", "soa", "cv-raman"])).toBe(
+      compareSlug(["cv-raman", "soa", "kiit"]),
+    );
+  });
+
+  it("skips an empty third choice", () => {
+    expect(compareSlug(["soa", "kiit", ""])).toBe("kiit-vs-soa");
+  });
+
+  it("refuses a college twice, one alone, or more than three", () => {
+    expect(compareSlug(["kiit", "soa", "kiit"])).toBeNull();
+    expect(compareSlug(["kiit", "", ""])).toBeNull();
+    expect(compareSlug(["a", "b", "c", "d"])).toBeNull();
+  });
+
+  it("reads them back out of the address", () => {
+    expect(parseCompare("cv-raman-vs-kiit-vs-soa")).toEqual([
+      "cv-raman",
+      "kiit",
+      "soa",
+    ]);
+    expect(parseCompare("a-vs-b-vs-c-vs-d")).toBeNull();
+    expect(parseCompare("a-vs-b-vs-a")).toBeNull();
+    expect(isCanonicalPair("cv-raman-vs-kiit-vs-soa")).toBe(true);
+    expect(isCanonicalPair("soa-vs-kiit-vs-cv-raman")).toBe(false);
   });
 });

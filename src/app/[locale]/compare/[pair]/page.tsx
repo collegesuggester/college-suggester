@@ -11,9 +11,9 @@ import { languageAlternates, localizedPath } from "@/i18n/alternates";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
-  comparePairSlug,
+  compareSlug,
   isCanonicalPair,
-  parseComparePair,
+  parseCompare,
 } from "@/lib/catalogue/compare";
 import {
   formatFeeRange,
@@ -25,15 +25,32 @@ import {
   type UniversityDetail,
 } from "@/lib/catalogue/universities";
 
-async function loadPair(pair: string, locale: string) {
-  const parsed = parseComparePair(pair);
-  if (!parsed) return null;
+/** The two or three colleges in the address, or null if any is unknown. */
+async function loadColleges(
+  pair: string,
+  locale: string,
+): Promise<UniversityDetail[] | null> {
+  const slugs = parseCompare(pair);
+  if (!slugs) return null;
+  const found = await Promise.all(
+    slugs.map((slug) => getUniversityBySlug(slug, locale)),
+  );
+  return found.every((college) => college !== null)
+    ? (found as UniversityDetail[])
+    : null;
+}
 
-  const [a, b] = await Promise.all([
-    getUniversityBySlug(parsed.a, locale),
-    getUniversityBySlug(parsed.b, locale),
-  ]);
-  return a && b ? { a, b } : null;
+type CompareWords = (
+  key: "pairTitle" | "trioTitle",
+  values: Record<string, string>,
+) => string;
+
+/** "A vs B", or "A vs B vs C". */
+function titleFor(t: CompareWords, colleges: UniversityDetail[]): string {
+  const [a, b, c] = colleges.map((college) => college.name);
+  return c
+    ? t("trioTitle", { a: a!, b: b!, c })
+    : t("pairTitle", { a: a!, b: b! });
 }
 
 export async function generateMetadata({
@@ -42,14 +59,14 @@ export async function generateMetadata({
   const { locale, pair } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
 
-  const loaded = await loadPair(pair, locale);
-  if (!loaded) return {};
+  const colleges = await loadColleges(pair, locale);
+  if (!colleges) return {};
 
   const t = await getTranslations({ locale, namespace: "Compare" });
   const path = `/compare/${pair}`;
 
   return {
-    title: t("pairTitle", { a: loaded.a.name, b: loaded.b.name }),
+    title: titleFor(t, colleges),
     description: t("metaDescription"),
     alternates: {
       canonical: localizedPath(locale, path),
@@ -58,7 +75,7 @@ export async function generateMetadata({
   };
 }
 
-function Row({ label, a, b }: { label: string; a: ReactNode; b: ReactNode }) {
+function Row({ label, cells }: { label: string; cells: ReactNode[] }) {
   return (
     <tr className="border-t border-gray-200">
       <th
@@ -67,14 +84,17 @@ function Row({ label, a, b }: { label: string; a: ReactNode; b: ReactNode }) {
       >
         {label}
       </th>
-      <td className="p-3 align-top">{a}</td>
-      <td className="p-3 align-top">{b}</td>
+      {cells.map((cell, index) => (
+        <td key={index} className="p-3 align-top">
+          {cell}
+        </td>
+      ))}
     </tr>
   );
 }
 
 /**
- * Two colleges side by side (CMP-02).
+ * Two or three colleges side by side (CMP-02).
  *
  * Neutral on purpose: no highlighting, no "winner" — the comparison shows what
  * is on file and leaves the judgement to the student and their counsellor. A
@@ -92,20 +112,22 @@ export default async function ComparePairPage({
 
   // "b-vs-a" is the same comparison as "a-vs-b": send it to the one address.
   if (!isCanonicalPair(pair)) {
-    const parsed = parseComparePair(pair);
-    const canonical = parsed && comparePairSlug(parsed.a, parsed.b);
+    const slugs = parseCompare(pair);
+    const canonical = slugs && compareSlug(slugs);
     if (canonical) redirect({ href: `/compare/${canonical}`, locale });
     notFound();
   }
 
-  const loaded = await loadPair(pair, locale);
-  if (!loaded) {
+  const colleges = await loadColleges(pair, locale);
+  if (!colleges) {
     notFound();
   }
 
   const t = await getTranslations("Compare");
   const tc = await getTranslations("Catalogue");
-  const { a, b } = loaded;
+  /** One row: the same fact for each college. */
+  const each = (fact: (university: UniversityDetail) => ReactNode) =>
+    colleges.map(fact);
 
   const unknown = (
     <span className="text-sm text-gray-500">{t("notListed")}</span>
@@ -127,15 +149,17 @@ export default async function ComparePairPage({
     <>
       <div className="container-page py-10">
         <h1 className="text-2xl font-bold sm:text-3xl">
-          {t("pairTitle", { a: a.name, b: b.name })}
+          {titleFor(t, colleges)}
         </h1>
 
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-start">
+          <table
+            className={`w-full border-collapse text-start ${colleges.length === 3 ? "min-w-[820px]" : "min-w-[640px]"}`}
+          >
             <thead>
               <tr>
                 <td className="w-40" />
-                {[a, b].map((university) => (
+                {colleges.map((university) => (
                   <th
                     key={university.slug}
                     scope="col"
@@ -154,63 +178,58 @@ export default async function ComparePairPage({
             <tbody>
               <Row
                 label={t("rows.location")}
-                a={orUnknown(a.location)}
-                b={orUnknown(b.location)}
+                cells={each((u) => orUnknown(u.location))}
               />
               <Row
                 label={t("rows.type")}
-                a={<Badge tone="blue">{tc(`universityType.${a.type}`)}</Badge>}
-                b={<Badge tone="blue">{tc(`universityType.${b.type}`)}</Badge>}
+                cells={each((u) => (
+                  <Badge tone="blue">{tc(`universityType.${u.type}`)}</Badge>
+                ))}
               />
               <Row
                 label={t("rows.fees")}
-                a={orUnknown(feeRange(a))}
-                b={orUnknown(feeRange(b))}
+                cells={each((u) => orUnknown(feeRange(u)))}
               />
               <Row
                 label={t("rows.ranking")}
-                a={orUnknown(
-                  a.nirfRank === null
-                    ? null
-                    : tc("nirfRank", { rank: a.nirfRank }),
-                )}
-                b={orUnknown(
-                  b.nirfRank === null
-                    ? null
-                    : tc("nirfRank", { rank: b.nirfRank }),
+                cells={each((u) =>
+                  orUnknown(
+                    u.nirfRank === null
+                      ? null
+                      : tc("nirfRank", { rank: u.nirfRank }),
+                  ),
                 )}
               />
               <Row
                 label={t("rows.placement")}
-                a={orUnknown(formatPercent(a.placementPercent))}
-                b={orUnknown(formatPercent(b.placementPercent))}
+                cells={each((u) =>
+                  orUnknown(formatPercent(u.placementPercent)),
+                )}
               />
               <Row
                 label={t("rows.averagePackage")}
-                a={orUnknown(formatPackage(a.averagePackageLpa))}
-                b={orUnknown(formatPackage(b.averagePackageLpa))}
+                cells={each((u) =>
+                  orUnknown(formatPackage(u.averagePackageLpa)),
+                )}
               />
               <Row
                 label={t("rows.courses")}
-                a={orUnknown(courseCount(a))}
-                b={orUnknown(courseCount(b))}
+                cells={each((u) => orUnknown(courseCount(u)))}
               />
               <Row
                 label={t("rows.hostel")}
-                a={orUnknown(a.hostel ? tc(`hostel.${a.hostel}`) : null)}
-                b={orUnknown(b.hostel ? tc(`hostel.${b.hostel}`) : null)}
+                cells={each((u) =>
+                  orUnknown(u.hostel ? tc(`hostel.${u.hostel}`) : null),
+                )}
               />
               <Row
                 label={t("rows.admission")}
-                a={orUnknown(
-                  a.admissionStatus
-                    ? tc(`admissionStatus.${a.admissionStatus}`)
-                    : null,
-                )}
-                b={orUnknown(
-                  b.admissionStatus
-                    ? tc(`admissionStatus.${b.admissionStatus}`)
-                    : null,
+                cells={each((u) =>
+                  orUnknown(
+                    u.admissionStatus
+                      ? tc(`admissionStatus.${u.admissionStatus}`)
+                      : null,
+                  ),
                 )}
               />
             </tbody>
@@ -218,7 +237,7 @@ export default async function ComparePairPage({
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {[a, b].map((university) => (
+          {colleges.map((university) => (
             <Link
               key={university.slug}
               href={`/universities/${university.slug}`}

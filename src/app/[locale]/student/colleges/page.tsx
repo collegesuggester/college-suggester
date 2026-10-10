@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * My Colleges (DASH-02): the universities the student saved, newest first,
- * as the same cards the university list shows. Two or more can be compared
+ * as the same cards the university list shows. Two or three can be compared
  * side by side; their mentor sees this list on the lead.
  */
 export default async function StudentCollegesPage({
@@ -27,7 +27,11 @@ export default async function StudentCollegesPage({
     getTranslations("Student"),
     user ? listShortlist(user.id, locale) : [],
   ]);
-  const [first, second] = colleges;
+  // Up to three side by side, newest saved first.
+  const toCompare = colleges.slice(0, 3);
+  const compareHref = `/compare?${toCompare
+    .map((college, index) => `${"abc"[index]}=${college.slug}`)
+    .join("&")}`;
 
   return (
     <div className="grid gap-6">
@@ -36,13 +40,15 @@ export default async function StudentCollegesPage({
           <h1 className="text-2xl font-bold">{t("collegesTitle")}</h1>
           <p className="mt-1 text-gray-600">{t("collegesIntro")}</p>
         </div>
-        {first && second && (
+        {toCompare.length >= 2 && (
           <Link
-            href={`/compare?a=${first.slug}&b=${second.slug}`}
+            href={compareHref}
             className={buttonVariants({ variant: "outline" })}
           >
             <Scale aria-hidden="true" className="size-4" />
-            {t("compareFirstTwo")}
+            {toCompare.length === 3
+              ? t("compareFirstThree")
+              : t("compareFirstTwo")}
           </Link>
         )}
       </div>

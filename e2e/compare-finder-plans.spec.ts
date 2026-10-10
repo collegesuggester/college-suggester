@@ -57,6 +57,41 @@ test.describe("Compare", () => {
     ).toBeVisible();
   });
 
+  test("compares three colleges, in one alphabetical address", async ({
+    page,
+  }) => {
+    const C = "test-medical-college-mysuru";
+    await page.goto("/compare");
+    await page.getByLabel("First college").selectOption(C);
+    await page.getByLabel("Second college").selectOption(B);
+    await page.getByLabel("Third college (optional)").selectOption(A);
+    await page.getByRole("button", { name: "Compare now" }).click();
+    await expect(page).toHaveURL(new RegExp(`/compare/${A}-vs-${B}-vs-${C}$`));
+
+    // A column for each, and a fact for each in every row.
+    await expect(page.getByRole("columnheader")).toHaveCount(3);
+    await expect(
+      page.getByRole("row", { name: /^Location/ }).getByRole("cell"),
+    ).toHaveCount(3);
+    await expect(
+      page.getByRole("heading", { level: 1, name: / vs .* vs / }),
+    ).toBeVisible();
+
+    // Any order of the three is the same page.
+    await page.goto(`/compare/${C}-vs-${A}-vs-${B}`);
+    await expect(page).toHaveURL(new RegExp(`/compare/${A}-vs-${B}-vs-${C}$`));
+  });
+
+  test("the same college twice is refused, not compared", async ({ page }) => {
+    await page.goto(`/compare?a=${A}&b=${B}&c=${A}`);
+    await expect(
+      page.getByText("Please choose two or three different colleges."),
+    ).toBeVisible();
+    expect((await page.goto(`/compare/${A}-vs-${B}-vs-${A}`))?.status()).toBe(
+      404,
+    );
+  });
+
   test("an unknown pair is a real 404", async ({ page }) => {
     const response = await page.goto("/compare/nothing-vs-nobody");
     expect(response?.status()).toBe(404);

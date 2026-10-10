@@ -329,13 +329,13 @@
   },
   "Compare": {
     "title": "Compare colleges",
-    "metaDescription": "Put two colleges side by side: location, fees, ranking, placements, courses, hostel and admission status.",
+    "metaDescription": "Put two or three colleges side by side: location, fees, ranking, placements, courses, hostel and admission status.",
     "pairTitle": "{a} vs {b}",
     "collegeA": "First college",
     "collegeB": "Second college",
     "choose": "Choose a college",
     "compareNow": "Compare now",
-    "pickTwo": "Please choose two different colleges.",
+    "pickTwo": "Please choose two or three different colleges.",
     "rows": {
       "location": "Location",
       "type": "Type",
@@ -349,8 +349,10 @@
     },
     "notListed": "Not listed",
     "stillConfused": "Still confused?",
-    "stillConfusedBody": "A counsellor can talk you through both colleges — courses, fees and what admission actually involves.",
-    "viewCollege": "View {name}"
+    "stillConfusedBody": "A counsellor can talk you through these colleges — courses, fees and what admission actually involves.",
+    "viewCollege": "View {name}",
+    "collegeC": "Third college (optional)",
+    "trioTitle": "{a} vs {b} vs {c}"
   },
   "Finder": {
     "title": "Find colleges for your percentage",
@@ -779,7 +781,8 @@
     "error_year": "Enter the year, like 2026.",
     "error_rank": "Enter your rank as a whole number.",
     "error_exam": "Name the exam (up to 60 letters) to add a rank.",
-    "error_choice": "Choose from the list."
+    "error_choice": "Choose from the list.",
+    "compareFirstThree": "Compare the first three"
   },
   "Checkout": {
     "title": "Get started with your plan",
