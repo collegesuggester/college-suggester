@@ -1657,6 +1657,7 @@ model Order {
   payments        Payment[]
   subscription    Subscription?
   refunds         Refund[]
+  invoice         Invoice?
 
   @@index([studentUserId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -1745,6 +1746,46 @@ model Refund {
 
   @@index([orderId, createdAt])
   @@map("refunds")
+}
+
+/// The document for a paid order (PAY-05): a payment receipt, or a tax
+/// invoice once the business's GSTIN is in Settings. Issued with the
+/// payment, numbered per financial year, and frozen: a later change in
+/// Settings never rewrites one already given out (see invoices.ts).
+model Invoice {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  orderId       String   @unique @map("order_id") @db.Uuid
+  /// "CS/2627/000045"
+  number        String   @unique @db.VarChar(16)
+  /// "2026-27"
+  financialYear String   @map("financial_year") @db.VarChar(7)
+  /// "receipt" or "tax_invoice"
+  kind          String   @db.VarChar(20)
+  issuedAt      DateTime @map("issued_at") @db.Timestamptz(6)
+  description   String
+  /// The business and the student as they were when it was issued
+  seller        Json
+  buyer         Json
+  amountPaise   Int      @map("amount_paise")
+  taxablePaise  Int      @map("taxable_paise")
+  cgstPaise     Int      @default(0) @map("cgst_paise")
+  sgstPaise     Int      @default(0) @map("sgst_paise")
+  /// Percent; 0 on a receipt
+  gstRate       Int      @default(0) @map("gst_rate")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("invoices")
+}
+
+/// The last number used in each financial year (invoices.ts takes the next
+/// one under a row lock, so numbers never repeat or skip back).
+model InvoiceCounter {
+  financialYear String @id @map("financial_year") @db.VarChar(7)
+  lastNumber    Int    @map("last_number")
+
+  @@map("invoice_counters")
 }
 
 enum WebhookEventStatus {

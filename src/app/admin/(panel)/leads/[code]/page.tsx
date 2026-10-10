@@ -336,6 +336,7 @@ export default async function AdminLeadPage({
                       ? paiseToInput(refundablePaise(order))
                       : null,
                   offline: order.gateway === "offline",
+                  hasReceipt: order.paidAt !== null,
                 }))}
               />
               {orders.length > 0 && (

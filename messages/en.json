@@ -805,7 +805,8 @@
     "orderRefunded": "This order has been refunded.",
     "refunded": "Refunded",
     "refundDone": "{amount} refunded on {date}",
-    "refundPending": "{amount} is on its way back to you. Banks usually take 5 to 7 working days to show it."
+    "refundPending": "{amount} is on its way back to you. Banks usually take 5 to 7 working days to show it.",
+    "downloadReceipt": "Download receipt (PDF)"
   },
   "PaymentEmail": {
     "subject": "Payment received: {code}",

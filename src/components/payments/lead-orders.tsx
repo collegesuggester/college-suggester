@@ -34,6 +34,8 @@ export type LeadOrderItem = {
   refundableRupees: string | null;
   /** Paid by hand, so a refund is recorded by hand too. */
   offline: boolean;
+  /** Money came in, so there is a receipt or invoice to download. */
+  hasReceipt: boolean;
 };
 
 const fieldClasses =
@@ -385,6 +387,14 @@ export function LeadOrders({
                 {order.creditedPartner &&
                   ` · sale credited to ${order.creditedPartner}`}
               </p>
+              {order.hasReceipt && (
+                <a
+                  href={`/api/orders/${order.code}/receipt`}
+                  className="mt-1 inline-block text-xs font-semibold text-primary-700 hover:underline"
+                >
+                  Receipt PDF
+                </a>
+              )}
               {order.refundLines.length > 0 && (
                 <ul
                   aria-label={`Refunds for ${order.code}`}

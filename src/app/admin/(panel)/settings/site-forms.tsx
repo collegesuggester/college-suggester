@@ -6,6 +6,7 @@ import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
   saveAdmissionYear,
+  saveBusiness,
   saveContact,
   saveStats,
   saveTracking,
@@ -295,6 +296,139 @@ export function TrackingForm({
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button type="submit" loading={pending}>
           Save tracking
+        </Button>
+        <Message state={state} />
+      </div>
+    </form>
+  );
+}
+
+export function BusinessForm({
+  defaults,
+}: {
+  defaults: {
+    legalName: string;
+    address: string;
+    state: string;
+    gstin: string;
+    sac: string;
+    gstRate: string;
+    invoicePrefix: string;
+  };
+}) {
+  const [state, formAction, pending] = useActionState<SettingsState, FormData>(
+    saveBusiness,
+    { status: "idle" },
+  );
+  const errors = errorsOf(state);
+
+  return (
+    <form
+      action={formAction}
+      onSubmit={keepValuesOnSubmit(formAction)}
+      noValidate
+      className="grid gap-4 sm:grid-cols-2"
+    >
+      <Field
+        name="legalName"
+        idPrefix="business"
+        label="Business name"
+        hint="As on the GST registration. Empty: “College Suggester”."
+        error={errors.legalName}
+        defaultValue={defaults.legalName}
+        input={text}
+      />
+      <Field
+        name="gstin"
+        idPrefix="business"
+        label="GSTIN"
+        hint="Leave empty if not registered: students then get a payment receipt."
+        error={errors.gstin}
+        defaultValue={defaults.gstin}
+        input={(props) => (
+          <input
+            type="text"
+            maxLength={15}
+            autoCapitalize="characters"
+            className={inputClasses}
+            {...props}
+          />
+        )}
+      />
+      <div className="sm:col-span-2">
+        <Field
+          name="address"
+          idPrefix="business"
+          label="Business address"
+          hint="Empty: the address under Contact details."
+          error={errors.address}
+          defaultValue={defaults.address}
+          input={text}
+        />
+      </div>
+      <Field
+        name="state"
+        idPrefix="business"
+        label="State"
+        hint="Where the business is registered, e.g. Odisha."
+        error={errors.state}
+        defaultValue={defaults.state}
+        input={text}
+      />
+      <Field
+        name="sac"
+        idPrefix="business"
+        label="SAC code"
+        hint="6 digits, for the service you sell. Ask your CA."
+        error={errors.sac}
+        defaultValue={defaults.sac}
+        input={(props) => (
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            className={inputClasses}
+            {...props}
+          />
+        )}
+      />
+      <Field
+        name="gstRate"
+        idPrefix="business"
+        label="GST rate (%)"
+        hint="Plan prices include it. Usually 18."
+        error={errors.gstRate}
+        defaultValue={defaults.gstRate}
+        input={(props) => (
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={2}
+            className={inputClasses}
+            {...props}
+          />
+        )}
+      />
+      <Field
+        name="invoicePrefix"
+        idPrefix="business"
+        label="Number prefix"
+        hint="Up to 4 letters: CS gives CS/2627/000001."
+        error={errors.invoicePrefix}
+        defaultValue={defaults.invoicePrefix}
+        input={(props) => (
+          <input
+            type="text"
+            maxLength={4}
+            autoCapitalize="characters"
+            className={inputClasses}
+            {...props}
+          />
+        )}
+      />
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <Button type="submit" loading={pending}>
+          Save business details
         </Button>
         <Message state={state} />
       </div>

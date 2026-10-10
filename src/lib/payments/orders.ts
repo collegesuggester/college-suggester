@@ -6,6 +6,7 @@ import { recordAudit } from "@/lib/audit/record";
 import { db } from "@/lib/db";
 
 import type { PaymentGateway } from "./gateway";
+import { issueInvoice } from "./invoices";
 import {
   leadStatusAfterPayment,
   paiseToRupees,
@@ -118,8 +119,8 @@ export type PaidResult =
 
 /**
  * Records a successful payment: the payment, the order as paid, the
- * student's subscription, the lead moved to "Paid" with a line in its
- * history, and the activity log — all or nothing.
+ * student's subscription, its receipt or invoice, the lead moved to "Paid"
+ * with a line in its history, and the activity log — all or nothing.
  */
 export async function markOrderPaid(input: {
   orderId: string;
@@ -128,6 +129,8 @@ export async function markOrderPaid(input: {
   amountPaise: number;
   raw?: Prisma.InputJsonValue;
   actor: AuditActor;
+  /** When the money really came in (an offline payment typed in later). */
+  paidAt?: Date;
 }): Promise<PaidResult> {
   return db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
@@ -170,7 +173,7 @@ export async function markOrderPaid(input: {
     }
 
     // Only one request can move the order from "created" to "paid".
-    const now = new Date();
+    const now = input.paidAt ?? new Date();
     const claimed = await tx.order.updateMany({
       where: { id: order.id, status: "created" },
       data: { status: "paid", paidAt: now },
@@ -200,6 +203,8 @@ export async function markOrderPaid(input: {
         startedAt: now,
       },
     });
+
+    await issueInvoice(tx, order.id);
 
     const plan = readPlanSnapshot(order.planSnapshot);
     const planName = plan?.name ?? "a plan";

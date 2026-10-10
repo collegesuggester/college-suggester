@@ -1,7 +1,7 @@
 /**
- * The words of the two "payment received" emails (PAY-05, interim: a GST
- * invoice follows once the client's business details are in). Pure, so the
- * wording is unit-tested; payment-notices.ts sends them.
+ * The words of the payment and refund emails (PAY-05; the PDF receipt or
+ * GST invoice is downloaded from the order page). Pure, so the wording is
+ * unit-tested; payment-notices.ts sends them.
  */
 import { formatRupees } from "@/lib/catalogue/format";
 

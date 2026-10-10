@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BadgeCheck,
   CircleAlert,
+  Download,
   MessageCircle,
   Phone,
   PartyPopper,
@@ -154,6 +155,17 @@ export default async function StudentOrderPage({
     </ul>
   );
 
+  // A plain link: the PDF comes from an API route, never a page.
+  const receipt = (
+    <a
+      href={`/api/orders/${order.code}/receipt`}
+      className={buttonVariants({ variant: "outline", size: "sm" })}
+    >
+      <Download aria-hidden="true" className="size-4" />
+      {t("downloadReceipt")}
+    </a>
+  );
+
   if (order.status === "refunded") {
     return (
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
@@ -163,6 +175,7 @@ export default async function StudentOrderPage({
         <h1 className="mt-1 text-2xl font-bold">{planName}</h1>
         <p className="mt-4 font-semibold text-ink">{t("orderRefunded")}</p>
         <div className="mt-2">{refundList}</div>
+        <div className="mt-5">{receipt}</div>
       </section>
     );
   }
@@ -238,6 +251,7 @@ export default async function StudentOrderPage({
               <div className="mt-1">{refundList}</div>
             </div>
           )}
+          <div className="mt-5">{receipt}</div>
         </section>
 
         <section

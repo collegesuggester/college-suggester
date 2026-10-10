@@ -7,6 +7,7 @@ import { getSignedInUser } from "@/lib/auth/session";
 import { formatPhone } from "@/lib/contact";
 import {
   getAdmissionYear,
+  getBusinessDetails,
   getContactDetails,
   getHomepageStatRows,
   getTracking,
@@ -16,6 +17,7 @@ import { db } from "@/lib/db";
 import { JeeSettingForm } from "./jee-form";
 import {
   AdmissionYearForm,
+  BusinessForm,
   ContactForm,
   StatsForm,
   TrackingForm,
@@ -70,7 +72,7 @@ export default async function SettingsPage() {
   }
   const canSite = can(user.role, "settings.write");
 
-  const [jee, contact, year, stats, tracking] = await Promise.all([
+  const [jee, contact, year, stats, tracking, business] = await Promise.all([
     db.siteSetting.findUnique({
       where: { key: "jee_main_candidates" },
       select: { value: true },
@@ -79,6 +81,7 @@ export default async function SettingsPage() {
     canSite ? getAdmissionYear() : null,
     canSite ? getHomepageStatRows() : [],
     canSite ? getTracking() : null,
+    canSite ? getBusinessDetails() : null,
   ]);
 
   return (
@@ -140,6 +143,21 @@ export default async function SettingsPage() {
               pixelId: tracking.pixelId ?? "",
               adsId: tracking.adsId ?? "",
               adsLabel: tracking.adsLabel ?? "",
+            }}
+          />
+        </Section>
+      )}
+
+      {business && (
+        <Section
+          id="business-heading"
+          title="Business details for receipts"
+          intro="Printed on every payment's PDF. Without a GSTIN, students get a payment receipt; with one, a tax invoice with GST taken out of the price. A document already given out never changes: your CA should check these before the first payment."
+        >
+          <BusinessForm
+            defaults={{
+              ...business,
+              gstRate: String(business.gstRate),
             }}
           />
         </Section>

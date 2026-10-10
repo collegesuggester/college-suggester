@@ -8,6 +8,7 @@ import { changedFields, describeFields } from "@/lib/audit/changes";
 import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { parseBusinessForm } from "@/lib/payments/invoice-rules";
 
 import {
   parseAdmissionYearForm,
@@ -50,6 +51,7 @@ const SECTION: Record<string, string> = {
   admission_year: "Admission year",
   homepage_stats: "Homepage numbers",
   tracking: "Tracking IDs",
+  business: "Business details for receipts",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,4 +145,21 @@ export async function saveTracking(
     return { status: "error", message: FIX, errors: parsed.errors };
   await store("tracking", parsed.values);
   return { status: "saved", message: "Saved. Tracking is live on the site." };
+}
+
+export async function saveBusiness(
+  _previous: SettingsState,
+  formData: FormData,
+): Promise<SettingsState> {
+  if (!(await allowed())) return NOT_ALLOWED;
+  const parsed = parseBusinessForm(fields(formData));
+  if (!parsed.ok)
+    return { status: "error", message: FIX, errors: parsed.errors };
+  await store("business", parsed.values);
+  return {
+    status: "saved",
+    message: parsed.values.gstin
+      ? "Saved. Payments from now on get a tax invoice."
+      : "Saved. Payments get a payment receipt until a GSTIN is added.",
+  };
 }

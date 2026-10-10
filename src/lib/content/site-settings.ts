@@ -5,6 +5,7 @@ import { cache } from "react";
 import { readStats, readTracking } from "./settings-forms";
 import { parseCandidateCount } from "@/lib/catalogue/cutoffs";
 import { db } from "@/lib/db";
+import { readBusiness } from "@/lib/payments/invoice-rules";
 
 import {
   type ContactDetails,
@@ -72,6 +73,11 @@ export const getTracking = cache(async () => {
 /** The homepage numbers (all rows, shown or not: the admin edits them). */
 export const getHomepageStatRows = cache(async () => {
   return readStats(await readSetting("homepage_stats"));
+});
+
+/** The business named on receipts and invoices (empty until filled in). */
+export const getBusinessDetails = cache(async () => {
+  return readBusiness(await readSetting("business"));
 });
 
 /** The homepage numbers the client has ticked to show. */

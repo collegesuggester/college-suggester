@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
     "/admin/universities/import/template": [
       "./docs/templates/College_Suggester_University_Data_Template.xlsx",
     ],
+    // The fonts drawn into PDF receipts and invoices.
+    // (Brackets escaped: keys are globs matched against the route.)
+    "/api/orders/\\[code\\]/receipt": ["./assets/fonts/*.ttf"],
   },
   experimental: {
     serverActions: {

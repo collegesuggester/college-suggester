@@ -313,3 +313,94 @@ test.describe("Refunds", () => {
     ).toContainText("Refunded");
   });
 });
+
+test.describe("Receipts", () => {
+  test("the student downloads the receipt; nobody else can", async ({
+    page,
+    playwright,
+  }) => {
+    test.setTimeout(90_000);
+    const code = await buyStandard(page, uniqueMobile(), "Receipt Student");
+    const link = page.getByRole("link", { name: "Download receipt (PDF)" });
+    await expect(link).toBeVisible();
+    const href = (await link.getAttribute("href"))!;
+    expect(href).toBe(`/api/orders/${code}/receipt`);
+
+    const response = await page.request.get(href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("application/pdf");
+    // A tax invoice while another test has a GSTIN set, a receipt otherwise.
+    expect(response.headers()["content-disposition"]).toMatch(
+      new RegExp(`attachment; filename="(receipt|invoice)-${code}\.pdf"`),
+    );
+    expect(response.headers()["cache-control"]).toBe("private, no-store");
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+    const signedOut = await playwright.request.newContext({
+      baseURL: test.info().project.use.baseURL,
+    });
+    expect((await signedOut.get(href)).status()).toBe(404);
+    await signedOut.dispose();
+  });
+
+  test("the admin enters the business details for tax invoices", async ({
+    page,
+  }) => {
+    // One shared setting: the phone and desktop runs would edit it at once.
+    test.skip(
+      test.info().project.name !== "desktop-chrome",
+      "Edits a site-wide setting; runs once.",
+    );
+    await signInStaff(page, ADMIN);
+    await page.goto("/admin/settings");
+    const business = page.getByRole("region", {
+      name: "Business details for receipts",
+    });
+    // Start empty, whatever an earlier run left.
+    for (const label of [
+      "Business name",
+      "Business address",
+      "State",
+      "SAC code",
+    ]) {
+      await business.getByLabel(label).fill("");
+    }
+    await business.getByLabel("GSTIN").fill("12345");
+    await business
+      .getByRole("button", { name: "Save business details" })
+      .click();
+    await expect(business.getByText(/A GSTIN is 15 characters/)).toBeVisible();
+    // With a GSTIN, a tax invoice needs the rest too.
+    await business.getByLabel("GSTIN").fill("21ABCDE1234F1Z5");
+    await business
+      .getByRole("button", { name: "Save business details" })
+      .click();
+    await expect(
+      business.getByText("Needed with a GSTIN.").first(),
+    ).toBeVisible();
+
+    await business
+      .getByLabel("Business name")
+      .fill("Suggester Education Pvt Ltd");
+    await business
+      .getByLabel("Business address")
+      .fill("Saheed Nagar, Bhubaneswar");
+    await business.getByLabel("State").fill("Odisha");
+    await business.getByLabel("SAC code").fill("999293");
+    await business
+      .getByRole("button", { name: "Save business details" })
+      .click();
+    await expect(
+      business.getByText("Saved. Payments from now on get a tax invoice."),
+    ).toBeVisible();
+
+    // Back to receipts, so the other tests see what they expect.
+    await business.getByLabel("GSTIN").fill("");
+    await business
+      .getByRole("button", { name: "Save business details" })
+      .click();
+    await expect(
+      business.getByText(/Saved\. Payments get a payment receipt/),
+    ).toBeVisible();
+  });
+});

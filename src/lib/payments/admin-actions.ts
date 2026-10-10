@@ -168,17 +168,10 @@ export async function recordOfflinePayment(
       recordedBy: user.name,
     },
     actor: { id: user.id, name: user.name, role: user.role },
+    // The day it was really paid, not the day it was typed in.
+    paidAt: values.paidAt,
   });
   if (result.status !== "paid") return { status: "error", reason: "notFound" };
-  // The day it was really paid, not the day it was typed in.
-  await db.order.update({
-    where: { id: order.id },
-    data: { paidAt: values.paidAt },
-  });
-  await db.subscription.updateMany({
-    where: { orderId: order.id },
-    data: { startedAt: values.paidAt },
-  });
   await db.leadActivity.create({
     data: {
       leadId: lead.id,
