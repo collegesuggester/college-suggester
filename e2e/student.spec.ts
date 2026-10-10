@@ -204,3 +204,79 @@ test.describe("Student dashboard", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Academic details", () => {
+  test("the student adds their marks and the admin sees them", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const phone = uniqueMobile();
+    const code = await createLead(page, phone, "Marks Student");
+    await signInAsStudent(page, phone);
+    await page.goto("/student/profile");
+
+    const academics = page.getByRole("region", { name: "Academic details" });
+    // A rank without its exam is refused, and what was typed stays.
+    await academics.getByLabel("Class 10 percentage").fill("82.5");
+    await academics.getByLabel("Your rank in that exam").fill("45,210");
+    await academics
+      .getByRole("button", { name: "Save academic details" })
+      .click();
+    await expect(
+      academics.getByText("Name the exam (up to 60 letters) to add a rank."),
+    ).toBeVisible();
+    await expect(academics.getByLabel("Class 10 percentage")).toHaveValue(
+      "82.5",
+    );
+
+    await academics
+      .getByLabel("Where you are now")
+      .selectOption({ label: "Class 12 passed" });
+    await academics.getByLabel("Class 12 percentage").fill("78");
+    await academics
+      .getByLabel("Class 12 stream")
+      .selectOption({ label: "Science (PCM)" });
+    await academics.getByLabel("Board").selectOption({ label: "CBSE" });
+    await academics.getByLabel("Year of passing class 12").fill("2026");
+    await academics.getByLabel("Entrance exam").fill("JEE Main");
+    await academics
+      .getByRole("button", { name: "Save academic details" })
+      .click();
+    await expect(academics.getByRole("status")).toHaveText("Saved.");
+
+    // Still there after a reload.
+    await page.reload();
+    await expect(
+      page
+        .getByRole("region", { name: "Academic details" })
+        .getByLabel("Your rank in that exam"),
+    ).toHaveValue("45210");
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login\/student$/);
+    await page.goto("/admin/login");
+    await page.getByLabel("Email").fill(ADMIN.email);
+    await page.getByLabel("Password", { exact: true }).fill(ADMIN.password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).not.toHaveURL(/\/login$/);
+    await page.goto(`/admin/leads/${code}`);
+    await expect(page.getByText("82.5%")).toBeVisible();
+    await expect(page.getByText("Science (PCM)")).toBeVisible();
+    await expect(page.getByText("JEE Main · rank 45,210")).toBeVisible();
+    await expect(
+      page.getByText(/The student updated their academic details/),
+    ).toBeVisible();
+  });
+
+  test("a student with no enquiry is asked to send one first", async ({
+    page,
+  }) => {
+    await signInAsStudent(page, uniqueMobile());
+    await page.goto("/student/profile");
+    await expect(
+      page
+        .getByRole("region", { name: "Academic details" })
+        .getByText(/Ask for free counselling first/),
+    ).toBeVisible();
+  });
+});

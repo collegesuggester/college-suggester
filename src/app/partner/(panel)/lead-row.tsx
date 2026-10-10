@@ -49,6 +49,8 @@ type Row = {
   course: string | null;
   city: string | null;
   percentage: number | null;
+  /** Marks and exams the student added, in one line; "" when none. */
+  academics: string;
   followUp: string;
   followUpLabel: string | null;
   overdue: boolean;
@@ -135,6 +137,12 @@ export function LeadRow({ row }: { row: Row }) {
           .filter(Boolean)
           .join(" · ") || "No course or city given"}
       </p>
+      {row.academics && (
+        <p className="mt-1 text-sm text-gray-700">
+          <span className="font-medium">Marks: </span>
+          {row.academics}
+        </p>
+      )}
 
       {row.followUpLabel && (
         <p

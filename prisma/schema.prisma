@@ -1130,6 +1130,17 @@ model Lead {
   preferredCityText   String?       @map("preferred_city_text")
   percentage          Decimal?      @db.Decimal(5, 2)
   entranceExam        String?       @map("entrance_exam")
+  /// Academic details the student adds in My profile (DASH-02); see
+  /// lib/students/academics.ts for the allowed values.
+  class10Percentage   Decimal?      @map("class10_percentage") @db.Decimal(5, 2)
+  /// pcm, pcb, pcmb, commerce, arts, other
+  class12Stream       String?       @map("class12_stream") @db.VarChar(20)
+  /// cbse, icse, state, other
+  class12Board        String?       @map("class12_board") @db.VarChar(20)
+  /// The year class 12 was (or will be) passed
+  passingYear         Int?          @map("passing_year") @db.SmallInt
+  /// All-India rank in the entrance exam named above
+  entranceRank        Int?          @map("entrance_rank")
   budgetMin           Int?          @map("budget_min")
   budgetMax           Int?          @map("budget_max")
   status              LeadStatus    @default(new)

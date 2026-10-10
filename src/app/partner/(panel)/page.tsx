@@ -154,6 +154,7 @@ export default async function PartnerLeadSheetPage() {
                     course: row.course,
                     city: row.city,
                     percentage: row.percentage,
+                    academics: row.academics,
                     followUp,
                     followUpLabel: row.nextFollowUpAt
                       ? dateOnly.format(row.nextFollowUpAt)

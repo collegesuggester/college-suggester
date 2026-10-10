@@ -31,6 +31,7 @@ import {
   refundLine,
 } from "@/lib/payments/refund-rules";
 import { shortlistNamesForLeads } from "@/lib/students/shortlist";
+import { boardLabel, streamLabel } from "@/lib/students/academics";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { listDocumentsForLeads } from "@/lib/documents/documents";
 import {
@@ -214,11 +215,23 @@ export default async function AdminLeadPage({
               <Fact label="Course">{lead.course}</Fact>
               <Fact label="City">{lead.city}</Fact>
               <Fact label="State">{lead.state}</Fact>
+              <Fact label="Class 10 %">
+                {lead.class10Percentage === null
+                  ? null
+                  : `${lead.class10Percentage}%`}
+              </Fact>
               <Fact label="Class 12 %">
                 {lead.percentage === null ? null : `${lead.percentage}%`}
               </Fact>
+              <Fact label="Stream">{streamLabel(lead.class12Stream)}</Fact>
+              <Fact label="Board">{boardLabel(lead.class12Board)}</Fact>
+              <Fact label="Passing class 12">{lead.passingYear}</Fact>
               <Fact label="Budget">{budget}</Fact>
-              <Fact label="Entrance exam">{lead.entranceExam}</Fact>
+              <Fact label="Entrance exam">
+                {lead.entranceExam}
+                {lead.entranceRank !== null &&
+                  ` · rank ${lead.entranceRank.toLocaleString("en-IN")}`}
+              </Fact>
               <Fact label="Class / qualification">
                 {lead.classQualification?.replace(/-/g, " ")}
               </Fact>

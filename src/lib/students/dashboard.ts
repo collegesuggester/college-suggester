@@ -5,6 +5,8 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import type { LeadStatus } from "@/lib/leads/lead-status";
 
+import { type Academics, readAcademics } from "./academics";
+
 /**
  * What a signed-in student sees about themselves (DASH-02, DASH-03): their
  * details, their enquiry's progress and, once one is assigned, their mentor
@@ -19,6 +21,8 @@ export type StudentHome = {
   verified: boolean;
   enquiry: { code: string; status: LeadStatus } | null;
   mentor: { name: string; phone: string | null } | null;
+  /** From their enquiry; null until they have sent one. */
+  academics: Academics | null;
 };
 
 export const getStudentHome = cache(
@@ -36,6 +40,14 @@ export const getStudentHome = cache(
             code: true,
             status: true,
             archivedAt: true,
+            classQualification: true,
+            class10Percentage: true,
+            percentage: true,
+            class12Stream: true,
+            class12Board: true,
+            passingYear: true,
+            entranceExam: true,
+            entranceRank: true,
             assignedPartner: {
               select: {
                 name: true,
@@ -69,6 +81,7 @@ export const getStudentHome = cache(
               phone: partner.partnerApplication?.phone ?? null,
             }
           : null,
+      academics: lead && !lead.archivedAt ? readAcademics(lead) : null,
     };
   },
 );

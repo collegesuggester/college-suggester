@@ -224,6 +224,12 @@ export type LeadDetail = LeadRow & {
   budgetMin: number | null;
   budgetMax: number | null;
   entranceExam: string | null;
+  /** What the student added in My profile (lib/students/academics.ts). */
+  class10Percentage: number | null;
+  class12Stream: string | null;
+  class12Board: string | null;
+  passingYear: number | null;
+  entranceRank: number | null;
   locale: string;
   origin: string;
   firstSourcePage: string | null;
@@ -278,6 +284,11 @@ export const getLeadForAdmin = cache(
         budgetMin: true,
         budgetMax: true,
         entranceExam: true,
+        class10Percentage: true,
+        class12Stream: true,
+        class12Board: true,
+        passingYear: true,
+        entranceRank: true,
         locale: true,
         firstSourcePage: true,
         campaign: true,
@@ -359,6 +370,12 @@ export const getLeadForAdmin = cache(
       budgetMin: lead.budgetMin,
       budgetMax: lead.budgetMax,
       entranceExam: lead.entranceExam,
+      class10Percentage:
+        lead.class10Percentage === null ? null : Number(lead.class10Percentage),
+      class12Stream: lead.class12Stream,
+      class12Board: lead.class12Board,
+      passingYear: lead.passingYear,
+      entranceRank: lead.entranceRank,
       locale: lead.locale,
       enquiryCount: lead.enquiryCount,
       createdAt: lead.createdAt,

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import type { LeadStatus } from "@/lib/leads/lead-status";
 import { SOLD_STATUSES } from "@/lib/payments/refund-rules";
 import { readPlanSnapshot } from "@/lib/payments/rules";
+import { academicsLine, readAcademics } from "@/lib/students/academics";
 
 import { sortSheet } from "./sheet-order";
 
@@ -45,6 +46,8 @@ export type SheetRow = {
   course: string | null;
   city: string | null;
   percentage: number | null;
+  /** "10th 82% · 12th 78% · Science (PCM), CBSE, 2026 · JEE Main rank …" */
+  academics: string;
   nextFollowUpAt: Date | null;
   lastRemark: string | null;
   enquiryCount: number;
@@ -93,6 +96,13 @@ export const listPartnerLeads = cache(
         },
         preferredCityText: true,
         percentage: true,
+        classQualification: true,
+        entranceExam: true,
+        class10Percentage: true,
+        class12Stream: true,
+        class12Board: true,
+        passingYear: true,
+        entranceRank: true,
         nextFollowUpAt: true,
         lastRemark: true,
         enquiryCount: true,
@@ -121,6 +131,7 @@ export const listPartnerLeads = cache(
           lead.preferredCourseText,
         city: lead.preferredCityText,
         percentage: lead.percentage === null ? null : Number(lead.percentage),
+        academics: academicsLine(readAcademics(lead)),
         nextFollowUpAt: lead.nextFollowUpAt,
         lastRemark: lead.lastRemark,
         enquiryCount: lead.enquiryCount,
