@@ -16,7 +16,10 @@ const tab = (active: boolean) =>
     ? "rounded-md bg-primary-700 px-3 py-2 font-semibold text-white"
     : "rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 hover:bg-gray-50";
 
-/** Which report, and over how long; the period carries across reports. */
+/**
+ * Which report, and over how long; the period carries across reports. The
+ * download is the report on the screen, for the same period.
+ */
 export function ReportsNav({
   current,
   days,
@@ -38,18 +41,27 @@ export function ReportsNav({
           </Link>
         ))}
       </nav>
-      <nav aria-label="Period" className="flex gap-2">
-        {REPORT_PERIODS.map((period) => (
-          <Link
-            key={period}
-            href={`${current}?days=${period}` as Route}
-            aria-current={period === days ? "page" : undefined}
-            className={tab(period === days)}
-          >
-            Last {period} days
-          </Link>
-        ))}
-      </nav>
+      <div className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Period" className="flex gap-2">
+          {REPORT_PERIODS.map((period) => (
+            <Link
+              key={period}
+              href={`${current}?days=${period}` as Route}
+              aria-current={period === days ? "page" : undefined}
+              className={tab(period === days)}
+            >
+              Last {period} days
+            </Link>
+          ))}
+        </nav>
+        {/* A file, not a page: a plain link. */}
+        <a
+          href={`${current}/export?days=${days}`}
+          className="rounded-md border border-gray-300 bg-white px-3 py-2 font-semibold text-ink hover:bg-gray-50"
+        >
+          Download Excel
+        </a>
+      </div>
     </div>
   );
 }

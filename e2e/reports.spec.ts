@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import readXlsxFile from "read-excel-file/node";
 
 /**
  * Partner performance report and the morning reminders' address (Phase 3).
@@ -111,4 +112,46 @@ test("the channel report shows where leads came from", async ({ page }) => {
       .getByRole("table", { name: "Campaigns, last 7 days" })
       .getByRole("rowheader", { name: "E2E Reels" }),
   ).toBeVisible();
+});
+
+test("both reports download as Excel, for the period on screen", async ({
+  page,
+  playwright,
+}) => {
+  await signIn(page, ADMIN);
+  await page.goto("/admin/reports/partners?days=7");
+  const partnersHref = await page
+    .getByRole("link", { name: "Download Excel" })
+    .getAttribute("href");
+  expect(partnersHref).toBe("/admin/reports/partners/export?days=7");
+  const partners = await page.request.get(partnersHref!);
+  expect(partners.status()).toBe(200);
+  expect(partners.headers()["content-disposition"]).toMatch(
+    /attachment; filename="partner-report-7-days-\d{4}-\d{2}-\d{2}\.xlsx"/,
+  );
+  expect(partners.headers()["cache-control"]).toBe("no-store");
+  const partnerSheet = (await readXlsxFile(await partners.body()))[0]!;
+  expect(partnerSheet.sheet).toBe("Partners");
+  expect(partnerSheet.data[0]).toContain("Sales (Rs)");
+  expect(partnerSheet.data.some((row) => row[0] === "Test Partner")).toBe(true);
+
+  await page.goto("/admin/reports/channels?days=30");
+  const channels = await page.request.get(
+    (await page
+      .getByRole("link", { name: "Download Excel" })
+      .getAttribute("href"))!,
+  );
+  expect(channels.status()).toBe(200);
+  const sheets = await readXlsxFile(await channels.body());
+  expect(sheets.map((s) => s.sheet)).toEqual(["Channels", "Campaigns"]);
+  expect(sheets[0]!.data.at(-1)?.[0]).toBe("All channels");
+
+  // Signed out, or a content editor: no file.
+  const signedOut = await playwright.request.newContext({
+    baseURL: test.info().project.use.baseURL,
+  });
+  expect(
+    (await signedOut.get("/admin/reports/partners/export?days=30")).status(),
+  ).toBe(403);
+  await signedOut.dispose();
 });
