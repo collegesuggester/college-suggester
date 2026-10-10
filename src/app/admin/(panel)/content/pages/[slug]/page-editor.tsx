@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 
+import { RichTextEditor } from "@/components/blog/rich-text-editor";
 import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,8 +33,9 @@ function Message({ state }: { state: PageState }) {
 
 /**
  * The page's words and its Google title and description, then Publish / Hide.
- * The text is simple HTML: headings (h2, h3), paragraphs (p), lists (ul, ol,
- * li), bold, italic and links. Anything else is removed when it is saved.
+ * The words are written in the same writing editor as blog articles
+ * (headings, bold, italic, lists, quotes, links), so nobody types HTML; it
+ * is cleaned again on the server when saved.
  */
 export function PageEditor({
   slug,
@@ -58,6 +60,7 @@ export function PageEditor({
     FormData
   >(setPageVisibility, { status: "idle" });
   const errors = state.status === "error" ? (state.errors ?? {}) : {};
+  const formId = useId();
 
   return (
     <div className="grid gap-6">
@@ -78,21 +81,23 @@ export function PageEditor({
             <input type="text" className={inputClasses} {...props} />
           )}
         />
-        <Field
-          name="body"
-          idPrefix="page"
-          label="Page text"
-          hint="Simple HTML: <h2> for headings, <p> for paragraphs, <ul><li> for lists, <strong> for bold, <a href> for links."
-          error={errors.body}
-          defaultValue={defaults.body}
-          input={(props) => (
-            <textarea
-              rows={18}
-              className={`${inputClasses} h-auto py-2 font-mono text-sm`}
-              {...props}
-            />
+        <div>
+          <span className="block text-sm font-medium text-gray-700">
+            Page text
+          </span>
+          <p id={`${formId}-body-hint`} className="text-xs text-gray-500">
+            Use Heading for sections; select words to make them bold or a link.
+          </p>
+          <RichTextEditor
+            name="body"
+            label="Page text"
+            describedBy={`${formId}-body-hint`}
+            initialHtml={defaults.body}
+          />
+          {errors.body && (
+            <p className="mt-1 text-sm text-red-700">{errors.body}</p>
           )}
-        />
+        </div>
         <Field
           name="seoTitle"
           idPrefix="page"

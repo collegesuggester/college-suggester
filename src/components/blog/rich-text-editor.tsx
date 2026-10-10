@@ -20,10 +20,11 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * A writing editor for blog articles (BLOG-02): headings, bold, italic,
- * lists, quotes and links, like a word processor, so the client never types
- * HTML. What it produces goes in a hidden field and is cleaned again on the
- * server (sanitise-html.ts) whatever arrives.
+ * A writing editor for blog articles (BLOG-02) and the site's pages (About,
+ * Terms, Privacy…): headings, bold, italic, lists, quotes and links, like a
+ * word processor, so the client never types HTML. What it produces goes in a
+ * hidden field and is cleaned again on the server (sanitise-html.ts)
+ * whatever arrives.
  */
 export function RichTextEditor({
   name,

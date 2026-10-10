@@ -41,11 +41,22 @@ test.describe("Pages", () => {
     await expect(page.getByText(/Write the page text first/)).toBeVisible();
     expect((await page.request.get("/disclaimer")).status()).toBe(404);
 
+    // Written in the writing editor: a heading from the toolbar, then text.
+    const editor = page.getByRole("textbox", { name: "Page text" });
+    await editor.click();
+    await page.getByRole("button", { name: "Heading", exact: true }).click();
+    await editor.focus();
+    await page.keyboard.insertText("Disclaimer");
+    await editor.press("Enter");
+    await page.keyboard.insertText(
+      "College Suggester gives guidance, not guarantees of admission.",
+    );
+    // Even HTML sent past the editor is cleaned when saved.
     await page
-      .getByLabel("Page text")
-      .fill(
-        "<h2>Disclaimer</h2><p>College Suggester gives guidance, not guarantees of admission.</p><script>alert(1)</script>",
-      );
+      .locator('input[type="hidden"][name="body"]')
+      .evaluate((input: HTMLInputElement) => {
+        input.value += "<script>alert(1)</script>";
+      });
     await page.getByRole("button", { name: "Save page" }).click();
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
@@ -55,6 +66,9 @@ test.describe("Pages", () => {
     ).toBeVisible();
 
     await page.goto("/disclaimer");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Disclaimer" }),
+    ).toBeVisible();
     await expect(page.getByText(/guidance, not guarantees/)).toBeVisible();
     // A script typed into the editor never reaches visitors.
     expect(await page.content()).not.toContain("alert(1)");

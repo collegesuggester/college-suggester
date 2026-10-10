@@ -8,6 +8,7 @@ import { can } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { partnerDeleteBlocker } from "@/lib/leads/lead-removal";
+import { notifyPartnerAssigned } from "@/lib/notifications/assignment-alert";
 
 /**
  * When a partner is suspended or leaves: move the leads they hold, and delete
@@ -146,6 +147,14 @@ export async function movePartnerLeads(
       to: targetPartner ? targetPartner.name : "unassigned",
     },
   });
+  // The partner taking them over hears about it at once (NOTIF-03), the
+  // same as for leads assigned one by one.
+  if (targetPartner) {
+    await notifyPartnerAssigned(
+      targetPartner.id,
+      leads.map((lead) => lead.code),
+    );
+  }
   return {
     status: "done",
     message: `${ids.length} ${ids.length === 1 ? "lead" : "leads"} moved ${where}.`,
