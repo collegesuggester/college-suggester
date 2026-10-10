@@ -280,7 +280,8 @@ python build_lead_import_template.py
 
 One branch, `main` (trunk-based; decided 2026-09-29). Each change is committed to `main` and pushed:
 
-- Before a push, the pre-push hook runs the type check and unit tests on your machine.
+- Before a push, the pre-push hook runs the type check on your machine (the tests run in CI, below);
+  run `npm test` yourself before committing.
 - After a push, GitHub runs CI (lint, types, format, unit, database and end-to-end tests). **Only if CI passes** does
   the Deploy workflow put that exact commit on production. A failed CI deploys nothing.
 - Staging is a manual button for previews: Actions → Deploy → Run workflow → `staging`.
