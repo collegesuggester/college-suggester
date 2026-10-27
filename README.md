@@ -33,7 +33,7 @@ npm run test:db      # database rules + seed tests (on a separate *_test databas
 | -------------------- | ------------------------------------------------------------------------------------------------------ |
 | `git commit`         | ESLint + Prettier on the changed files (`lint-staged`)                                                 |
 | Commit message       | Must follow Conventional Commits (`commitlint`)                                                        |
-| `git push`           | Typecheck + all unit tests                                                                             |
+| `git push`           | Typecheck (run `npm test` yourself before committing; CI runs every test)                              |
 | Every push / PR (CI) | Lint, typecheck, format check, unit tests with coverage, build, e2e tests (`.github/workflows/ci.yml`) |
 | Every push / PR (CI) | On PostgreSQL 18: apply all migrations to a fresh database, schema-drift check, seed, database tests   |
 
