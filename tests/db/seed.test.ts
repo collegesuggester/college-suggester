@@ -51,7 +51,7 @@ describe("seed", () => {
       courseTranslations: catalogue.courses.length, // English name for every course
       entranceExams: catalogue.entranceExams.length,
       plans: 4,
-      homepageSections: 14,
+      homepageSections: 15,
       menus: 4, // header + three footer columns
       menuItems: 22,
       menuItemTranslations: 22 * 4, // every label in all four languages

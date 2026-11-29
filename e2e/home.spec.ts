@@ -21,37 +21,61 @@ test.describe("Home page", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("shows the brand banner from tablet width up; phones never download it", async ({
+  test("shows the admission types on every screen, each opening a real page", async ({
     page,
-    isMobile,
+    request,
   }) => {
-    const fetched: string[] = [];
-    page.on("request", (request) => {
-      if (request.url().includes("brand-banner")) fetched.push(request.url());
-    });
     await page.goto("/");
-    // Its words are in the picture, so the alt text carries them.
-    const banner = page.getByRole("img", {
-      name: /College Suggester Consultancy/,
-    });
+    const section = page.locator('[data-section="admission_types"]');
+    await expect(
+      section.getByRole("heading", { name: "Admissions we help with" }),
+    ).toBeVisible();
 
-    if (isMobile) {
-      await expect(banner).toBeHidden();
-      // Lazy and hidden: scrolling past where it would be fetches nothing.
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForLoadState("networkidle");
-      expect(fetched).toEqual([]);
-      return;
+    // Four admission types and the counselling card: five links, none broken.
+    const links = section.getByRole("link");
+    await expect(links).toHaveCount(5);
+    for (const href of await links.evaluateAll((all) =>
+      all.map((a) => a.getAttribute("href") ?? ""),
+    )) {
+      if (href.startsWith("#")) {
+        await expect(page.locator(href)).toHaveCount(1);
+      } else {
+        expect((await request.get(href)).status(), href).toBe(200);
+      }
     }
 
-    await banner.scrollIntoViewIfNeeded();
-    await expect(banner).toBeVisible();
-    await expect
-      .poll(() =>
-        banner.evaluate(
-          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-        ),
-      )
-      .toBe(true);
+    // The client's trust strip, as text.
+    await expect(section.getByText("Pan-India admissions")).toBeVisible();
+  });
+
+  test("the highlights slider moves, pauses, and every slide leads somewhere real", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const slider = page.getByRole("region", { name: "Highlights" });
+    await expect(slider).toBeVisible();
+
+    // Stopped first, so the test isn't racing the timer.
+    await slider.getByRole("button", { name: "Pause the slides" }).click();
+    await expect(
+      slider.getByRole("button", { name: "Play the slides" }),
+    ).toBeVisible();
+
+    const dots = slider.getByRole("button", { name: /^Go to slide/ });
+    await expect(dots.first()).toHaveAttribute("aria-current", "true");
+    await slider.getByRole("button", { name: "Next slide" }).click();
+    await expect(dots.nth(1)).toHaveAttribute("aria-current", "true");
+
+    // Every call to action opens a page that exists (or the form on this page).
+    for (const href of await slider
+      .getByRole("link", { includeHidden: true })
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""))) {
+      if (href.startsWith("#")) {
+        await expect(page.locator(href)).toHaveCount(1);
+      } else {
+        expect((await request.get(href)).status(), href).toBe(200);
+      }
+    }
   });
 });

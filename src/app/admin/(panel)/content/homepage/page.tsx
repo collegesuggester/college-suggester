@@ -17,9 +17,13 @@ const SECTIONS: Record<string, { title: string; body: string }> = {
     title: "Top of the page",
     body: "The headline and the enquiry form. Always at the top.",
   },
-  brand_banner: {
-    title: "Brand banner",
-    body: "The College Suggester banner picture. Tablets and computers only: on a phone its words would be too small to read.",
+  promo_slider: {
+    title: "Highlights slider",
+    body: "Slides that move on their own: your tagline, the college finder, compare, and plans from their real prices. Pauses when someone points at it.",
+  },
+  admission_types: {
+    title: "Admissions we help with",
+    body: "Engineering, medical, management, universities and counselling, with the trust strip (team, pan-India support).",
   },
   search: { title: "Search box", body: "Search colleges by name." },
   college_list_form: {

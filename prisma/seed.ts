@@ -247,8 +247,11 @@ async function seedPlans() {
 async function seedHomepageSections() {
   const keys = [
     "hero",
-    // Normally already there: migration 20261129100000 adds it first below the top.
-    "brand_banner",
+    // Normally already there: migration 20261130110000 adds it first below the top.
+    "promo_slider",
+    // Normally already there: migration 20261129100000 adds it first below the
+    // top (as "brand_banner"), and 20261130100000 renames it.
+    "admission_types",
     "search",
     "college_list_form",
     "popular_universities",

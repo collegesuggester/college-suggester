@@ -1,10 +1,14 @@
 import {
   ArrowRight,
+  BadgeCheck,
   ChevronDown,
   ClipboardList,
+  Compass,
   Headset,
   HeartHandshake,
+  Landmark,
   Languages,
+  MapPinned,
   PhoneCall,
   Quote,
   ScanSearch,
@@ -12,13 +16,14 @@ import {
   ShieldCheck,
   Star,
   Target,
+  UsersRound,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { AdmissionNotice } from "@/components/catalogue/admission-notice";
 import { categoryLook } from "@/components/catalogue/category-look";
+import { PromoSlider } from "@/components/home/promo-slider";
 import { UniversityCard } from "@/components/catalogue/university-card";
 import { PlanCard } from "@/components/plans/plan-card";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -541,31 +546,155 @@ async function Faqs({ locale }: { locale: string }) {
 }
 
 /**
- * The client's brand banner (public/images/brand-banner.jpg, see
- * docs/brand/IMAGE-CREDITS.md). Its words are part of the picture, so:
- * - the alt text carries them, in the visitor's language (WCAG 1.1.1);
- * - it shows from tablet width up only. On a 360px phone its smallest words
- *   would be about 4px tall, and the hero above already says the same in
- *   real, translated text;
- * - it is lazy. A lazy image that is hidden is never fetched, so phones don't
- *   download it, and on larger screens it loads as it nears the viewport
- *   instead of competing with the hero.
+ * "Admissions we help with" (from the client's brand banner, rebuilt as real
+ * text so it is translated, read by search engines and usable on phones).
+ *
+ * Five admission types, each opening the matching page. A field's page only
+ * exists once it has live courses (src/lib/catalogue/courses.ts), so a card
+ * whose field has none yet opens the free counselling form instead: no card
+ * ever leads to a missing page. Below them, the client's trust strip.
  */
-async function BrandBanner() {
-  const t = await getTranslations("HomePage");
+async function AdmissionTypes({ locale }: { locale: string }) {
+  const [t, catalogue] = await Promise.all([
+    getTranslations("HomePage"),
+    getCourseCatalogue(locale),
+  ]);
+  const hasPage = new Set(catalogue.map((category) => category.slug));
+  const field = (slug: string) =>
+    hasPage.has(slug) ? `/courses/${slug}` : null;
+
+  const types = [
+    {
+      key: "Engineering",
+      href: field("engineering"),
+      ...categoryLook("engineering"),
+    },
+    { key: "Medical", href: field("medical"), ...categoryLook("medical") },
+    {
+      key: "Management",
+      href: field("management"),
+      ...categoryLook("management"),
+    },
+    {
+      key: "University",
+      href: "/universities",
+      icon: Landmark,
+      tile: "bg-violet-100 text-violet-700",
+    },
+  ] as const;
+
+  const trust = [
+    { n: 1, icon: BadgeCheck },
+    { n: 2, icon: UsersRound },
+    { n: 3, icon: MapPinned },
+    { n: 4, icon: Target },
+  ] as const;
+
+  const cardClasses =
+    "group flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-lift";
+
   return (
-    <section data-section="brand_banner" className="hidden bg-white md:block">
-      <div className="container-page pt-12 lg:pt-14">
-        <Image
-          src="/images/brand-banner.jpg"
-          alt={t("brandBannerAlt")}
-          width={1280}
-          height={640}
-          sizes="(min-width: 1200px) 1136px, (min-width: 1024px) calc(100vw - 64px), calc(100vw - 48px)"
-          className="h-auto w-full rounded-3xl shadow-xl ring-1 ring-gray-200"
+    <Section
+      id="admission_types"
+      title={t("admissionsTitle")}
+      subtitle={t("admissionsIntro")}
+      centered
+    >
+      <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+        {types.map(({ key, href, icon: Icon, tile }) => {
+          const body = (
+            <>
+              <span
+                className={cn(
+                  "flex size-12 items-center justify-center rounded-2xl",
+                  tile,
+                )}
+              >
+                <Icon aria-hidden="true" className="size-6" />
+              </span>
+              <span className="mt-4 font-semibold text-ink">
+                {t(`adm${key}Title`)}
+              </span>
+              <span className="mt-1 flex-1 text-sm text-gray-600">
+                {t(`adm${key}Body`)}
+              </span>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary-700">
+                {href ? t("admExplore") : t("admAsk")}
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                />
+              </span>
+            </>
+          );
+          return (
+            <li key={key}>
+              {href ? (
+                <Link href={href} className={cardClasses}>
+                  {body}
+                </Link>
+              ) : (
+                <a href="#enquire" className={cardClasses}>
+                  {body}
+                </a>
+              )}
+            </li>
+          );
+        })}
+        {/* The fifth: counselling itself, the action that matters most. */}
+        <li className="col-span-2 md:col-span-1">
+          <a
+            href="#enquire"
+            className="group relative isolate flex h-full flex-col overflow-hidden rounded-2xl p-5 text-white shadow-lg transition duration-200 bg-brand hover:-translate-y-1 hover:shadow-glow"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-dots"
+            />
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-gold-300 ring-1 ring-white/20">
+              <Compass aria-hidden="true" className="size-6" />
+            </span>
+            <span className="mt-4 font-semibold text-white">
+              {t("admCounsellingTitle")}
+            </span>
+            <span className="mt-1 flex-1 text-sm text-primary-100">
+              {t("admCounsellingBody")}
+            </span>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold-300">
+              {t("admAsk")}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+              />
+            </span>
+          </a>
+        </li>
+      </ul>
+
+      <div className="relative isolate mt-6 overflow-hidden rounded-2xl bg-navy-950 p-5 text-white sm:p-6">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 opacity-90 bg-hero"
         />
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+          {trust.map(({ n, icon: Icon }) => (
+            <li key={n} className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300 ring-1 ring-white/15">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-white">
+                  {t(`trust${n}Title`)}
+                </span>
+                <span className="block text-xs text-primary-100">
+                  {t(`trust${n}Body`)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -617,7 +746,8 @@ export async function HomeSections({ locale }: { locale: string }) {
   ]);
 
   const render: Record<string, ReactNode> = {
-    brand_banner: <BrandBanner key="banner" />,
+    promo_slider: <PromoSlider key="slider" locale={locale} />,
+    admission_types: <AdmissionTypes key="adm" locale={locale} />,
     search: <Search key="search" />,
     popular_universities: <PopularUniversities key="pu" locale={locale} />,
     popular_courses: <PopularCourses key="pc" locale={locale} />,
