@@ -17,6 +17,10 @@ const SECTIONS: Record<string, { title: string; body: string }> = {
     title: "Top of the page",
     body: "The headline and the enquiry form. Always at the top.",
   },
+  brand_banner: {
+    title: "Brand banner",
+    body: "The College Suggester banner picture. Tablets and computers only: on a phone its words would be too small to read.",
+  },
   search: { title: "Search box", body: "Search colleges by name." },
   college_list_form: {
     title: "Enquiry form",

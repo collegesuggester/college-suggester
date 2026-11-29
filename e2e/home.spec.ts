@@ -20,4 +20,38 @@ test.describe("Home page", () => {
     ).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
+
+  test("shows the brand banner from tablet width up; phones never download it", async ({
+    page,
+    isMobile,
+  }) => {
+    const fetched: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("brand-banner")) fetched.push(request.url());
+    });
+    await page.goto("/");
+    // Its words are in the picture, so the alt text carries them.
+    const banner = page.getByRole("img", {
+      name: /College Suggester Consultancy/,
+    });
+
+    if (isMobile) {
+      await expect(banner).toBeHidden();
+      // Lazy and hidden: scrolling past where it would be fetches nothing.
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.waitForLoadState("networkidle");
+      expect(fetched).toEqual([]);
+      return;
+    }
+
+    await banner.scrollIntoViewIfNeeded();
+    await expect(banner).toBeVisible();
+    await expect
+      .poll(() =>
+        banner.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
+  });
 });

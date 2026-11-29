@@ -928,7 +928,7 @@ model PageTranslation {
   @@map("page_translations")
 }
 
-/// Every homepage section is admin-managed (ADM-07): hero, search, college_list_form,
+/// Every homepage section is admin-managed (ADM-07): hero, brand_banner, search, college_list_form,
 /// popular_universities, popular_courses, percentage_finder, compare, how_it_works,
 /// plans, why_choose, testimonials, faqs, final_cta.
 model HomepageSection {

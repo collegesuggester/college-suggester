@@ -14,6 +14,7 @@ import {
   Target,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { AdmissionNotice } from "@/components/catalogue/admission-notice";
@@ -539,6 +540,35 @@ async function Faqs({ locale }: { locale: string }) {
   );
 }
 
+/**
+ * The client's brand banner (public/images/brand-banner.jpg, see
+ * docs/brand/IMAGE-CREDITS.md). Its words are part of the picture, so:
+ * - the alt text carries them, in the visitor's language (WCAG 1.1.1);
+ * - it shows from tablet width up only. On a 360px phone its smallest words
+ *   would be about 4px tall, and the hero above already says the same in
+ *   real, translated text;
+ * - it is lazy. A lazy image that is hidden is never fetched, so phones don't
+ *   download it, and on larger screens it loads as it nears the viewport
+ *   instead of competing with the hero.
+ */
+async function BrandBanner() {
+  const t = await getTranslations("HomePage");
+  return (
+    <section data-section="brand_banner" className="hidden bg-white md:block">
+      <div className="container-page pt-12 lg:pt-14">
+        <Image
+          src="/images/brand-banner.jpg"
+          alt={t("brandBannerAlt")}
+          width={1280}
+          height={640}
+          sizes="(min-width: 1200px) 1136px, (min-width: 1024px) calc(100vw - 64px), calc(100vw - 48px)"
+          className="h-auto w-full rounded-3xl shadow-xl ring-1 ring-gray-200"
+        />
+      </div>
+    </section>
+  );
+}
+
 async function FinalCta() {
   const t = await getTranslations("HomePage");
   return (
@@ -587,6 +617,7 @@ export async function HomeSections({ locale }: { locale: string }) {
   ]);
 
   const render: Record<string, ReactNode> = {
+    brand_banner: <BrandBanner key="banner" />,
     search: <Search key="search" />,
     popular_universities: <PopularUniversities key="pu" locale={locale} />,
     popular_courses: <PopularCourses key="pc" locale={locale} />,

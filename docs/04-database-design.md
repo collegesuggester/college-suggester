@@ -285,7 +285,7 @@ Decided 2026-09-17: sessions are ours rather than an auth library's, so suspendi
 ### F. Content (P1)
 
 **`pages`** — **slug** 🔑 · **type** (`about, contact, legal, admission_hub, custom`) · **visibility** → `page_translations` (**title**, body rich text, seo_title, seo_description).
-**`homepage_sections`** — **key** 🔑 (`hero, search, college_list_form, popular_universities, popular_courses, percentage_finder, compare, how_it_works, plans, why_choose, testimonials, faqs, final_cta`) · **is_visible** · **sort_order** · `settings jsonb` → `homepage_section_translations` (`content jsonb`: headings, text, button labels, steps). Every homepage word is admin-editable (ADM-07).
+**`homepage_sections`** — **key** 🔑 (`hero, brand_banner, search, college_list_form, popular_universities, popular_courses, percentage_finder, compare, how_it_works, plans, why_choose, testimonials, faqs, final_cta`) · **is_visible** · **sort_order** · `settings jsonb` → `homepage_section_translations` (`content jsonb`: headings, text, button labels, steps). Every homepage word is admin-editable (ADM-07).
 **`testimonials`** — **student_name** · course · university_id · photo_media_id · rating · **consent_on_file** (must be true to show) · **visibility** · sort_order → `testimonial_translations` (**quote**). Real testimonials only (TRUST-04).
 **`landing_pages`** — **slug** 🔑 (blocked from reserved words) · template · linked_course_id · linked_university_id · **visibility** · is_indexable → `landing_page_translations` (headline, subheadline, `body jsonb`, form_title, seo_title, seo_description).
 
