@@ -254,6 +254,7 @@ Packages that run install scripts must be reviewed and approved (`allowScripts` 
 | 03  | [Sitemap & pages](docs/03-sitemap-and-pages.md)             | Every page and URL, access rules, user flows, screens to design                                                                                                                                                                                        |
 | 04  | [Database design](docs/04-database-design.md)               | Every table and rule; template → table mapping                                                                                                                                                                                                         |
 | 05  | [Design system](docs/05-design-system.md)                   | Colours, type (4 scripts), spacing, components, accessibility. Visual preview: [docs/design/style-guide.html](docs/design/style-guide.html) · **Mobile mockups:** [docs/design/mockups/index.html](docs/design/mockups/index.html) (open in a browser) |
+| 06  | [Client setup guides](docs/06-client-setup-guides.md)       | Step-by-step guides to forward to the client: buying the server and domain, Cloudflare, Razorpay, Firebase; plus how keys are handled and what the client still owes                                                                                   |
 
 Client templates (Excel), in `docs/templates/`:
 

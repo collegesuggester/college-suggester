@@ -27,6 +27,8 @@ Uploads: /var/lib/college-suggester/uploads      Backups: nightly → Cloudflare
 
 ## 1. Before you start (the client provides)
 
+Guides to forward to the client for each of these: [docs/06-client-setup-guides.md](../docs/06-client-setup-guides.md).
+
 - The KVM 1 (Ubuntu 24.04 LTS) and its IP address.
 - The domain, with DNS on Cloudflare, and a Cloudflare account for R2 (backups).
 - Turnstile keys, a Resend account for email (or another provider: one file, `src/lib/notifications/email.ts`).
