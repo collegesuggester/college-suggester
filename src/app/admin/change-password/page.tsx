@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { getSignedInUser } from "@/lib/auth/session";
 
@@ -12,16 +13,16 @@ export default async function AdminChangePasswordPage() {
   if (!user) redirect("/admin/login");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold">Choose your password</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          {user.mustChangePassword
-            ? "You signed in with a temporary password. Pick your own to carry on."
-            : "Changing it signs you out on every other device."}
-        </p>
-        <ChangePasswordForm />
-      </div>
-    </main>
+    <AuthShell
+      audience="staff"
+      title="Choose your password"
+      intro={
+        user.mustChangePassword
+          ? "You signed in with a temporary password. Pick your own to carry on."
+          : "Changing it signs you out on every other device."
+      }
+    >
+      <ChangePasswordForm />
+    </AuthShell>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, Mail } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
@@ -8,15 +9,20 @@ import { keepValuesOnSubmit } from "@/components/forms/keep-values-on-submit";
 import { Button } from "@/components/ui/button";
 import { signIn, type SignInState } from "@/lib/auth/sign-in-action";
 
+import {
+  authInputClasses,
+  authLabelClasses,
+  FormAlert,
+  InputIcon,
+} from "./auth-fields";
+import { PasswordInput } from "./password-input";
+
 const MESSAGES: Record<string, string> = {
   invalid: "That email and password don't match an account.",
   suspended:
     "This account has been suspended. Please contact the office to reopen it.",
   rateLimited: "Too many attempts. Please wait a few minutes and try again.",
 };
-
-const fieldClasses =
-  "mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-[15px] text-gray-800 focus:border-primary-500";
 
 export function SignInForm({ forgotHref }: { forgotHref?: string }) {
   const [state, formAction, pending] = useActionState<SignInState, FormData>(
@@ -38,67 +44,69 @@ export function SignInForm({ forgotHref }: { forgotHref?: string }) {
     <form
       action={formAction}
       onSubmit={keepValuesOnSubmit(formAction)}
-      className="mt-6 grid gap-4"
+      className="mt-7 grid gap-5"
     >
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="email"
-        >
+        <label className={authLabelClasses} htmlFor="email">
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          autoFocus
-          className={fieldClasses}
-        />
+        <div className="relative mt-1.5">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            placeholder="you@example.com"
+            required
+            autoFocus
+            className={authInputClasses}
+          />
+          <InputIcon>
+            <Mail />
+          </InputIcon>
+        </div>
       </div>
 
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="password"
-        >
-          Password
-        </label>
-        <input
-          ref={passwordRef}
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={fieldClasses}
-        />
+        <div className="flex items-baseline justify-between gap-3">
+          <label className={authLabelClasses} htmlFor="password">
+            Password
+          </label>
+          {forgotHref && (
+            <Link
+              href={forgotHref as Route}
+              className="text-sm font-medium text-primary-700 hover:text-primary-800 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          )}
+        </div>
+        <div className="mt-1.5">
+          <PasswordInput
+            ref={passwordRef}
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
       </div>
 
       {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
-        >
-          {MESSAGES[state.reason]}
-        </p>
+        <FormAlert>{MESSAGES[state.reason]}</FormAlert>
       )}
 
-      <Button type="submit" size="lg" block loading={pending}>
+      <Button
+        type="submit"
+        size="lg"
+        block
+        loading={pending}
+        className="rounded-lg shadow-glow"
+      >
         Sign in
+        <ArrowRight aria-hidden="true" className="size-5" />
       </Button>
-
-      {forgotHref && (
-        <p className="text-center text-sm">
-          <Link
-            href={forgotHref as Route}
-            className="font-medium text-primary-700"
-          >
-            Forgot your password?
-          </Link>
-        </p>
-      )}
     </form>
   );
 }

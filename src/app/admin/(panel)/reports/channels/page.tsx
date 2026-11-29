@@ -1,4 +1,7 @@
+import { Megaphone } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import { notFound } from "next/navigation";
 
 import { can, isStaff } from "@/lib/auth/permissions";
@@ -106,15 +109,18 @@ export default async function ChannelReportPage({
 
   return (
     <div className="grid gap-4">
-      <div>
-        <h1 className="text-xl font-bold">Channels</h1>
-        <p className="mt-1 max-w-3xl text-sm text-gray-600">
-          Leads that arrived since {day.format(report.from)}, by the channel
-          that first brought them, and how many of those have paid since. Money
-          received is what was paid in the period, counted where each paying
-          student first came from.
-        </p>
-      </div>
+      <PageHeader
+        icon={Megaphone}
+        title="Channels"
+        description={
+          <p className="max-w-3xl">
+            Leads that arrived since {day.format(report.from)}, by the channel
+            that first brought them, and how many of those have paid since.
+            Money received is what was paid in the period, counted where each
+            paying student first came from.
+          </p>
+        }
+      />
 
       <ReportsNav current="/admin/reports/channels" days={days} />
 

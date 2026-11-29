@@ -1,4 +1,7 @@
+import { Settings } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -86,12 +89,11 @@ export default async function SettingsPage() {
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <div>
-        <h1 className="text-xl font-bold">Settings</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          The numbers and IDs the website uses. A change is live straight away.
-        </p>
-      </div>
+      <PageHeader
+        icon={Settings}
+        title="Settings"
+        description="The numbers and IDs the website uses. A change is live straight away."
+      />
 
       {contact && (
         <Section

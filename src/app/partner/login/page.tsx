@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { FormAlert } from "@/components/auth/auth-fields";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { getSignedInUser } from "@/lib/auth/session";
 
@@ -14,26 +17,34 @@ export default async function PartnerLoginPage({
   if (user?.role === "partner") redirect("/partner");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="font-heading text-lg font-bold text-ink">
-          College Suggester
-        </p>
-        <h1 className="mt-4 text-xl font-bold">Partner sign-in</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Use the email and password the office sent you. The first time,
-          you&rsquo;ll be asked to choose your own password.
-        </p>
-        {reset === "1" && (
-          <p
-            role="status"
-            className="text-green-900 mt-4 rounded-md bg-green-50 p-3 text-sm"
+    <AuthShell
+      audience="partner"
+      title="Partner sign-in"
+      intro="Use the email and password the office sent you."
+      footer={
+        <>
+          Not a partner yet?{" "}
+          {/* The public site (another root layout: a full page load). */}
+          <Link
+            href={{ pathname: "/join-as-partner" }}
+            className="font-semibold text-primary-700 hover:underline"
           >
-            Your password was changed. Sign in with the new one.
-          </p>
-        )}
-        <SignInForm forgotHref="/partner/forgot-password" />
-      </div>
-    </main>
+            Join as Partner →
+          </Link>
+        </>
+      }
+    >
+      {reset === "1" ? (
+        <FormAlert tone="success" className="mt-6">
+          Your password was changed. Sign in with the new one.
+        </FormAlert>
+      ) : (
+        <FormAlert tone="info" className="mt-6">
+          First time here? You&rsquo;ll be asked to choose your own password
+          after signing in.
+        </FormAlert>
+      )}
+      <SignInForm forgotHref="/partner/forgot-password" />
+    </AuthShell>
   );
 }

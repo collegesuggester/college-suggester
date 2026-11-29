@@ -1,9 +1,14 @@
+import { BookOpen, Plus } from "lucide-react";
 import type { Metadata } from "next";
+
+import {
+  headerActionClasses,
+  PageHeader,
+} from "@/components/admin/page-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import { getCourseCatalogueForAdmin } from "@/lib/catalogue/admin-courses";
@@ -31,22 +36,26 @@ export default async function AdminCoursesPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Courses</h1>
-          <p className="mt-1 max-w-2xl text-sm text-gray-600">
+      <PageHeader
+        icon={BookOpen}
+        title="Courses"
+        description={
+          <p className="max-w-2xl">
             The fields and courses students browse. A course page appears once a
             live college offers the course or it has an overview. Colleges add
             their own fees and marks under each university.
           </p>
-        </div>
-        <Link
-          href="/admin/courses/new"
-          className={buttonVariants({ variant: "primary" })}
-        >
-          Add course
-        </Link>
-      </div>
+        }
+        actions={
+          <Link
+            href="/admin/courses/new"
+            className={headerActionClasses.primary}
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            Add course
+          </Link>
+        }
+      />
 
       <div className="grid gap-4">
         {categories.map((category, categoryIndex) => (

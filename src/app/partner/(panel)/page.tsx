@@ -1,3 +1,10 @@
+import {
+  BellRing,
+  PhoneCall,
+  Sparkles,
+  UserPlus,
+  UsersRound,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -11,6 +18,7 @@ import { siteConfig } from "@/config/site";
 import { formatRupees } from "@/lib/catalogue/format";
 import { getLivePlans } from "@/lib/content/plans";
 import { db } from "@/lib/db";
+import { firstNameOf, greetingInIndia } from "@/lib/greeting";
 import { checkoutAvailable } from "@/lib/payments/availability";
 import { paymentLinkPath } from "@/lib/payments/partner-link";
 import {
@@ -29,12 +37,22 @@ const dateOnly = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
+/** A date in India as yyyy-mm-dd, so dates compare as plain text. */
+const isoDayInIndia = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+});
+
 /** Today's date in India, as yyyy-mm-dd, for "is this follow-up overdue?". */
 function todayInIndia(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
-    new Date(),
-  );
+  return isoDayInIndia.format(new Date());
 }
+
+/** How a partner works a student, shown while their list is still empty. */
+const FIRST_STEPS = [
+  { icon: UsersRound, text: "The office gives you a student" },
+  { icon: PhoneCall, text: "Call or WhatsApp them in one tap" },
+  { icon: BellRing, text: "Save the status and the next follow-up" },
+];
 
 /**
  * The Lead Sheet (PRT-07): one list of the students this partner is working,
@@ -76,17 +94,59 @@ export default async function PartnerLeadSheetPage() {
 
   const today = todayInIndia();
   const newCount = rows.filter((row) => row.isNew).length;
+  // Today's follow-ups and any that were missed.
+  const dueCount = rows.filter(
+    (row) =>
+      row.nextFollowUpAt && isoDayInIndia.format(row.nextFollowUpAt) <= today,
+  ).length;
+  const firstName = firstNameOf(user.name);
+  // The partner's own numbers only, straight from their list (TRUST-04).
+  const stats = [
+    { label: rows.length === 1 ? "Student" : "Students", value: rows.length },
+    { label: "New", value: newCount },
+    { label: "Follow-ups due", value: dueCount, alert: dueCount > 0 },
+  ];
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Your students</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            {rows.length} {rows.length === 1 ? "student" : "students"}
-            {newCount > 0 ? ` · ${newCount} new` : ""}
-          </p>
-        </div>
+      <section className="relative isolate overflow-hidden rounded-2xl p-5 text-white shadow-xl bg-hero sm:p-7">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots" />
+        <div
+          aria-hidden="true"
+          className="absolute -top-16 -right-10 -z-10 size-56 rounded-full bg-gold-400/15 blur-3xl"
+        />
+        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-300">
+          <Sparkles aria-hidden="true" className="size-4" />
+          {greetingInIndia()}
+          {firstName ? `, ${firstName}` : ""}
+        </p>
+        {/* White: headings are navy by default (globals.css). */}
+        <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
+          Your students
+        </h1>
+        <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-lg sm:gap-3">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className={`rounded-xl border px-3 py-2.5 backdrop-blur-sm ${
+                stat.alert
+                  ? "border-gold-300/60 bg-gold-400/20"
+                  : "border-white/15 bg-white/10"
+              }`}
+            >
+              <dd className="text-2xl leading-none font-bold text-white">
+                {stat.value}
+              </dd>
+              <dt className="mt-1.5 text-xs text-primary-100">{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 [&>form]:w-full">
+        <p className="text-sm text-gray-600">
+          New students first, then the soonest follow-up.
+        </p>
         {consentText && <AddStudentForm consentText={consentText} />}
       </div>
 
@@ -106,11 +166,36 @@ export default async function PartnerLeadSheetPage() {
       )}
 
       {rows.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
-          <p className="font-semibold text-ink">No students yet</p>
+        <div className="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-700 ring-1 ring-primary-100">
+            <UsersRound aria-hidden="true" className="size-7" />
+          </span>
+          <p className="mt-4 text-lg font-semibold text-ink">No students yet</p>
           <p className="mt-1 text-gray-600">
             Students the office gives you will appear here, newest first.
           </p>
+          <ol className="mx-auto mt-8 grid max-w-2xl gap-3 text-start sm:grid-cols-3">
+            {FIRST_STEPS.map(({ icon: Icon, text }, index) => (
+              <li
+                key={text}
+                className="flex items-center gap-3 rounded-xl bg-surface-alt p-3 text-sm text-gray-700"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary-700 shadow-xs">
+                  <Icon aria-hidden="true" className="size-[18px]" />
+                </span>
+                <span>
+                  <span className="sr-only">Step {index + 1}: </span>
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {consentText && (
+            <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-gray-500">
+              <UserPlus aria-hidden="true" className="size-4" />
+              Found a student yourself? Use &ldquo;+ Add student&rdquo; above.
+            </p>
+          )}
         </div>
       ) : (
         <ApplicationUniversities universities={universities}>

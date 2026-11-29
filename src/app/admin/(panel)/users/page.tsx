@@ -1,4 +1,7 @@
+import { UserCog } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
@@ -39,14 +42,11 @@ export default async function UsersPage() {
 
   return (
     <div className="grid max-w-4xl gap-6">
-      <div>
-        <h1 className="text-xl font-bold">Staff accounts</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Everyone who can sign in to this panel. A new account gets a temporary
-          password, shown once, and must choose their own at first sign-in.
-          Partners are managed under Partners.
-        </p>
-      </div>
+      <PageHeader
+        icon={UserCog}
+        title="Staff accounts"
+        description="Everyone who can sign in to this panel. A new account gets a temporary password, shown once, and must choose their own at first sign-in. Partners are managed under Partners."
+      />
 
       <ul className="grid gap-2">
         {staff.map((member) => (

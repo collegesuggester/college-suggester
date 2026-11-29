@@ -1,4 +1,7 @@
+import { Activity, FileClock } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -68,20 +71,25 @@ export default async function ActivityPage({
 
   return (
     <div className="grid gap-4">
-      <div>
-        <h1 className="text-xl font-bold">
-          {filters.entityId ? "History" : "Activity"}
-          {recordName && (
-            <span className="font-normal text-gray-600">: {recordName}</span>
-          )}
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm text-gray-600">
-          Every change made in this panel and the partner panel: who did it,
-          when, and what changed. Entries can&rsquo;t be edited or deleted.
-          Students&rsquo; names and numbers are never recorded here, only lead
-          codes.
-        </p>
-      </div>
+      <PageHeader
+        icon={filters.entityId ? FileClock : Activity}
+        title={
+          <>
+            {filters.entityId ? "History" : "Activity"}
+            {recordName && (
+              <span className="font-normal text-gray-600">: {recordName}</span>
+            )}
+          </>
+        }
+        description={
+          <p className="max-w-3xl">
+            Every change made in this panel and the partner panel: who did it,
+            when, and what changed. Entries can&rsquo;t be edited or deleted.
+            Students&rsquo; names and numbers are never recorded here, only lead
+            codes.
+          </p>
+        }
+      />
 
       {/* Plain GET, so the view is in the address. */}
       <form

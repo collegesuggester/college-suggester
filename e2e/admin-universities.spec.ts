@@ -262,6 +262,9 @@ test.describe("A university's life on the website", () => {
     ).toBeVisible();
 
     await page.goto(adminPath);
+    // Let the form finish loading first: typing while React hydrates can have
+    // the saved value put back mid-edit (it once left "ttps://…" behind).
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Sources").fill("");
     await page.getByRole("button", { name: "Save", exact: true }).click();
 

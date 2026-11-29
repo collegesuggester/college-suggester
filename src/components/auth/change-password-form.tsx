@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,84 +8,82 @@ import {
   type ChangePasswordState,
 } from "@/lib/auth/change-password-action";
 
-const fieldClasses =
-  "mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-[15px] text-gray-800 focus:border-primary-500";
+import { authLabelClasses, FormAlert } from "./auth-fields";
+import { MIN_PASSWORD_LENGTH, PasswordChecks } from "./password-checks";
+import { PasswordInput } from "./password-input";
 
 export function ChangePasswordForm() {
   const [state, formAction, pending] = useActionState<
     ChangePasswordState,
     FormData
   >(changePassword, { status: "idle" });
+  // Only for the checklist; the server checks everything again.
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
 
   return (
-    <form action={formAction} className="mt-6 grid gap-4">
+    <form action={formAction} className="mt-7 grid gap-5">
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="current"
-        >
+        <label className={authLabelClasses} htmlFor="current">
           Current password
         </label>
-        <input
-          id="current"
-          name="current"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={fieldClasses}
-        />
+        <div className="mt-1.5">
+          <PasswordInput
+            id="current"
+            name="current"
+            autoComplete="current-password"
+            required
+            autoFocus
+          />
+        </div>
       </div>
 
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="next"
-        >
+        <label className={authLabelClasses} htmlFor="next">
           New password
         </label>
-        <input
-          id="next"
-          name="next"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          aria-describedby="next-help"
-          className={fieldClasses}
-        />
-        <p id="next-help" className="mt-1 text-xs text-gray-500">
-          At least 12 characters. A short sentence you&rsquo;ll remember is
-          stronger than a clever word.
+        <p id="next-help" className="mt-0.5 text-xs text-gray-500">
+          A short sentence you&rsquo;ll remember is stronger than a clever word.
         </p>
+        <div className="mt-1.5">
+          <PasswordInput
+            id="next"
+            name="next"
+            autoComplete="new-password"
+            required
+            minLength={MIN_PASSWORD_LENGTH}
+            aria-describedby="next-help"
+            onChange={(event) => setNext(event.target.value)}
+          />
+        </div>
       </div>
 
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="confirm"
-        >
+        <label className={authLabelClasses} htmlFor="confirm">
           New password again
         </label>
-        <input
-          id="confirm"
-          name="confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          className={fieldClasses}
-        />
+        <div className="mt-1.5">
+          <PasswordInput
+            id="confirm"
+            name="confirm"
+            autoComplete="new-password"
+            required
+            onChange={(event) => setConfirm(event.target.value)}
+          />
+        </div>
       </div>
 
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
-        >
-          {state.message}
-        </p>
-      )}
+      <PasswordChecks password={next} confirm={confirm} />
 
-      <Button type="submit" size="lg" block loading={pending}>
+      {state.status === "error" && <FormAlert>{state.message}</FormAlert>}
+
+      <Button
+        type="submit"
+        size="lg"
+        block
+        loading={pending}
+        className="rounded-lg shadow-glow"
+      >
         Save new password
       </Button>
     </form>

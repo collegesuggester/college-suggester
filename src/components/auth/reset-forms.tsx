@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { Mail, Send } from "lucide-react";
+import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +11,14 @@ import {
   resetPassword,
 } from "@/lib/auth/reset-password-actions";
 
-const fieldClasses =
-  "mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-[15px] text-gray-800 focus:border-primary-500";
+import {
+  authInputClasses,
+  authLabelClasses,
+  FormAlert,
+  InputIcon,
+} from "./auth-fields";
+import { PasswordChecks } from "./password-checks";
+import { PasswordInput } from "./password-input";
 
 /** Step 1: ask for a link. The answer is the same for any email. */
 export function ForgotPasswordForm() {
@@ -22,44 +29,45 @@ export function ForgotPasswordForm() {
 
   if (state.status === "sent") {
     return (
-      <p
-        role="status"
-        className="text-green-900 mt-6 rounded-md bg-green-50 p-4 text-sm"
-      >
+      <FormAlert tone="success" className="mt-7">
         If that email belongs to a partner account, we have sent a link to it.
         It works once, for one hour. Check your spam folder too.
-      </p>
+      </FormAlert>
     );
   }
 
   return (
-    <form action={formAction} className="mt-6 grid gap-4">
+    <form action={formAction} className="mt-7 grid gap-5">
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="forgot-email"
-        >
+        <label className={authLabelClasses} htmlFor="forgot-email">
           Email
         </label>
-        <input
-          id="forgot-email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          autoFocus
-          className={fieldClasses}
-        />
+        <div className="relative mt-1.5">
+          <input
+            id="forgot-email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            placeholder="you@example.com"
+            required
+            autoFocus
+            className={authInputClasses}
+          />
+          <InputIcon>
+            <Mail />
+          </InputIcon>
+        </div>
       </div>
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
-        >
-          {state.message}
-        </p>
-      )}
-      <Button type="submit" size="lg" block loading={pending}>
+      {state.status === "error" && <FormAlert>{state.message}</FormAlert>}
+      <Button
+        type="submit"
+        size="lg"
+        block
+        loading={pending}
+        className="rounded-lg shadow-glow"
+      >
+        <Send aria-hidden="true" className="size-[18px]" />
         Send me a link
       </Button>
     </form>
@@ -72,54 +80,55 @@ export function ResetPasswordForm({ token }: { token: string }) {
     resetPassword,
     { status: "idle" },
   );
+  // Only for the checklist; the server checks everything again.
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
 
   return (
-    <form action={formAction} className="mt-6 grid gap-4">
+    <form action={formAction} className="mt-7 grid gap-5">
       <input type="hidden" name="token" value={token} />
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="reset-next"
-        >
+        <label className={authLabelClasses} htmlFor="reset-next">
           New password
         </label>
-        <p className="text-xs text-gray-500">
-          At least 12 characters. A short sentence works well.
+        <p id="reset-next-help" className="mt-0.5 text-xs text-gray-500">
+          A short sentence works well.
         </p>
-        <input
-          id="reset-next"
-          name="next"
-          type="password"
-          autoComplete="new-password"
-          required
-          className={fieldClasses}
-        />
+        <div className="mt-1.5">
+          <PasswordInput
+            id="reset-next"
+            name="next"
+            autoComplete="new-password"
+            required
+            aria-describedby="reset-next-help"
+            autoFocus
+            onChange={(event) => setNext(event.target.value)}
+          />
+        </div>
       </div>
       <div>
-        <label
-          className="block text-sm font-medium text-gray-700"
-          htmlFor="reset-confirm"
-        >
+        <label className={authLabelClasses} htmlFor="reset-confirm">
           New password again
         </label>
-        <input
-          id="reset-confirm"
-          name="confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          className={fieldClasses}
-        />
+        <div className="mt-1.5">
+          <PasswordInput
+            id="reset-confirm"
+            name="confirm"
+            autoComplete="new-password"
+            required
+            onChange={(event) => setConfirm(event.target.value)}
+          />
+        </div>
       </div>
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
-        >
-          {state.message}
-        </p>
-      )}
-      <Button type="submit" size="lg" block loading={pending}>
+      <PasswordChecks password={next} confirm={confirm} />
+      {state.status === "error" && <FormAlert>{state.message}</FormAlert>}
+      <Button
+        type="submit"
+        size="lg"
+        block
+        loading={pending}
+        className="rounded-lg shadow-glow"
+      >
         Save new password
       </Button>
     </form>

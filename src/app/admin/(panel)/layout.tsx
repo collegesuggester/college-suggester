@@ -1,11 +1,22 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { LogoImage } from "@/components/layout/wordmark";
+import { Avatar } from "@/components/ui/avatar";
 import { signOut } from "@/lib/auth/sign-in-action";
 import { can, homePathFor, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
+
+import { AdminNav, type AdminNavGroup, type AdminNavLink } from "./admin-nav";
+
+const ROLE_LABELS: Record<string, string> = {
+  super_admin: "Super Admin",
+  admin: "Admin",
+  content_editor: "Content Editor",
+};
 
 /**
  * The signed-in shell.
@@ -14,6 +25,10 @@ import { getSignedInUser } from "@/lib/auth/session";
  * decides whether someone is allowed in — a page can't be added later and
  * accidentally left open. The check runs on the server on every request, not
  * once at sign-in.
+ *
+ * Look: a dark brand sidebar (the homepage's gradient) with the sections in
+ * groups from large screens up; on phones the same sections as a row of tabs
+ * under a compact top bar.
  */
 export default async function AdminPanelLayout({
   children,
@@ -30,98 +45,178 @@ export default async function AdminPanelLayout({
   // A temporary password is for signing in once, not for working (PRT-12).
   if (user.mustChangePassword) redirect("/admin/change-password");
 
-  const links = [
-    can(user.role, "leads.read") && {
-      href: "/admin/dashboard" as const,
-      label: "Dashboard",
+  const link = (
+    allowed: boolean,
+    href: Route,
+    label: string,
+    icon: AdminNavLink["icon"],
+  ): AdminNavLink[] => (allowed ? [{ href, label, icon }] : []);
+
+  const groups: AdminNavGroup[] = [
+    {
+      title: "Work",
+      links: [
+        ...link(
+          can(user.role, "leads.read"),
+          "/admin/dashboard",
+          "Dashboard",
+          "dashboard",
+        ),
+        ...link(can(user.role, "leads.read"), "/admin", "Leads", "leads"),
+        ...link(
+          can(user.role, "leads.read"),
+          "/admin/support",
+          "Questions",
+          "questions",
+        ),
+        ...link(
+          can(user.role, "payments.read"),
+          "/admin/payments",
+          "Payments",
+          "payments",
+        ),
+      ],
     },
-    can(user.role, "leads.read") && { href: "/admin" as const, label: "Leads" },
-    can(user.role, "leads.read") && {
-      href: "/admin/support" as const,
-      label: "Questions",
+    {
+      title: "Partners",
+      links: [
+        ...link(
+          can(user.role, "partners.manage"),
+          "/admin/partners",
+          "Partners",
+          "partners",
+        ),
+        ...link(
+          can(user.role, "partners.manage"),
+          "/admin/reports/partners",
+          "Reports",
+          "reports",
+        ),
+      ],
     },
-    can(user.role, "payments.read") && {
-      href: "/admin/payments" as const,
-      label: "Payments",
+    {
+      title: "Website",
+      links: [
+        ...link(
+          can(user.role, "content.write"),
+          "/admin/universities",
+          "Universities",
+          "universities",
+        ),
+        ...link(
+          can(user.role, "content.write"),
+          "/admin/courses",
+          "Courses",
+          "courses",
+        ),
+        ...link(
+          can(user.role, "content.write"),
+          "/admin/content",
+          "Content",
+          "content",
+        ),
+        ...link(
+          can(user.role, "content.write"),
+          "/admin/settings",
+          "Settings",
+          "settings",
+        ),
+      ],
     },
-    can(user.role, "partners.manage") && {
-      href: "/admin/partners" as const,
-      label: "Partners",
+    {
+      title: "Admin",
+      links: [
+        ...link(
+          can(user.role, "users.manage"),
+          "/admin/users",
+          "Staff",
+          "staff",
+        ),
+        ...link(
+          can(user.role, "audit.read"),
+          "/admin/activity",
+          "Activity",
+          "activity",
+        ),
+      ],
     },
-    can(user.role, "partners.manage") && {
-      href: "/admin/reports/partners" as const,
-      label: "Reports",
-    },
-    can(user.role, "content.write") && {
-      href: "/admin/universities" as const,
-      label: "Universities",
-    },
-    can(user.role, "content.write") && {
-      href: "/admin/courses" as const,
-      label: "Courses",
-    },
-    can(user.role, "content.write") && {
-      href: "/admin/content" as const,
-      label: "Content",
-    },
-    can(user.role, "content.write") && {
-      href: "/admin/settings" as const,
-      label: "Settings",
-    },
-    can(user.role, "users.manage") && {
-      href: "/admin/users" as const,
-      label: "Staff",
-    },
-    can(user.role, "audit.read") && {
-      href: "/admin/activity" as const,
-      label: "Activity",
-    },
-  ].filter((link) => link !== false);
+  ].filter((group) => group.links.length > 0);
+
+  const role = ROLE_LABELS[user.role] ?? user.role.replace("_", " ");
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-4 px-4">
-          <Link href="/admin" className="font-heading font-bold text-ink">
-            College Suggester
-          </Link>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-700 focus:shadow-lg"
+      >
+        Skip to content
+      </a>
 
-          <nav
-            aria-label="Admin sections"
-            className="flex flex-wrap items-center gap-1"
+      <aside className="relative isolate z-20 overflow-hidden text-white lg:sticky lg:top-0 lg:h-dvh">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-hero" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-dots opacity-60"
+        />
+
+        {/* Phones: brand + account on one row, the sections below.
+            Large screens: brand, sections, account, top to bottom. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 pt-3 pb-3 lg:h-full lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:items-stretch lg:gap-y-6 lg:px-4 lg:py-5">
+          <Link
+            href="/admin"
+            className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 lg:px-1"
           >
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="ms-auto flex items-center gap-3 text-sm">
-            <span className="text-gray-600">
-              {user.name}
-              <span className="ms-2 text-gray-400">
-                {user.role.replace("_", " ")}
+            <span className="shrink-0 rounded-xl bg-white px-2 py-1 shadow-md">
+              <LogoImage className="h-8 sm:h-8" />
+            </span>
+            <span className="hidden min-w-0 sm:block">
+              <span className="block truncate font-heading text-sm leading-tight font-bold text-white">
+                College Suggester
+              </span>
+              <span className="block text-xs font-medium text-gold-300">
+                Office
               </span>
             </span>
+          </Link>
+
+          <AdminNav
+            groups={groups}
+            className="col-span-2 row-start-2 lg:col-span-1"
+          />
+
+          <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-1 lg:row-start-3 lg:gap-3 lg:rounded-xl lg:bg-white/8 lg:p-3 lg:ring-1 lg:ring-white/10">
+            <Avatar name={user.name} className="size-8 lg:size-9" />
+            {/* The name once, on every screen size. */}
+            <div className="max-w-36 min-w-0 lg:max-w-none lg:flex-1">
+              <p className="truncate text-sm font-semibold text-white">
+                {user.name}
+              </p>
+              <p className="hidden truncate text-xs text-primary-200 sm:block">
+                {role}
+              </p>
+            </div>
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-primary-700 hover:bg-primary-50"
+                title="Sign out"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-primary-100 transition-colors hover:bg-white/12 hover:text-white"
               >
-                Sign out
+                <LogOut aria-hidden="true" className="size-[18px]" />
+                <span className="max-sm:sr-only lg:sr-only">Sign out</span>
               </button>
             </form>
           </div>
         </div>
-      </header>
+      </aside>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        {children}
+      <main
+        id="admin-main"
+        className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        {/* No entrance animation here: a transform would become the frame
+            for any fixed-position element inside the pages. */}
+        <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>
   );

@@ -1,4 +1,7 @@
+import { MessageCircleQuestionMark } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import { notFound } from "next/navigation";
 
 import { StaffTicketList } from "@/components/support/staff-tickets";
@@ -17,14 +20,17 @@ export default async function AdminSupportPage() {
   const tickets = await listTickets(user);
   return (
     <div className="grid gap-4">
-      <div>
-        <h1 className="text-xl font-bold">Student questions</h1>
-        <p className="mt-1 max-w-3xl text-sm text-gray-600">
-          Questions students ask from their dashboard. Their mentor is told
-          first; questions from students with no mentor come to the office.
-          Anyone here can answer.
-        </p>
-      </div>
+      <PageHeader
+        icon={MessageCircleQuestionMark}
+        title="Student questions"
+        description={
+          <p className="max-w-3xl">
+            Questions students ask from their dashboard. Their mentor is told
+            first; questions from students with no mentor come to the office.
+            Anyone here can answer.
+          </p>
+        }
+      />
       <StaffTicketList
         tickets={tickets}
         base="/admin/support"

@@ -1,9 +1,14 @@
+import { Plus, University, Upload } from "lucide-react";
 import type { Metadata } from "next";
+
+import {
+  headerActionClasses,
+  PageHeader,
+} from "@/components/admin/page-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { can, isStaff } from "@/lib/auth/permissions";
 import { getSignedInUser } from "@/lib/auth/session";
 import {
@@ -72,23 +77,29 @@ export default async function AdminUniversitiesPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Universities</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/admin/universities/import"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Import from Excel
-          </Link>
-          <Link
-            href="/admin/universities/new"
-            className={buttonVariants({ variant: "primary" })}
-          >
-            Add university
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={University}
+        title="Universities"
+        description="Colleges students can find. New ones stay hidden until you make them live."
+        actions={
+          <>
+            <Link
+              href="/admin/universities/import"
+              className={headerActionClasses.secondary}
+            >
+              <Upload aria-hidden="true" className="size-4" />
+              Import from Excel
+            </Link>
+            <Link
+              href="/admin/universities/new"
+              className={headerActionClasses.primary}
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              Add university
+            </Link>
+          </>
+        }
+      />
 
       <form
         action="/admin/universities"

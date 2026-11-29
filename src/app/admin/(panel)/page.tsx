@@ -1,4 +1,18 @@
+import {
+  Archive,
+  Download,
+  ExternalLink,
+  Inbox,
+  Plus,
+  Search,
+  Upload,
+} from "lucide-react";
 import type { Metadata } from "next";
+
+import {
+  headerActionClasses,
+  PageHeader,
+} from "@/components/admin/page-header";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -171,79 +185,92 @@ export default async function AdminLeadsPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-bold">Leads</h1>
-          {can(user.role, "leads.import") && (
-            <Link
-              href="/admin/leads/new"
-              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
-            >
-              Add a lead
-            </Link>
-          )}
-          {can(user.role, "leads.import") && (
-            <Link
-              href="/admin/leads/import"
-              className="inline-flex min-h-9 items-center rounded-md border border-primary-700 px-3 text-sm font-medium text-primary-700 hover:bg-primary-50"
-            >
-              Import leads
-            </Link>
-          )}
-          {can(user.role, "leads.import") && (
-            <Link
-              href={
-                archivedView
-                  ? "/admin"
-                  : { pathname: "/admin", query: { archived: "1" } }
-              }
-              className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              {archivedView ? "Back to the inbox" : "Archived"}
-            </Link>
-          )}
-          {can(user.role, "leads.import") && (
-            <a
-              href={exportHref}
-              className="inline-flex min-h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Export to Excel
-            </a>
-          )}
-        </div>
-        <p className="text-sm text-gray-600">
-          {leads.total} shown · {total} in total
-          {unassigned > 0 && (
+      <PageHeader
+        icon={Inbox}
+        title="Leads"
+        description={
+          <p>
+            {leads.total} shown · {total} in total
+            {unassigned > 0 && (
+              <>
+                {" · "}
+                <Link
+                  href={{
+                    pathname: "/admin",
+                    query: { assignee: "unassigned" },
+                  }}
+                  className="font-medium text-amber-800 underline underline-offset-2"
+                >
+                  {unassigned} unassigned
+                </Link>
+              </>
+            )}
+          </p>
+        }
+        actions={
+          can(user.role, "leads.import") && (
             <>
-              {" · "}
               <Link
-                href={{ pathname: "/admin", query: { assignee: "unassigned" } }}
-                className="font-medium text-amber-800 underline underline-offset-2"
+                href="/admin/leads/new"
+                className={headerActionClasses.primary}
               >
-                {unassigned} unassigned
+                <Plus aria-hidden="true" className="size-4" />
+                Add a lead
               </Link>
+              <Link
+                href="/admin/leads/import"
+                className={headerActionClasses.secondary}
+              >
+                <Upload aria-hidden="true" className="size-4" />
+                Import leads
+              </Link>
+              <Link
+                href={
+                  archivedView
+                    ? "/admin"
+                    : { pathname: "/admin", query: { archived: "1" } }
+                }
+                className={headerActionClasses.secondary}
+              >
+                <Archive aria-hidden="true" className="size-4" />
+                {archivedView ? "Back to the inbox" : "Archived"}
+              </Link>
+              <a href={exportHref} className={headerActionClasses.secondary}>
+                <Download aria-hidden="true" className="size-4" />
+                Export to Excel
+              </a>
             </>
-          )}
-        </p>
-      </div>
+          )
+        }
+      />
 
       {/* Search and partner filter: plain GET, so the view is in the address. */}
-      <form action="/admin" method="get" className="mt-4 flex flex-wrap gap-2">
+      <form
+        action="/admin"
+        method="get"
+        className="mt-5 flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-white p-2 shadow-xs"
+      >
         {status && <input type="hidden" name="status" value={status} />}
-        <input
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="Name, mobile, email or LD- code"
-          aria-label="Search leads"
-          maxLength={MAX_QUERY_LENGTH}
-          className="min-h-11 w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 text-[15px]"
-        />
+        <div className="relative w-full min-w-0 sm:max-w-sm sm:flex-1">
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="Name, mobile, email or LD- code"
+            aria-label="Search leads"
+            maxLength={MAX_QUERY_LENGTH}
+            className="peer min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 ps-10 pe-3 text-[15px] transition-colors focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-100 focus:outline-none"
+          />
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-[18px] text-gray-400 peer-focus:text-primary-600"
+          />
+        </div>
         <select
           name="assignee"
           defaultValue={assignee ?? ""}
           aria-label="Assigned to"
-          className="min-h-11 rounded-md border border-gray-300 bg-white px-3 text-[15px]"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 text-[15px] sm:flex-none"
         >
           <option value="">Any partner</option>
           <option value="unassigned">Unassigned ({unassigned})</option>
@@ -256,20 +283,23 @@ export default async function AdminLeadsPage({
         </select>
         <button
           type="submit"
-          className="inline-flex min-h-11 items-center rounded-md bg-primary-700 px-4 text-sm font-semibold text-white hover:bg-primary-800"
+          className="inline-flex min-h-11 items-center rounded-lg bg-primary-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-800"
         >
           Search
         </button>
       </form>
 
-      <nav aria-label="Filter by status" className="mt-4 flex flex-wrap gap-1">
+      <nav
+        aria-label="Filter by status"
+        className="mt-4 flex flex-wrap gap-1.5"
+      >
         <Link
           href={listHref({ status: null })}
           aria-current={status === null ? "page" : undefined}
-          className={`inline-flex min-h-9 items-center rounded-full px-3 text-sm font-medium ${
+          className={`inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
             status === null
-              ? "bg-primary-700 text-white"
-              : "bg-white text-gray-700 hover:bg-primary-50"
+              ? "bg-primary-700 text-white shadow-sm"
+              : "bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-primary-50 hover:ring-primary-200"
           }`}
         >
           All
@@ -279,10 +309,10 @@ export default async function AdminLeadsPage({
             key={value}
             href={listHref({ status: value })}
             aria-current={status === value ? "page" : undefined}
-            className={`inline-flex min-h-9 items-center rounded-full px-3 text-sm font-medium ${
+            className={`inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
               status === value
-                ? "bg-primary-700 text-white"
-                : "bg-white text-gray-700 hover:bg-primary-50"
+                ? "bg-primary-700 text-white shadow-sm"
+                : "bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-primary-50 hover:ring-primary-200"
             }`}
           >
             {STATUS_LABELS[value]}
@@ -294,7 +324,14 @@ export default async function AdminLeadsPage({
       </nav>
 
       {leads.items.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+          <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-700 ring-1 ring-primary-100">
+            {searchKind === "tooShort" || q || status || assignee ? (
+              <Search aria-hidden="true" className="size-7" />
+            ) : (
+              <Inbox aria-hidden="true" className="size-7" />
+            )}
+          </span>
           {searchKind === "tooShort" ? (
             <>
               <p className="font-semibold text-ink">Type a few more digits</p>
@@ -304,12 +341,25 @@ export default async function AdminLeadsPage({
             </>
           ) : (
             <>
-              <p className="font-semibold text-ink">No leads here yet</p>
+              <p className="text-lg font-semibold text-ink">
+                No leads here yet
+              </p>
               <p className="mt-1 text-gray-600">
                 {q || status || assignee
                   ? "Try a different search, status or partner."
                   : "Enquiries from the website will appear here as they arrive."}
               </p>
+              {!(q || status || assignee) && (
+                <Link
+                  href={{ pathname: "/" }}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50"
+                >
+                  Open the website
+                  <ExternalLink aria-hidden="true" className="size-4" />
+                </Link>
+              )}
             </>
           )}
         </div>

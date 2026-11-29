@@ -1,4 +1,8 @@
+import { Handshake, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
+
+import { EmptyState } from "@/components/admin/panel-card";
+import { PageHeader } from "@/components/admin/page-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -59,7 +63,11 @@ export default async function AdminPartnersPage({
   return (
     <div className="grid gap-10">
       <section>
-        <h1 className="text-xl font-bold">Partner applications</h1>
+        <PageHeader
+          icon={Handshake}
+          title="Partner applications"
+          description="Counsellors who asked to join. Check their documents offline, tick Documents verified, then approve."
+        />
 
         <nav
           aria-label="Filter applications"
@@ -87,9 +95,11 @@ export default async function AdminPartnersPage({
         </nav>
 
         {applications.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
-            No {STATUS_LABELS[status].toLowerCase()} applications.
-          </p>
+          <EmptyState
+            icon={Handshake}
+            title={`No ${STATUS_LABELS[status].toLowerCase()} applications.`}
+            className="mt-4"
+          />
         ) : (
           <ul className="mt-4 grid gap-2">
             {applications.map((application) => (
@@ -124,11 +134,18 @@ export default async function AdminPartnersPage({
       </section>
 
       <section>
-        <h2 className="text-xl font-bold">Partners</h2>
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <UsersRound aria-hidden="true" className="size-5 text-primary-700" />
+          Partners
+        </h2>
         {partners.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
-            No partners yet. Approve an application to create the first one.
-          </p>
+          <EmptyState
+            icon={UsersRound}
+            title="No partners yet."
+            className="mt-4"
+          >
+            Approve an application to create the first one.
+          </EmptyState>
         ) : (
           <ul className="mt-4 grid gap-2">
             {partners.map((partner) => (

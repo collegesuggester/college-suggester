@@ -118,6 +118,31 @@
       transform: translateY(-8px);
     }
   }
+
+  /* The homepage's university strip: two copies side by side, moved by
+     exactly one copy's width, so the loop never jumps. */
+  --animate-marquee: marquee 45s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Sign-in cards and panel content settle in (off with reduced motion). */
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 /* The homepage hero: deep navy into brand blue, with soft light (blue top

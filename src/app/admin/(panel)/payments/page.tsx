@@ -1,4 +1,17 @@
+import {
+  Download,
+  IndianRupee,
+  ReceiptIndianRupee,
+  RotateCcw,
+  ShoppingBag,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
+
+import {
+  headerActionClasses,
+  PageHeader,
+} from "@/components/admin/page-header";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -61,46 +74,54 @@ export default async function PaymentsPage({
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Payments</h1>
-          <p className="mt-1 max-w-3xl text-sm text-gray-600">
+      <PageHeader
+        icon={IndianRupee}
+        title="Payments"
+        description={
+          <p className="max-w-3xl">
             Every plan a student has ordered, paid or not. Amounts come from the
             plan&rsquo;s price when the order was made.
           </p>
-        </div>
-        <a
-          href={paymentsHref(filters, {}, "/admin/payments/export")}
-          className="inline-flex min-h-11 items-center rounded-md border border-gray-300 bg-white px-4 text-sm font-semibold text-ink hover:bg-gray-50"
-        >
-          Export to Excel
-        </a>
-      </div>
+        }
+        actions={
+          <a
+            href={paymentsHref(filters, {}, "/admin/payments/export")}
+            className={headerActionClasses.secondary}
+          >
+            <Download aria-hidden="true" className="size-4" />
+            Export to Excel
+          </a>
+        }
+      />
 
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <dt className="text-sm text-gray-600">Collected, after refunds</dt>
-          <dd className="mt-1 text-2xl font-bold text-ink">
-            {formatRupees(paiseToRupees(result.collectedPaise))}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <dt className="text-sm text-gray-600">Refunded</dt>
-          <dd className="mt-1 text-2xl font-bold text-ink">
-            {formatRupees(paiseToRupees(result.refundedPaise))}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <dt className="text-sm text-gray-600">Paid orders</dt>
-          <dd className="mt-1 text-2xl font-bold text-ink">
-            {result.paidCount}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <dt className="text-sm text-gray-600">All orders</dt>
-          <dd className="mt-1 text-2xl font-bold text-ink">{result.total}</dd>
-        </div>
-      </dl>
+      <StatGrid>
+        <StatCard
+          icon={IndianRupee}
+          tone="green"
+          label="Collected, after refunds"
+          value={result.collectedPaise}
+          display={formatRupees(paiseToRupees(result.collectedPaise))}
+        />
+        <StatCard
+          icon={RotateCcw}
+          tone="orange"
+          label="Refunded"
+          value={result.refundedPaise}
+          display={formatRupees(paiseToRupees(result.refundedPaise))}
+        />
+        <StatCard
+          icon={ReceiptIndianRupee}
+          tone="violet"
+          label="Paid orders"
+          value={result.paidCount}
+        />
+        <StatCard
+          icon={ShoppingBag}
+          tone="blue"
+          label="All orders"
+          value={result.total}
+        />
+      </StatGrid>
       {narrowed && (
         <p className="-mt-2 text-xs text-gray-500">
           Totals are for the orders matching these filters.

@@ -1,4 +1,7 @@
+import { ChartColumn } from "lucide-react";
 import type { Metadata } from "next";
+
+import { PageHeader } from "@/components/admin/page-header";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
@@ -40,14 +43,18 @@ export default async function PartnerReportPage({
 
   return (
     <div className="grid gap-4">
-      <div>
-        <h1 className="text-xl font-bold">Partner performance</h1>
-        <p className="mt-1 max-w-3xl text-sm text-gray-600">
-          Leads given since {day.format(from)}, how many each partner has called
-          (a Call or WhatsApp tap in their sheet, or the status moved on), and
-          how quickly. The last columns are how their students stand today.
-        </p>
-      </div>
+      <PageHeader
+        icon={ChartColumn}
+        title="Partner performance"
+        description={
+          <p className="max-w-3xl">
+            Leads given since {day.format(from)}, how many each partner has
+            called (a Call or WhatsApp tap in their sheet, or the status moved
+            on), and how quickly. The last columns are how their students stand
+            today.
+          </p>
+        }
+      />
 
       <ReportsNav current="/admin/reports/partners" days={days} />
 
