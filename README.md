@@ -226,6 +226,18 @@ Staff and partner areas each check the role **in every page as well as the layou
 
 A lead is never lost to something that isn't the lead's fault: if Cloudflare can't be reached, or the alert can't be sent, the enquiry is still saved.
 
+### Student sign-in (SMS code)
+
+Enquiry forms never ask for a code (LEAD-07): a code is only for signing in or buying a plan, and it proves the number, marking the student's lead "Verified number".
+
+| What              | Where                                                                                                                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which way         | `src/lib/students/availability.ts`: `OTP_SENDER="firebase"` on a live server, `"log"` on a developer's machine and in the browser tests (codes in the log, never sent)                                                                                                       |
+| Firebase, browser | `src/components/students/firebase-login-form.tsx`: Google's code loads on the first "Send code"; invisible reCAPTCHA on every request; nothing of Firebase's is stored in the browser                                                                                        |
+| Firebase, server  | `src/lib/students/firebase-actions.ts` + `src/lib/auth/firebase-claims.ts` (pure, tested): the ID token is checked against Google's public keys — project, issuer, expiry, a phone sign-in, an Indian mobile, typed in the last 10 minutes. No Firebase secret on the server |
+| Then, either way  | `src/lib/students/finish-sign-in.ts`: the account, the enquiry link, the session and the activity log — one place for both                                                                                                                                                   |
+| Firebase project  | Phone sign-in enabled, SMS region **India only**, a budget alert, the domain under Authorized domains; real SMS needs the Blaze plan. Steps for the client: [docs/06](docs/06-client-setup-guides.md#5-firebase--sms-codes-for-student-login-about-15-minutes)               |
+
 ### Stack and version decisions
 
 | Technology                      | Version      | Why this version                                                                                                                                                                                                 |
@@ -244,6 +256,8 @@ Packages that run install scripts must be reviewed and approved (`allowScripts` 
 - `prisma` (environment check) and `@prisma/engines` (downloads Prisma's migration engine for the OS)
 - `esbuild` (via `tsx` / `vite`): checks its native build
 - `@parcel/watcher` (via `next-intl`): no-op unless building from source is requested
+- `@firebase/util` (via `firebase`): writes Firebase's default config only when a `FIREBASE_WEBAPP_CONFIG` variable is set (it isn't here)
+- `protobufjs` (via `firebase`'s database module, which we don't use): prints a version warning, nothing else
 
 ## Documents
 

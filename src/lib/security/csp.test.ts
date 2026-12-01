@@ -46,6 +46,22 @@ describe("buildCsp", () => {
     expect(directive(csp, "connect-src")).toContain("https://www.facebook.com");
   });
 
+  it("lets Firebase send students' sign-in codes, behind Google's reCAPTCHA", () => {
+    expect(directive(csp, "connect-src")).toEqual(
+      expect.arrayContaining([
+        "https://identitytoolkit.googleapis.com",
+        "https://securetoken.googleapis.com",
+      ]),
+    );
+    expect(directive(csp, "frame-src")).toContain(
+      "https://www.google.com/recaptcha/",
+    );
+    // Loaded by our own code ('strict-dynamic'): script-src stays closed.
+    expect(directive(csp, "script-src").join(" ")).not.toMatch(
+      /google|firebase/,
+    );
+  });
+
   it("lets Razorpay's payment window open, and nothing else of theirs", () => {
     expect(directive(csp, "frame-src")).toEqual(
       expect.arrayContaining([

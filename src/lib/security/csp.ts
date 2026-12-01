@@ -35,6 +35,21 @@ const RAZORPAY_CONNECT = [
   "https://api.razorpay.com",
   "https://lumberjack.razorpay.com",
 ];
+/**
+ * Student sign-in through Firebase (DASH-01): its code (ours, loaded with the
+ * page's nonce) asks Google's sign-in service to send the SMS and trades the
+ * typed code for a proof; Google's invisible reCAPTCHA runs in a frame. Its
+ * scripts come in through 'strict-dynamic', so no host is added to script-src.
+ */
+const FIREBASE_CONNECT = [
+  "https://identitytoolkit.googleapis.com",
+  "https://securetoken.googleapis.com",
+];
+const FIREBASE_FRAMES = [
+  "https://www.google.com/recaptcha/",
+  "https://recaptcha.google.com/recaptcha/",
+  "https://*.firebaseapp.com",
+];
 
 export function buildCsp({
   nonce,
@@ -64,10 +79,12 @@ export function buildCsp({
       ...TRACKING_CONNECT,
       TURNSTILE,
       ...RAZORPAY_CONNECT,
+      ...FIREBASE_CONNECT,
     ],
     "frame-src": [
       TURNSTILE,
       ...RAZORPAY_FRAMES,
+      ...FIREBASE_FRAMES,
       "https://www.googletagmanager.com",
       "https://td.doubleclick.net",
       "https://www.facebook.com",

@@ -12,14 +12,16 @@ import { maskPhone } from "@/lib/contact";
  * volume grows (docs/02 §7).
  *
  * OTP_SENDER chooses:
+ * - "firebase": the live choice. Google makes, sends and checks the code from
+ *   the student's browser; this server never sees the code, only Google's
+ *   signed proof (src/lib/students/firebase-actions.ts). So there is no sender
+ *   here for it, and our own code actions stay switched off.
  * - "log": prints the code in the server's log — for a developer's machine
  *   and the browser tests only (OTP_LOG_FILE also writes it to a file the
  *   tests read). NEVER on a live server: anyone with the logs could sign in.
  * - unset: no sender, so student sign-in says it isn't available yet.
  *
- * Firebase is added when the client's Firebase project exists; its code
- * travels from Google's servers straight to the phone, so it plugs in here
- * as a different sender.
+ * Later, the client's own DLT sender (MSG91) plugs in here as another sender.
  */
 
 export type OtpSender = {

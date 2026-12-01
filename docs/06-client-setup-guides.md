@@ -87,7 +87,7 @@ Razorpay usually reviews this in a few working days and may call or email with q
 
 ## 5. Firebase — SMS codes for student login (about 15 minutes)
 
-When a student logs in, they get a 6-digit code by SMS, sent by Google's Firebase. You pay only for SMS actually sent, roughly ₹0.85 each (about ₹600 a year for us). Before you start: keep your business Google (Gmail) login and a payment card ready.
+When a student logs in, they get a 6-digit code by SMS, sent by Google's Firebase. You pay only for SMS actually sent: Google lists the first 10 a day as free, then about ₹6 each, so nearly nothing at our current numbers. Before you start: keep your business Google (Gmail) login and a payment card ready.
 
 1. **Create the project:** go to console.firebase.google.com, sign in with your business Google account, click **Create a project**, name it **College Suggester**, switch Google Analytics off (optional), and click **Create project**.
 2. **Turn on pay-as-you-go:** bottom left, click **Upgrade** → choose **Blaze (pay as you go)** → add your card. There's no monthly fee.
@@ -106,7 +106,7 @@ Please don't download or send any keys or files; we take what we need directly f
 - **Option B: you create it, then hand it over** — under a Google account made with the client's email, or under your own account with the client added as **Owner** (Project settings → Users and permissions); they accept, add their card, and you can leave the project.
 
 Message to send for Firebase:
-> Hi. For student login by mobile OTP we need a Google Firebase project in your name. Creating it is free. Google charges about ₹0.85 per OTP message, so roughly ₹600 a year for us. You will need to add a card, and we will set a spending alert so it can never surprise you. It takes about 15 minutes. When would you like a quick video call so I can guide you?
+> Hi. For student login by mobile OTP we need a Google Firebase project in your name. Creating it is free. Google lists the first 10 SMS a day as free, then about ₹6 each, so nearly nothing for us at first. You will need to add a card, and we will set a spending alert so it can never surprise you. It takes about 15 minutes. When would you like a quick video call so I can guide you?
 
 **Before sending:** fill in the developer email used for invites (one used for this project only, e.g. the `collegesuggester` account), and check the current India SMS price on Firebase's pricing page.
 

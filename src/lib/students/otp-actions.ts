@@ -2,13 +2,9 @@
 
 import { hasLocale } from "next-intl";
 import { headers } from "next/headers";
-import type { Route } from "next";
-import { redirect } from "next/navigation";
 
 import { features } from "@/config/features";
-import { localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
-import { audit } from "@/lib/audit/audit";
 import {
   challengeState,
   generateOtpCode,
@@ -21,15 +17,13 @@ import {
   secondsUntilResend,
 } from "@/lib/auth/otp";
 import { getOtpSender } from "@/lib/auth/otp-sender";
-import { removeExpiredSessions, startSession } from "@/lib/auth/session";
 import { maskPhone, normaliseIndianMobile } from "@/lib/contact";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/security/client-ip";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 
-import { signInVerifiedStudent } from "./account";
-import { safeStudentNext } from "./next-path";
+import { finishStudentSignIn } from "./finish-sign-in";
 
 /**
  * Student sign-in by mobile number and SMS code (DASH-01). The only place a
@@ -230,28 +224,6 @@ export async function verifyStudentOtp(
   });
   if (consumed.count === 0) return { status: "error", reason: "expired" };
 
-  const result = await signInVerifiedStudent(phone, locale);
-  if (!result.ok) return { status: "error", reason: result.reason };
-
-  await removeExpiredSessions();
-  await startSession(result.userId, {
-    ip: ip === "unknown" ? null : ip,
-    userAgent: requestHeaders.get("user-agent"),
-  });
-  // The log names the lead code, never the student's name or number.
-  const label = result.leadCode ? `Student (${result.leadCode})` : "Student";
-  await audit(
-    {
-      action: "auth.sign_in",
-      entityType: "account",
-      entityId: result.userId,
-      entityLabel: label,
-      summary: `${label} signed in with a mobile code.`,
-    },
-    { id: result.userId, name: label, role: "student" },
-  );
-
-  // Back to what they were doing, e.g. the plan they were buying (PAY-01).
-  const next = safeStudentNext(formData.get("next")) ?? "/student";
-  redirect(localizedPath(locale, next) as Route);
+  // Account, enquiry link, session, log and redirect: shared with Firebase.
+  return finishStudentSignIn({ phone, locale, next: formData.get("next") });
 }

@@ -3,12 +3,14 @@ import { notFound, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { FirebaseLoginForm } from "@/components/students/firebase-login-form";
 import { StudentLoginForm } from "@/components/students/student-login-form";
 import { localizedPath } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { getSignedInUser } from "@/lib/auth/session";
+import { firebaseWebConfig } from "@/lib/firebase/config";
 import { getNonce } from "@/lib/security/nonce";
-import { studentLoginAvailable } from "@/lib/students/availability";
+import { studentSignInMode } from "@/lib/students/availability";
 import { safeStudentNext } from "@/lib/students/next-path";
 
 export async function generateMetadata({
@@ -29,7 +31,11 @@ export default async function StudentLoginPage({
   const { locale } = await params;
   // Where to continue afterwards, e.g. the checkout of the plan they chose.
   const next = safeStudentNext((await searchParams).next);
-  if (!hasLocale(routing.locales, locale) || !studentLoginAvailable()) {
+  // Firebase on a live server; our own codes on a developer's machine and in
+  // the browser tests (availability.ts).
+  const mode = studentSignInMode();
+  const firebase = mode === "firebase" ? firebaseWebConfig() : null;
+  if (!hasLocale(routing.locales, locale) || !mode) {
     notFound();
   }
   setRequestLocale(locale);
@@ -54,14 +60,22 @@ export default async function StudentLoginPage({
               : t("loginIntro")}
           </p>
           <div className="mt-6">
-            <StudentLoginForm
-              locale={locale}
-              turnstileSiteKey={
-                process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null
-              }
-              nonce={await getNonce()}
-              next={next}
-            />
+            {firebase ? (
+              <FirebaseLoginForm
+                config={firebase}
+                locale={locale}
+                next={next}
+              />
+            ) : (
+              <StudentLoginForm
+                locale={locale}
+                turnstileSiteKey={
+                  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null
+                }
+                nonce={await getNonce()}
+                next={next}
+              />
+            )}
           </div>
         </div>
       </div>

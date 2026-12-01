@@ -235,8 +235,8 @@ Outcome: **B**, plus admin-only **Import from Excel / Google Sheet** and **Expor
 | Image optimisation | Resize + convert to WebP on upload (`sharp`) | Free | Fast mobile pages without paying for Cloudinary/imgix |
 | Background jobs | Job table in PostgreSQL + cron on the server (retries for WhatsApp/SMS/email, reminders, backups) | Free | Redis not needed at this scale |
 | Email | Resend | Free up to 3,000 emails/month | Lead alerts, receipts, partner credentials |
-| SMS OTP (Phase 2) | **Firebase Phone Auth** — Google sends the SMS under its own TRAI/DLT registration (decided 2026-09-16) | No registration fee; pay-as-you-go plan, ≈₹0.85 per SMS (verify current rate) → **≈₹600/year** at 10–20 students a month | Same verified-mobile login, without the client's ₹5,900 DLT registration. Guardrails: allow **+91 numbers only** (stops SMS-pumping fraud), invisible bot check, own rate limits, Google Cloud budget alert |
-| SMS OTP + branded SMS (later) | Client's **own TRAI DLT** registration + **MSG91** | ₹5,000 + GST one-time (all operator portals charge the same; GST reclaimable if registered) + ₹0.15–0.25 per SMS | Switch when ~750+ OTPs a month (break-even) or when the client wants their own sender name and other SMS. Sending code is swappable |
+| SMS OTP (Phase 2) | **Firebase Phone Auth** — Google sends the SMS under its own TRAI/DLT registration (decided 2026-09-16) | No registration fee; pay-as-you-go (Blaze) plan. Google's rate table lists India at ≈$0.07 (≈₹6) per SMS, with the first 10 SMS a day not billed (checked 2026-11-30; verify on the live page) → **≈₹0** at 10–20 students a month | Same verified-mobile login, without the client's ₹5,900 DLT registration. Guardrails: allow **+91 numbers only** (stops SMS-pumping fraud), invisible bot check, own rate limits, Google Cloud budget alert |
+| SMS OTP + branded SMS (later) | Client's **own TRAI DLT** registration + **MSG91** | ₹5,000 + GST one-time (all operator portals charge the same; GST reclaimable if registered) + ₹0.15–0.25 per SMS | Switch at ~400+ codes a month (past Firebase's free 10 a day, its ≈₹6 per SMS overtakes the one-time fee within a year) or when the client wants their own sender name and other SMS. Sending code is swappable |
 | WhatsApp automation | **Meta WhatsApp Cloud API directly** (no provider in between) | No monthly fee; pay per business-initiated message (roughly ₹0.1–0.2 for utility messages in India — verify on Meta's current rate card); replies within 24 h of a student's message are free | Avoids ₹1,000–3,000/month provider subscriptions |
 | Payments | Razorpay | No setup/monthly fee; ~2% per successful payment + GST on the fee | Unavoidable, pay-per-use only |
 | DNS, CDN, SSL, firewall, bot protection | Cloudflare free plan + Turnstile | Free | Enterprise-grade speed and security at ₹0 |
@@ -258,7 +258,7 @@ If your team prefers PHP, Laravel runs on the same server at the same cost. Deci
 | Domain | Unavoidable · yearly | ✅ **Already purchased by the client** (2026-09-11) — only the yearly renewal from now on |
 | Server — hosts website, database **and all uploads** | Unavoidable · monthly | ✅ **Hostinger KVM 1 (India) — ₹599 / month** on the 2-year term (≈₹14,376 upfront + 18% GST); renews ₹999 / month |
 | TRAI DLT registration | **Deferred** (not needed with Firebase) | ₹0 now; ₹5,000 + GST later if the client wants their own sender name |
-| SMS OTP (Firebase, Phase 2) | Per SMS | ≈₹0.85 per SMS → **≈₹50/month** at 10–20 students |
+| SMS OTP (Firebase, Phase 2) | Per SMS | First 10 a day free, then ≈₹6 per SMS → **≈₹0/month** at 10–20 students |
 | Razorpay | Per payment | ~2% of each payment — only when the client earns |
 | WhatsApp Cloud API | Per message | ~₹100–200 per 1,000 automated messages |
 | Cloudflare, R2, Resend, GA4, GTM, Search Console, Sentry, GitHub, PostgreSQL, backups | Free tiers / open source | ₹0 |
