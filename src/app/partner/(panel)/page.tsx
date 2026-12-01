@@ -152,7 +152,7 @@ export default async function PartnerLeadSheetPage() {
 
       {links.length > 0 && (
         <details className="mt-4 rounded-lg border border-gray-200 bg-surface-alt p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-primary-700">
+          <summary className="cursor-pointer py-2 text-sm font-semibold text-primary-700">
             Payment links: send a student a plan to buy
           </summary>
           <p className="mt-2 text-xs text-gray-600">

@@ -33,7 +33,7 @@ export function PageHero({
         )}
       >
         {above && (
-          <div className="mb-4 text-sm text-primary-100 [&_a]:font-medium [&_a]:text-white [&_a:hover]:underline">
+          <div className="mb-4 text-sm text-primary-100 [&_a]:-my-2.5 [&_a]:inline-block [&_a]:py-2.5 [&_a]:font-medium [&_a]:text-white [&_a:hover]:underline">
             {above}
           </div>
         )}

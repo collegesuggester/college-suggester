@@ -76,7 +76,7 @@ export function SignInForm({ forgotHref }: { forgotHref?: string }) {
           {forgotHref && (
             <Link
               href={forgotHref as Route}
-              className="text-sm font-medium text-primary-700 hover:text-primary-800 hover:underline"
+              className="-my-2 py-2 text-sm font-medium text-primary-700 hover:text-primary-800 hover:underline"
             >
               Forgot your password?
             </Link>

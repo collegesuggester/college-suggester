@@ -9,7 +9,7 @@ import { readVariants, type StoredVariants } from "@/lib/media/image-rules";
 import { slugify } from "@/lib/slug";
 
 import { searchBudgetRange } from "./fee-bands";
-import { formatLocation, localizedName, universityInitials } from "./format";
+import { formatLocation, localizedName } from "./format";
 import {
   type AdmissionStatusFilter,
   type UniversityFilters,
@@ -482,46 +482,6 @@ export const getHomepageUniversities = cache(
 /** How many colleges students can see right now (the homepage's hero badge). */
 export const countLiveUniversities = cache(async (): Promise<number> =>
   db.university.count({ where: { visibility: "live", archivedAt: null } }),
-);
-
-export type StripUniversity = {
-  slug: string;
-  /** The short name where there is one ("BITS Pilani"), else the full name. */
-  name: string;
-  fullName: string;
-  initials: string;
-  location: string;
-};
-
-/**
- * Every live college, for the homepage's moving strip: name and place only,
- * no figures. The client's homepage order first, then A to Z.
- */
-export const getUniversityStrip = cache(
-  async (locale: string): Promise<StripUniversity[]> => {
-    const rows = await db.university.findMany({
-      where: { visibility: "live", archivedAt: null },
-      orderBy: [{ homepageSort: "asc" }, { name: "asc" }],
-      take: 30,
-      select: {
-        slug: true,
-        name: true,
-        shortName: true,
-        city: { select: { nameI18n: true } },
-        state: { select: { nameI18n: true } },
-      },
-    });
-    return rows.map((row) => ({
-      slug: row.slug,
-      name: row.shortName?.trim() || row.name,
-      fullName: row.name,
-      initials: universityInitials(row.name),
-      location: formatLocation(
-        localizedName(row.city.nameI18n, locale),
-        localizedName(row.state.nameI18n, locale),
-      ),
-    }));
-  },
 );
 
 export type FilterOption = { value: string; label: string };

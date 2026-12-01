@@ -51,6 +51,7 @@ test.describe("Home page", () => {
   test("the highlights slider moves, pauses, and every slide leads somewhere real", async ({
     page,
     request,
+    isMobile,
   }) => {
     await page.goto("/");
     const slider = page.getByRole("region", { name: "Highlights" });
@@ -64,8 +65,16 @@ test.describe("Home page", () => {
 
     const dots = slider.getByRole("button", { name: /^Go to slide/ });
     await expect(dots.first()).toHaveAttribute("aria-current", "true");
-    await slider.getByRole("button", { name: "Next slide" }).click();
+    await dots.nth(1).click();
     await expect(dots.nth(1)).toHaveAttribute("aria-current", "true");
+    // Phones swipe (and have the dots); the arrows are for larger screens.
+    const next = slider.getByRole("button", { name: "Next slide" });
+    if (isMobile) {
+      await expect(next).toBeHidden();
+    } else {
+      await next.click();
+      await expect(dots.nth(2)).toHaveAttribute("aria-current", "true");
+    }
 
     // Every call to action opens a page that exists (or the form on this page).
     for (const href of await slider

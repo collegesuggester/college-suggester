@@ -22,7 +22,18 @@
     "important": "महत्वपूर्ण",
     "support": "सहायता",
     "joinAsPartner": "पार्टनर बनें",
-    "copyright": "© {year} College Suggester. सर्वाधिकार सुरक्षित।"
+    "copyright": "© {year} College Suggester. सर्वाधिकार सुरक्षित।",
+    "contactTitle": "हमसे बात करें",
+    "contactIntro": "किसी कॉलेज या प्रवेश के बारे में सवाल? कॉल, WhatsApp, ईमेल करें या हमसे मिलें।",
+    "callUs": "कॉल करें",
+    "whatsAppUs": "WhatsApp",
+    "emailUs": "ईमेल करें",
+    "visitUs": "हमसे मिलें",
+    "getDirections": "रास्ता देखें",
+    "about": "छात्रों और अभिभावकों के लिए निःशुल्क, ईमानदार मार्गदर्शन: कॉलेजों की तुलना करें, फ़ीस आधिकारिक स्रोत से जाँचें और अपनी भाषा में काउंसलर से बात करें।",
+    "partnerTitle": "क्या आप काउंसलर हैं?",
+    "partnerBody": "College Suggester के साथ छात्रों का मार्गदर्शन करें।",
+    "backToTop": "ऊपर जाएँ"
   },
   "StickyBar": {
     "call": "कॉल",
@@ -37,7 +48,6 @@
     "heroPoint3": "आपकी भाषा में मार्गदर्शन",
     "heroExplore": "विश्वविद्यालय देखें",
     "heroListed": "{count} विश्वविद्यालय सूचीबद्ध",
-    "heroStripLabel": "हमारी सूची के कॉलेज",
     "sliderLabel": "मुख्य बातें",
     "sliderSlide": "स्लाइड {n} / {total}",
     "sliderGoTo": "स्लाइड {n} पर जाएँ",
@@ -405,7 +415,8 @@
     "stillConfusedBody": "काउंसलर आपको इन कॉलेजों के बारे में समझा सकते हैं — कोर्स, फीस और एडमिशन की पूरी प्रक्रिया।",
     "viewCollege": "{name} देखें",
     "collegeC": "तीसरा कॉलेज (वैकल्पिक)",
-    "trioTitle": "{a} बनाम {b} बनाम {c}"
+    "trioTitle": "{a} बनाम {b} बनाम {c}",
+    "swipeHint": "सभी कॉलेज देखने के लिए बगल में स्वाइप करें"
   },
   "Finder": {
     "title": "अपने प्रतिशत के अनुसार कॉलेज खोजें",
@@ -664,6 +675,9 @@
     "error_tooManyAttempts": "बहुत सारे गलत कोड। नया कोड मांगें।",
     "error_notStudentNumber": "यह नंबर किसी पार्टनर या स्टाफ अकाउंट का है। कृपया पार्टनर लॉगिन का उपयोग करें।",
     "error_suspended": "यह अकाउंट निलंबित है। कृपया हमसे संपर्क करें।",
+    "error_codeNotAccepted": "यह कोड सही नहीं है। SMS देखकर फिर से कोशिश करें, या नया कोड मँगाएँ।",
+    "error_invalidToken": "हम आपका नंबर पुष्टि नहीं कर पाए। कृपया नया कोड मँगाएँ।",
+    "recaptchaNote": "यह साइट reCAPTCHA से सुरक्षित है; Google की <privacy>गोपनीयता नीति</privacy> और <terms>सेवा की शर्तें</terms> लागू होती हैं।",
     "areaLabel": "स्टूडेंट क्षेत्र",
     "navDashboard": "डैशबोर्ड",
     "navProfile": "मेरी प्रोफ़ाइल",

@@ -70,12 +70,19 @@ export function Carousel({
   const lessMotion = useLessMotion();
   const playing = choice === "play" || (choice === "auto" && !lessMotion);
 
+  // While a button is gliding the track to a slide, the scroll events on the
+  // way report the slides it passes; following them made a quick second tap
+  // count from the wrong slide. So they're ignored until it arrives (or a
+  // second later, in case a swipe took over).
+  const gliding = useRef<{ target: number; until: number } | null>(null);
+
   const goTo = useCallback(
     (next: number) => {
       const track = trackRef.current;
       if (!track) return;
       const target = (next + count) % count;
       const reduced = window.matchMedia(LESS_MOTION).matches;
+      gliding.current = reduced ? null : { target, until: Date.now() + 1000 };
       // Scrolls the slider only, never the page.
       track.scrollTo({
         left: target * track.clientWidth,
@@ -86,11 +93,18 @@ export function Carousel({
     [count],
   );
 
-  // Swiping (or the buttons) moves the track: follow where it settles.
+  // Swiping moves the track: follow where it settles.
   const onScroll = useCallback(() => {
     const track = trackRef.current;
     if (!track || track.clientWidth === 0) return;
     const current = Math.round(track.scrollLeft / track.clientWidth);
+    const glide = gliding.current;
+    if (glide) {
+      if (current === glide.target || Date.now() > glide.until) {
+        gliding.current = null;
+      }
+      if (current !== glide.target && Date.now() <= glide.until) return;
+    }
     setIndex((value) => (value === current ? value : current));
   }, []);
 
@@ -176,7 +190,8 @@ export function Carousel({
             ))}
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-2">
+          {/* Phones swipe (and have the dots), so the arrows come in from sm. */}
+          <div className="pointer-events-auto hidden items-center gap-2 sm:flex">
             <button
               type="button"
               onClick={() => goTo(index - 1)}

@@ -119,18 +119,6 @@
     }
   }
 
-  /* The homepage's university strip: two copies side by side, moved by
-     exactly one copy's width, so the loop never jumps. */
-  --animate-marquee: marquee 45s linear infinite;
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
   /* Sign-in cards and panel content settle in (off with reduced motion). */
   --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   @keyframes rise {
@@ -188,6 +176,24 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Phones and small tablets: form fields at 16px at least. Safari on iOS zooms
+   the whole page in when a field with smaller text is tapped, and doesn't zoom
+   back out: the commonest "this site is awkward on my phone" complaint. */
+@media (width < 48rem) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font-size: max(1rem, 1em) !important;
+  }
+}
+
+/* Google's invisible reCAPTCHA (student sign-in, Firebase): its floating
+   badge would sit on the phone bar. Hiding it is allowed when the page says
+   reCAPTCHA is in use, which the sign-in form does (Student.recaptchaNote). */
+.grecaptcha-badge {
+  visibility: hidden;
 }
 
 /* Page container: 1200px max, 16 / 24 / 32px side padding */

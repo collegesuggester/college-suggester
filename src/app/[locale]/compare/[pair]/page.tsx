@@ -80,7 +80,7 @@ function Row({ label, cells }: { label: string; cells: ReactNode[] }) {
     <tr className="border-t border-gray-200">
       <th
         scope="row"
-        className="sticky start-0 bg-white p-3 text-start text-sm font-medium text-gray-600"
+        className="sticky start-0 z-10 w-28 bg-white p-3 text-start text-sm font-medium text-gray-600 sm:w-40"
       >
         {label}
       </th>
@@ -152,13 +152,17 @@ export default async function ComparePairPage({
           {titleFor(t, colleges)}
         </h1>
 
-        <div className="mt-6 overflow-x-auto">
+        {/* Phones: the table scrolls sideways; say so. */}
+        <p className="mt-4 text-sm text-gray-500 sm:hidden">
+          {t("swipeHint")} →
+        </p>
+        <div className="mt-3 overflow-x-auto overscroll-x-contain sm:mt-6">
           <table
-            className={`w-full border-collapse text-start ${colleges.length === 3 ? "min-w-[820px]" : "min-w-[640px]"}`}
+            className={`w-full border-collapse text-start ${colleges.length === 3 ? "min-w-[40rem] sm:min-w-[820px]" : "min-w-[29rem] sm:min-w-[640px]"}`}
           >
             <thead>
               <tr>
-                <td className="w-40" />
+                <td className="sticky start-0 z-10 w-28 bg-white sm:w-40" />
                 {colleges.map((university) => (
                   <th
                     key={university.slug}

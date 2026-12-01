@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /**
  * The JEE Main candidate count, set from the admin Settings page and read by
@@ -8,6 +8,15 @@ const EDITOR = {
   email: "editor@example.test",
   password: "test-editor-password",
 };
+
+/** Phones fold the college list's filters behind "Filters": open them. */
+async function openFilters(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const filters = page.locator("#university-filters");
+  if (!(await filters.evaluate((d) => (d as HTMLDetailsElement).open))) {
+    await filters.locator("summary").click();
+  }
+}
 
 test.describe("Settings", () => {
   test("the JEE percentile box appears once a count is set, and goes when it is cleared", async ({
@@ -48,6 +57,7 @@ test.describe("Settings", () => {
     await expect(page.getByText(/Students can now search/)).toBeVisible();
 
     await page.goto("/universities");
+    await openFilters(page);
     await expect(page.getByLabel("My JEE Main percentile")).toBeVisible();
 
     // Cleared again: the box goes.

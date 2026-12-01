@@ -22,7 +22,18 @@
     "important": "Important",
     "support": "Support",
     "joinAsPartner": "Join as Partner",
-    "copyright": "© {year} College Suggester. All rights reserved."
+    "copyright": "© {year} College Suggester. All rights reserved.",
+    "contactTitle": "Talk to us",
+    "contactIntro": "Questions about a college or an admission? Call, WhatsApp, email or visit us.",
+    "callUs": "Call us",
+    "whatsAppUs": "WhatsApp",
+    "emailUs": "Email us",
+    "visitUs": "Visit us",
+    "getDirections": "Get directions",
+    "about": "Free, honest guidance for students and parents: compare colleges, check fees at the source and talk to a counsellor in your language.",
+    "partnerTitle": "Are you a counsellor?",
+    "partnerBody": "Guide students with College Suggester.",
+    "backToTop": "Back to top"
   },
   "StickyBar": {
     "call": "Call",
@@ -37,7 +48,6 @@
     "heroPoint3": "Guidance in your language",
     "heroExplore": "Explore universities",
     "heroListed": "{count, plural, one {# university} other {# universities}} listed",
-    "heroStripLabel": "Colleges on our list",
     "sliderLabel": "Highlights",
     "sliderSlide": "Slide {n} of {total}",
     "sliderGoTo": "Go to slide {n}",
@@ -405,7 +415,8 @@
     "stillConfusedBody": "A counsellor can talk you through these colleges — courses, fees and what admission actually involves.",
     "viewCollege": "View {name}",
     "collegeC": "Third college (optional)",
-    "trioTitle": "{a} vs {b} vs {c}"
+    "trioTitle": "{a} vs {b} vs {c}",
+    "swipeHint": "Swipe sideways to see every college"
   },
   "Finder": {
     "title": "Find colleges for your percentage",
@@ -664,6 +675,9 @@
     "error_tooManyAttempts": "Too many wrong codes. Ask for a new one.",
     "error_notStudentNumber": "This number belongs to a partner or staff account. Please use the partner login.",
     "error_suspended": "This account is suspended. Please contact us.",
+    "error_codeNotAccepted": "That code isn't right. Check the SMS and try again, or ask for a new code.",
+    "error_invalidToken": "We couldn't confirm your number. Please ask for a new code.",
+    "recaptchaNote": "This site is protected by reCAPTCHA; Google's <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply.",
     "areaLabel": "Student area",
     "navDashboard": "Dashboard",
     "navProfile": "My profile",

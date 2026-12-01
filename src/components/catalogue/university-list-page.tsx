@@ -5,6 +5,7 @@ import {
   searchUniversities,
 } from "@/lib/catalogue/universities";
 import { getJeeMainCandidates } from "@/lib/content/site-settings";
+import { getNonce } from "@/lib/security/nonce";
 import {
   hasActiveFilters,
   type UniversityFilters,
@@ -56,6 +57,7 @@ export async function UniversityListPage({
               filters={filters}
               options={options}
               showJeePercentile={candidates !== null}
+              nonce={await getNonce()}
             />
           </div>
 

@@ -14,16 +14,12 @@ import {
 import Image from "next/image";
 
 import { HomeSections } from "@/components/home/sections";
-import { UniversityStrip } from "@/components/home/university-strip";
 import { EnquirySection } from "@/components/leads/enquiry-section";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
-import {
-  countLiveUniversities,
-  getUniversityStrip,
-} from "@/lib/catalogue/universities";
+import { countLiveUniversities } from "@/lib/catalogue/universities";
 import {
   getContactDetails,
   getHomepageStats,
@@ -64,12 +60,11 @@ export default async function HomePage({
     notFound();
   }
   setRequestLocale(locale);
-  const [t, contact, stats, listed, strip] = await Promise.all([
+  const [t, contact, stats, listed] = await Promise.all([
     getTranslations("HomePage"),
     getContactDetails(),
     getHomepageStats(),
     countLiveUniversities(),
-    getUniversityStrip(locale),
   ]);
   const points = [t("heroPoint1"), t("heroPoint2"), t("heroPoint3")];
   // Around the photo, each drifting a little out of step with the others.
@@ -250,11 +245,6 @@ export default async function HomePage({
             />
           </div>
         </div>
-
-        {/* The live colleges, moving slowly along the bottom of the hero. */}
-        {strip.length >= 4 && (
-          <UniversityStrip items={strip} label={t("heroStripLabel")} />
-        )}
       </section>
       <HomeSections locale={locale} />
     </>

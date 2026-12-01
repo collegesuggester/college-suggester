@@ -1,8 +1,14 @@
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { FilterOptions } from "@/lib/catalogue/universities";
+
+import { CollapseOnSmallScreens } from "./collapse-on-small-screens";
+import { SMALL_SCREENS } from "./small-screens";
+
+const FILTERS_ID = "university-filters";
 import { SEARCH_BUDGETS } from "@/lib/catalogue/fee-bands";
 import { REGIONS } from "@/lib/catalogue/regions";
 import {
@@ -73,12 +79,15 @@ export function FilterPanel({
   options,
   basePath = "/universities",
   showJeePercentile = false,
+  nonce,
 }: {
   filters: UniversityFilters;
   options: FilterOptions;
   basePath?: string;
   /** Only when the official candidate count is set: a percentile can't be turned into a rank without it. */
   showJeePercentile?: boolean;
+  /** The page's CSP nonce, for the script that folds the filters on phones. */
+  nonce?: string;
 }) {
   const t = useTranslations("Universities");
   const tc = useTranslations("Catalogue");
@@ -118,13 +127,25 @@ export function FilterPanel({
       </div>
 
       {/*
-       * Open on every screen: a closed <details> can't be forced open by CSS on
-       * desktop, and hiding the filters behind a tap is only worth it once the
-       * mobile bottom sheet arrives with the JavaScript-enhanced filters.
+       * Sent open (desktop shows the filters beside the results, and without
+       * JavaScript they still work everywhere). On phones and tablets the
+       * script right after closes it before the first paint, so the colleges
+       * come first and "Filters" opens them: eleven dropdowns used to push
+       * the first result about two screens down.
        */}
-      <details className="group mt-4" open>
-        <summary className="cursor-pointer list-none text-sm font-semibold text-primary-700 lg:hidden [&::-webkit-details-marker]:hidden">
+      <details
+        id={FILTERS_ID}
+        className="group mt-4"
+        open
+        suppressHydrationWarning
+      >
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-lg border border-primary-200 bg-white px-4 text-sm font-semibold text-primary-700 shadow-xs lg:hidden [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
           {count > 0 ? t("filtersWithCount", { count }) : t("filters")}
+          <ChevronDown
+            aria-hidden="true"
+            className="ms-auto size-4 transition-transform group-open:rotate-180"
+          />
         </summary>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -300,6 +321,14 @@ export function FilterPanel({
           )}
         </div>
       </details>
+      <script
+        nonce={nonce}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{
+          __html: `(function(){var d=document.getElementById(${JSON.stringify(FILTERS_ID)});if(d&&window.matchMedia(${JSON.stringify(SMALL_SCREENS)}).matches)d.open=false})()`,
+        }}
+      />
+      <CollapseOnSmallScreens id={FILTERS_ID} />
     </form>
   );
 }

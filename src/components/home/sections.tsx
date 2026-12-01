@@ -676,7 +676,7 @@ async function AdmissionTypes({ locale }: { locale: string }) {
           aria-hidden="true"
           className="absolute inset-0 -z-10 opacity-90 bg-hero"
         />
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+        <ul className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
           {trust.map(({ n, icon: Icon }) => (
             <li key={n} className="flex items-start gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300 ring-1 ring-white/15">

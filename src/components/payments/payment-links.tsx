@@ -32,7 +32,7 @@ export function PaymentLinks({
         return (
           <li
             key={link.url}
-            className="flex flex-wrap items-center gap-2 rounded-md border border-gray-200 bg-white p-3"
+            className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border border-gray-200 bg-white p-3"
           >
             <span className="min-w-0 flex-1">
               <span className="block font-medium text-ink">
@@ -52,7 +52,13 @@ export function PaymentLinks({
               ) : (
                 <Copy aria-hidden="true" className="size-4" />
               )}
-              {copied === link.url ? "Copied" : `Copy ${link.plan} link`}
+              {copied === link.url ? (
+                "Copied"
+              ) : (
+                <>
+                  Copy <span className="sr-only">{link.plan}</span> link
+                </>
+              )}
             </button>
             <a
               href={`https://wa.me/?text=${encodeURIComponent(message)}`}

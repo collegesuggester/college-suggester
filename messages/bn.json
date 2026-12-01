@@ -22,7 +22,18 @@
     "important": "গুরুত্বপূর্ণ",
     "support": "সহায়তা",
     "joinAsPartner": "পার্টনার হন",
-    "copyright": "© {year} College Suggester. সর্বস্বত্ব সংরক্ষিত।"
+    "copyright": "© {year} College Suggester. সর্বস্বত্ব সংরক্ষিত।",
+    "contactTitle": "আমাদের সাথে কথা বলুন",
+    "contactIntro": "কোনো কলেজ বা ভর্তি নিয়ে প্রশ্ন? কল, WhatsApp, ইমেল করুন বা আমাদের অফিসে আসুন।",
+    "callUs": "কল করুন",
+    "whatsAppUs": "WhatsApp",
+    "emailUs": "ইমেল করুন",
+    "visitUs": "আমাদের অফিস",
+    "getDirections": "পথ দেখুন",
+    "about": "ছাত্রছাত্রী ও অভিভাবকদের জন্য বিনামূল্যে, সৎ পরামর্শ: কলেজ তুলনা করুন, ফি অফিসিয়াল উৎস থেকে যাচাই করুন এবং নিজের ভাষায় কাউন্সেলরের সাথে কথা বলুন।",
+    "partnerTitle": "আপনি কি কাউন্সেলর?",
+    "partnerBody": "College Suggester-এর সাথে ছাত্রছাত্রীদের পথ দেখান।",
+    "backToTop": "উপরে যান"
   },
   "StickyBar": {
     "call": "কল",
@@ -37,7 +48,6 @@
     "heroPoint3": "আপনার ভাষায় পরামর্শ",
     "heroExplore": "বিশ্ববিদ্যালয় দেখুন",
     "heroListed": "{count}টি বিশ্ববিদ্যালয় তালিকাভুক্ত",
-    "heroStripLabel": "আমাদের তালিকার কলেজ",
     "sliderLabel": "মূল বিষয়",
     "sliderSlide": "স্লাইড {n} / {total}",
     "sliderGoTo": "স্লাইড {n}-এ যান",
@@ -405,7 +415,8 @@
     "stillConfusedBody": "একজন কাউন্সেলর এই কলেজগুলি বুঝিয়ে দিতে পারেন — কোর্স, ফি এবং ভর্তির পুরো প্রক্রিয়া।",
     "viewCollege": "{name} দেখুন",
     "collegeC": "তৃতীয় কলেজ (ঐচ্ছিক)",
-    "trioTitle": "{a} বনাম {b} বনাম {c}"
+    "trioTitle": "{a} বনাম {b} বনাম {c}",
+    "swipeHint": "সব কলেজ দেখতে পাশে সোয়াইপ করুন"
   },
   "Finder": {
     "title": "আপনার শতাংশ অনুযায়ী কলেজ খুঁজুন",
@@ -664,6 +675,9 @@
     "error_tooManyAttempts": "অনেকগুলি ভুল কোড। নতুন কোড চান।",
     "error_notStudentNumber": "এই নম্বরটি একটি পার্টনার বা স্টাফ অ্যাকাউন্টের। অনুগ্রহ করে পার্টনার লগইন ব্যবহার করুন।",
     "error_suspended": "এই অ্যাকাউন্টটি স্থগিত। অনুগ্রহ করে আমাদের সাথে যোগাযোগ করুন।",
+    "error_codeNotAccepted": "কোডটি সঠিক নয়। SMS দেখে আবার চেষ্টা করুন, অথবা নতুন কোড চান।",
+    "error_invalidToken": "আমরা আপনার নম্বর নিশ্চিত করতে পারিনি। অনুগ্রহ করে নতুন কোড চান।",
+    "recaptchaNote": "এই সাইটটি reCAPTCHA দ্বারা সুরক্ষিত; Google-এর <privacy>গোপনীয়তা নীতি</privacy> এবং <terms>পরিষেবার শর্তাবলী</terms> প্রযোজ্য।",
     "areaLabel": "স্টুডেন্ট এলাকা",
     "navDashboard": "ড্যাশবোর্ড",
     "navProfile": "আমার প্রোফাইল",

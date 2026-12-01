@@ -369,7 +369,7 @@ export async function UniversityDetailView({
                   href={university.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="inline-flex items-center gap-1.5 font-medium text-primary-700 underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary-700 underline underline-offset-4"
                 >
                   {t("officialWebsite")}
                   <ExternalLink aria-hidden="true" className="size-4" />
