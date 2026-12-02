@@ -28,12 +28,17 @@ export function organizationLd(input: {
   phone: string | null;
   email: string | null;
   address: string | null;
+  /** Absolute URL of the logo (Google: 112x112 px at least). */
+  logoUrl?: string | null;
+  alternateNames?: readonly string[];
 }): Json {
   return clean({
     "@context": "https://schema.org",
     "@type": "Organization",
     name: input.name,
+    alternateName: input.alternateNames ? [...input.alternateNames] : null,
     url: input.url,
+    logo: input.logoUrl,
     email: input.email,
     telephone: input.phone ? `+${input.phone.replace(/^\+/, "")}` : null,
     address: input.address
@@ -46,13 +51,22 @@ export function organizationLd(input: {
   });
 }
 
-export function websiteLd(input: { name: string; url: string }): Json {
-  return {
+/**
+ * The site's name for search results (Google's "site name"): the name, and
+ * the other ways people write it, on the homepage.
+ */
+export function websiteLd(input: {
+  name: string;
+  url: string;
+  alternateNames?: readonly string[];
+}): Json {
+  return clean({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: input.name,
+    alternateName: input.alternateNames ? [...input.alternateNames] : null,
     url: input.url,
-  };
+  });
 }
 
 export function universityLd(input: {

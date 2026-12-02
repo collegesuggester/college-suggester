@@ -51,11 +51,20 @@ export async function generateMetadata({
       locale,
       title: siteConfig.name,
       description: t("description"),
+      images: [
+        {
+          url: siteConfig.logo.path,
+          width: siteConfig.logo.width,
+          height: siteConfig.logo.height,
+          alt: siteConfig.name,
+        },
+      ],
     },
     twitter: {
       card: "summary",
       title: siteConfig.name,
       description: t("description"),
+      images: [siteConfig.logo.path],
     },
     // A staging site is never indexed (it is also behind a password).
     ...(process.env.SITE_NOINDEX === "1"

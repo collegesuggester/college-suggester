@@ -33,8 +33,11 @@ export async function generateMetadata({
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return {
+    // The brand, then what the site is for: what a search result shows.
+    title: { absolute: t("homeTitle") },
     alternates: {
       canonical: localizedPath(locale, "/"),
       languages: languageAlternates("/"),
@@ -98,10 +101,16 @@ export default async function HomePage({
           phone: contact.phone,
           email: contact.email,
           address: contact.address,
+          logoUrl: new URL(siteConfig.logo.path, siteConfig.url).toString(),
+          alternateNames: siteConfig.alternateNames,
         })}
       />
       <JsonLd
-        data={websiteLd({ name: siteConfig.name, url: siteConfig.url })}
+        data={websiteLd({
+          name: siteConfig.name,
+          url: siteConfig.url,
+          alternateNames: siteConfig.alternateNames,
+        })}
       />
 
       <section className="relative isolate overflow-hidden text-white bg-hero">

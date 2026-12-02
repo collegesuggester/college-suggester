@@ -7,6 +7,7 @@ import {
   jsonLdString,
   organizationLd,
   universityLd,
+  websiteLd,
 } from "./json-ld";
 
 describe("organizationLd", () => {
@@ -36,6 +37,41 @@ describe("organizationLd", () => {
     });
     expect(ld.telephone).toBe("+919876543210");
     expect(ld.email).toBe("hi@example.in");
+  });
+
+  it("carries the logo and the other ways the name is written", () => {
+    const ld = organizationLd({
+      name: "College Suggester",
+      url: "https://example.in",
+      phone: null,
+      email: null,
+      address: null,
+      logoUrl: "https://example.in/brand/logo.png",
+      alternateNames: ["CollegeSuggester", "example.in"],
+    });
+    expect(ld.logo).toBe("https://example.in/brand/logo.png");
+    expect(ld.alternateName).toEqual(["CollegeSuggester", "example.in"]);
+  });
+});
+
+describe("websiteLd", () => {
+  it("names the site, with its alternate names when given", () => {
+    expect(
+      websiteLd({
+        name: "College Suggester",
+        url: "https://example.in",
+        alternateNames: ["CollegeSuggester"],
+      }),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "College Suggester",
+      alternateName: ["CollegeSuggester"],
+      url: "https://example.in",
+    });
+    expect(
+      websiteLd({ name: "College Suggester", url: "https://example.in" }),
+    ).not.toHaveProperty("alternateName");
   });
 });
 

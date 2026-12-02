@@ -1,6 +1,7 @@
 {
   "Metadata": {
-    "description": "Explore top universities, courses, fees, eligibility and admission guidance in one place."
+    "description": "Explore top universities, courses, fees, eligibility and admission guidance in one place.",
+    "homeTitle": "College Suggester: Find the Right College in India"
   },
   "Layout": {
     "skipToContent": "Skip to content"
