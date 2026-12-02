@@ -1,0 +1,10 @@
+# Refreshes Cloudflare's addresses for Nginx and the firewall.
+# Install with cloudflare-ips.timer (see deploy/README.md).
+[Unit]
+Description=Refresh Cloudflare's address ranges (Nginx real IP, firewall)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/sbin/cloudflare-ips.sh

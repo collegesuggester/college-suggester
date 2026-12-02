@@ -54,21 +54,42 @@ Guides to forward to the client for each of these: [docs/06-client-setup-guides.
    Use letters and digits in the password (it goes into a URL).
 5. Put the settings in place: copy `env.production.example` to `/etc/college-suggester/production.env`, fill it in, then
    `chown root:deploy /etc/college-suggester/production.env && chmod 640 /etc/college-suggester/production.env`.
-6. Install Nginx and the service:
+6. The service: `cp deploy/systemd/college-suggester.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable college-suggester`
+   (it starts with the first release).
+7. Cloudflare first: the domain's DNS on Cloudflare, `A @ → SERVER` and `CNAME www → DOMAIN`, both **proxied** (orange cloud).
+8. Web traffic only through Cloudflare, and Nginx told which addresses are Cloudflare's (refreshed monthly):
    ```
-   cp deploy/nginx/college-suggester.conf /etc/nginx/sites-available/college-suggester
+   install -m 755 deploy/scripts/cloudflare-ips.sh /usr/local/sbin/
+   cp deploy/systemd/cloudflare-ips.* /etc/systemd/system/
+   bash /usr/local/sbin/cloudflare-ips.sh && systemctl daemon-reload && systemctl enable --now cloudflare-ips.timer
+   ```
+9. Nginx and the certificate. The certificate comes first (the full site file names it), from an HTTP-only site that
+   answers certbot's challenge under `/var/www/certbot`; the full file keeps that path on ports 80 and 443, so renewals
+   work with Cloudflare's "Always Use HTTPS" on:
+   ```
    cp deploy/nginx/college-suggester-proxy.conf /etc/nginx/snippets/
-   ln -s /etc/nginx/sites-available/college-suggester /etc/nginx/sites-enabled/
-   cp deploy/systemd/college-suggester.service /etc/systemd/system/
+   rm /etc/nginx/sites-enabled/default        # the full file has its own catch-all
+   # a temporary port-80 server for DOMAIN and www.DOMAIN with
+   #   location /.well-known/acme-challenge/ { root /var/www/certbot; }
+   certbot certonly --webroot -w /var/www/certbot -d DOMAIN -d www.DOMAIN \
+     --register-unsafely-without-email --agree-tos --deploy-hook "systemctl reload nginx"
+   sed 's/EXAMPLE\.IN/DOMAIN/g' deploy/nginx/college-suggester.conf > /etc/nginx/sites-available/college-suggester
+   ln -sfn /etc/nginx/sites-available/college-suggester /etc/nginx/sites-enabled/
+   nginx -t && systemctl reload nginx && certbot renew --dry-run
    ```
-   Replace `EXAMPLE.IN` in the Nginx file with the real domain. Get the certificate first with `certbot certonly --nginx -d DOMAIN -d www.DOMAIN`, then `nginx -t && systemctl reload nginx`.
-   Cloudflare's IP list for the `real-ip` snippet: https://www.cloudflare.com/ips/
-7. In Cloudflare: proxy the domain (orange cloud), SSL mode **Full (strict)**, turn on Bot Fight Mode.
+   Before launch, keep search engines out (removed at launch, §9):
+   `echo 'add_header X-Robots-Tag "noindex, nofollow" always;' > /etc/nginx/snippets/college-suggester-prelaunch.conf`
+10. In Cloudflare: **SSL/TLS → Full (strict)** (a new site starts on an automatic mode that may talk plain HTTP to the
+    server, and then the port-80 redirect would loop), **Always Use HTTPS** and **Automatic HTTPS Rewrites** on, minimum
+    TLS 1.2. Bot Fight Mode: only once certificate renewals and any payment webhooks are known to pass it (on the free
+    plan it can't be skipped for a path).
 
 ## 3. Staging (client testing)
 
-Repeat step 6 with the `-staging` files (port 3001, its own database `college_suggester_staging`, its own
-`/etc/college-suggester/staging.env` with `SITE_NOINDEX=1` and `NEXT_PUBLIC_SITE_URL=https://staging.DOMAIN`), and
+Repeat steps 6 and 9 with the `-staging` files (port 3001, its own database `college_suggester_staging`, its own
+`/etc/college-suggester/staging.env` with `NEXT_PUBLIC_SITE_URL=https://staging.DOMAIN`; its Nginx file sends
+X-Robots-Tag itself, which is what keeps it out of search engines: `SITE_NOINDEX=1` in an env file doesn't reach
+robots.txt, which is built in CI), and
 `htpasswd -c /etc/nginx/.htpasswd-staging client`. Copy the systemd unit to `college-suggester-staging.service` and change
 its port, folder and env file. The client tests here before anything goes to production.
 
@@ -188,5 +209,6 @@ A backup you have never restored is a hope, not a backup. Do this on a quiet day
 - [ ] A test lead reaches the admin inbox and the alert email arrives
 - [ ] Turnstile keys set; a bot-like burst of enquiries is refused
 - [ ] Backup ran and a restore was rehearsed
-- [ ] `SITE_NOINDEX` is **not** set on production
+- [ ] Search engines let in: `rm /etc/nginx/snippets/college-suggester-prelaunch.conf && nginx -t && systemctl reload nginx`,
+      then no `x-robots-tag` header on the homepage (`curl -sI https://DOMAIN/`)
 - [ ] Lighthouse mobile ≥ 90 on the homepage, a university page and the college list
