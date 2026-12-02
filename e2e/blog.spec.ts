@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { startHeading } from "./helpers/editor";
+
 /**
  * The blog (BLOG-01…04): an editor writes an article in the admin panel,
  * publishing waits for a real article, and visitors read it with related
@@ -56,13 +58,14 @@ test("write an article, publish it, and read it on the site", async ({
   await editor.click();
   await editor.press("Control+a");
   await editor.press("Delete");
-  await page.getByRole("button", { name: "Heading", exact: true }).click();
+  await startHeading(page, editor);
   // Pasted, not typed key by key: typing 170 words is slow on a busy laptop.
-  // Back in the editor (the toolbar button had the focus), then type.
-  await editor.focus();
   await page.keyboard.insertText("What to compare");
   await editor.press("Enter");
   await page.keyboard.insertText(LONG_TEXT);
+  await expect(
+    editor.getByRole("heading", { level: 2, name: "What to compare" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
   await page.getByRole("button", { name: "Publish" }).click();

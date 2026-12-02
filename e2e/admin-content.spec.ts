@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { startHeading } from "./helpers/editor";
+
 /**
  * The Content area: pages, homepage sections, questions, testimonials, menus
  * and plans, from the admin panel to what visitors see (A15).
@@ -25,6 +27,32 @@ function stamp() {
   return `${String(Date.now()).slice(-6)}${test.info().workerIndex}`;
 }
 
+/**
+ * Puts the Disclaimer page back as a fresh database has it: hidden, with no
+ * text. Nothing to do on a first run; after a failed attempt it lets CI's
+ * retry (or a repeated run) test the same thing again, instead of failing
+ * because the page is already published.
+ */
+async function resetDisclaimer(page: Page) {
+  await page.goto("/admin/content/pages/disclaimer");
+  const editor = page.getByRole("textbox", { name: "Page text" });
+  await expect(editor).toBeVisible();
+  const hide = page.getByRole("button", { name: "Hide from the website" });
+  if (await hide.isVisible()) {
+    await hide.click();
+    await expect(
+      page.getByText(/Hidden\. It is off the website/),
+    ).toBeVisible();
+  }
+  if ((await editor.textContent())?.trim()) {
+    await editor.click();
+    await editor.press("ControlOrMeta+a");
+    await editor.press("Delete");
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  }
+}
+
 test.beforeEach(({ isMobile }) => {
   test.skip(isMobile, "Changes shared site content: one project is enough");
 });
@@ -34,6 +62,7 @@ test.describe("Pages", () => {
     page,
   }) => {
     await signIn(page);
+    await resetDisclaimer(page);
     await page.goto("/admin/content/pages/disclaimer");
 
     // Nothing to show, nothing to publish.
@@ -44,13 +73,15 @@ test.describe("Pages", () => {
     // Written in the writing editor: a heading from the toolbar, then text.
     const editor = page.getByRole("textbox", { name: "Page text" });
     await editor.click();
-    await page.getByRole("button", { name: "Heading", exact: true }).click();
-    await editor.focus();
+    await startHeading(page, editor);
     await page.keyboard.insertText("Disclaimer");
     await editor.press("Enter");
     await page.keyboard.insertText(
       "College Suggester gives guidance, not guarantees of admission.",
     );
+    await expect(
+      editor.getByRole("heading", { level: 2, name: "Disclaimer" }),
+    ).toBeVisible();
     // Even HTML sent past the editor is cleaned when saved.
     await page
       .locator('input[type="hidden"][name="body"]')
