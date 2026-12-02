@@ -23,7 +23,9 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"$TARGET_D
 sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$TARGET_DB\" OWNER college_suggester;"
 
 echo "== Loading the dump"
-sudo -u postgres pg_restore --no-owner --role=college_suggester --dbname="$TARGET_DB" "$DUMP"
+# Fed on standard input: the backups are readable by the deploy user only, so
+# the postgres user couldn't open the file itself.
+sudo -u postgres pg_restore --no-owner --role=college_suggester --dbname="$TARGET_DB" < "$DUMP"
 
 echo "== Sanity check (row counts)"
 sudo -u postgres psql -d "$TARGET_DB" -tAc \

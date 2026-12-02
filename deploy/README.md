@@ -153,16 +153,23 @@ Check the site in a browser, sign in to `/admin`, fill Settings, then load the c
 
 ## 7. Backups (set up before launch)
 
-1. Cloudflare R2: create a bucket `college-suggester-backups` and an API token limited to it.
-2. As the deploy user: `rclone config` → new remote called `r2` (type S3, provider Cloudflare).
-3. Create `/etc/college-suggester/backup.env` (mode 600) from the comments at the top of `scripts/backup.sh`.
-4. Enable the timer:
+Every night at 2:30 India time: the database (checked readable) and the uploads, kept on the server for 14 days in
+`/var/lib/college-suggester/backups` (deploy user only). That covers mistakes, not losing the server: add the off-server
+copy (steps 3–5) as soon as there is somewhere to put it.
+
+1. Enable the timer:
    ```
    cp deploy/systemd/college-suggester-backup.* /etc/systemd/system/
    systemctl daemon-reload && systemctl enable --now college-suggester-backup.timer
    ```
-5. Run it once by hand (`systemctl start college-suggester-backup`) and check the files appear in R2.
-6. Keep Hostinger's weekly snapshots on as a second, separate safety net.
+2. Run it once by hand (`systemctl start college-suggester-backup`, then `journalctl -u college-suggester-backup`)
+   and rehearse a restore (§8).
+3. Off the server, Cloudflare R2 (free up to 10 GB, but Cloudflare wants a card on file first): create a bucket
+   `college-suggester-backups` and an API token limited to it.
+4. As the deploy user: `rclone config` → new remote called `r2` (type S3, provider Cloudflare).
+5. Create `/etc/college-suggester/backup.env` (`root:deploy`, mode 640) with `RCLONE_REMOTE=r2:college-suggester-backups`
+   (other settings: the comments at the top of `scripts/backup.sh`); run step 2 again and check the files appear in R2.
+6. Keep Hostinger's weekly backups on (hPanel → VPS → Backups & Monitoring) as a separate safety net.
 
 ## 7a. Morning reminders
 
