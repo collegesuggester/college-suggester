@@ -1,8 +1,9 @@
 # Deployment: Hostinger KVM 1 (Ubuntu 24.04)
 
 Everything needed to run the site on one server, with the steps in order.
-Nothing here has been run on a real server yet: the KVM 1 is bought when the
-client is ready. Rehearse the whole list on the staging site first.
+`harden-server.sh` has been run on the client's KVM 1 (December 2026); the
+steps after it are being run for the first time there now. Rehearse changes on
+the staging site first.
 
 ```
 Visitor → Cloudflare (DNS, CDN, WAF, Turnstile) → Nginx (TLS) → Next.js (127.0.0.1:3000)
@@ -36,10 +37,15 @@ Guides to forward to the client for each of these: [docs/06-client-setup-guides.
 
 ## 2. Set the server up (once)
 
-1. On your own computer make an SSH key: `ssh-keygen -t ed25519 -C "college-suggester-deploy"`. The `.pub` file is public; the other stays secret.
-2. Log in to the server as root, copy `deploy/scripts/harden-server.sh` there, and run:
-   `DEPLOY_PUBLIC_KEY="<the .pub line>" bash harden-server.sh`
-3. **In a second window**, check `ssh deploy@SERVER` works with your key **before** closing the first window. Root and password logins are now off.
+1. On your own computer make two SSH keys (the `.pub` files are public; the others stay secret):
+   - yours, for looking after the server: `ssh-keygen -t ed25519 -C "college-suggester-deploy" -f ~/.ssh/college_suggester_deploy`.
+     Add its `.pub` line in hPanel (**VPS → Settings → SSH keys**): that is root's key.
+   - GitHub's, for deploying only (no passphrase, it runs unattended):
+     `ssh-keygen -t ed25519 -N "" -C "college-suggester-ci" -f ~/.ssh/college_suggester_ci`.
+2. Log in to the server as root with your key, copy `deploy/scripts/harden-server.sh` there, and run:
+   `DEPLOY_PUBLIC_KEY="<GitHub's .pub line>" bash harden-server.sh`
+3. **In a second window**, check both logins **before** closing the first window: `ssh -i ~/.ssh/college_suggester_deploy root@SERVER`
+   and `ssh -i ~/.ssh/college_suggester_ci deploy@SERVER`. Password logins are now off; root takes a key only.
 4. Create the database (as the `postgres` user):
    ```
    sudo -u postgres psql -c "CREATE ROLE college_suggester LOGIN PASSWORD 'LONG_RANDOM_PASSWORD';"
@@ -71,14 +77,14 @@ its port, folder and env file. The client tests here before anything goes to pro
 Create two **environments** (Settings → Environments): `staging` and `production` (add yourself as a required reviewer on
 `production`, so nothing goes live without a second look). In each, set:
 
-| Kind     | Name                 | Value                                                |
-| -------- | -------------------- | ---------------------------------------------------- |
-| Variable | `SITE_URL`           | `https://DOMAIN` (staging: `https://staging.DOMAIN`) |
-| Variable | `TURNSTILE_SITE_KEY` | the public Turnstile key                             |
-| Secret   | `DEPLOY_HOST`        | the server's IP address or name                      |
-| Secret   | `DEPLOY_USER`        | `deploy`                                             |
-| Secret   | `DEPLOY_SSH_KEY`     | the **private** key from step 1                      |
-| Secret   | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 SERVER`            |
+| Kind     | Name                 | Value                                                         |
+| -------- | -------------------- | ------------------------------------------------------------- |
+| Variable | `SITE_URL`           | `https://DOMAIN` (staging: `https://staging.DOMAIN`)          |
+| Variable | `TURNSTILE_SITE_KEY` | the public Turnstile key                                      |
+| Secret   | `DEPLOY_HOST`        | the server's IP address or name                               |
+| Secret   | `DEPLOY_USER`        | `deploy`                                                      |
+| Secret   | `DEPLOY_SSH_KEY`     | GitHub's **private** key from step 1 (`college_suggester_ci`) |
+| Secret   | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 SERVER`                     |
 
 Then switch the target on: **Settings → Secrets and variables → Actions → Variables** (repository variables, not the
 environment's): `DEPLOY_STAGING` = `true`, and later `DEPLOY_PRODUCTION` = `true`. Until a target is switched on, a
@@ -93,7 +99,7 @@ build tools:
 
 ```
 # window 1: open the tunnel and leave it running
-ssh -L 5433:localhost:5432 deploy@SERVER
+ssh -i ~/.ssh/college_suggester_deploy -N -L 5433:localhost:5432 root@SERVER
 
 # window 2, in the project folder (DATABASE_URL points at the tunnel)
 export DATABASE_URL="postgresql://college_suggester:PASSWORD@localhost:5433/college_suggester?schema=public"
