@@ -95,7 +95,13 @@ build never connects to a database; the real `DATABASE_URL` lives only in the se
 
 The first release is checked by opening the site, and the site needs its starting data. So the database is prepared
 first, from your own computer (a checkout of this repository) through a tunnel, which also means the server needs no
-build tools:
+build tools.
+
+On Windows, open the tunnel with Windows' own `ssh` (PowerShell, `C:\Windows\System32\OpenSSH\ssh.exe`), not Git
+Bash's: Git Bash's dropped the connection in the middle of a migration every time (`P1017 Server has closed the
+connection`). If that happens, check that nothing of the cut-off migration is in the database (PostgreSQL undid it
+when the connection dropped: its tables are not there), then mark it with
+`npx prisma migrate resolve --rolled-back <name>` and run `npm run db:deploy` again.
 
 ```
 # window 1: open the tunnel and leave it running
