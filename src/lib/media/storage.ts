@@ -15,7 +15,11 @@ import { isSafeMediaPath } from "./image-rules";
  * S3) changes this file only.
  */
 export function uploadsDir(): string {
-  return path.resolve(process.env.UPLOADS_DIR || "uploads");
+  // turbopackIgnore: a folder chosen at run time, not part of the build. Without
+  // it the build copies the whole project into the server package.
+  return path.resolve(
+    /* turbopackIgnore: true */ process.env.UPLOADS_DIR || "uploads",
+  );
 }
 
 /** The absolute path of a stored file, or null if the path isn't ours. */
@@ -56,7 +60,7 @@ export async function readMediaFile(filePath: string): Promise<Buffer | null> {
   const target = absolute(filePath);
   if (!target) return null;
   try {
-    return await readFile(target);
+    return await readFile(/* turbopackIgnore: true */ target);
   } catch {
     return null;
   }

@@ -35,7 +35,11 @@ const logSender: OtpSender = {
     console.info(`[otp] sign-in code for ${maskPhone(phone)}: ${code}`);
     const file = process.env.OTP_LOG_FILE;
     if (file) {
-      const target = path.resolve(process.cwd(), file);
+      // The browser tests' file, never part of the build.
+      const target = path.resolve(
+        /* turbopackIgnore: true */ process.cwd(),
+        file,
+      );
       await mkdir(path.dirname(target), { recursive: true });
       await appendFile(
         target,

@@ -114,7 +114,8 @@ export async function readDocumentFile(
   const target = absolute(filePath);
   if (!target) return null;
   try {
-    return await readFile(target);
+    // Under the uploads folder (storage.ts), not part of the build.
+    return await readFile(/* turbopackIgnore: true */ target);
   } catch {
     return null;
   }

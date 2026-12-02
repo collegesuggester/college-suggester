@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
     // The fonts drawn into PDF receipts and invoices.
     // (Brackets escaped: keys are globs matched against the route.)
     "/api/orders/\\[code\\]/receipt": ["./assets/fonts/*.ttf"],
+    // sharp's image library (libvips) is DLL/.so files that its native
+    // module loads without an import, so tracing leaves them out and sharp
+    // falls back to its WebAssembly build. Ship the whole package installed
+    // for the build's platform (Linux x64 in CI, as on the server).
+    "/*": ["./node_modules/@img/**/*"],
   },
   experimental: {
     serverActions: {

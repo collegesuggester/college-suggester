@@ -97,8 +97,11 @@ jobs:
       - name: Assemble the archive
         run: |
           set -euo pipefail
-          PRISMA_VERSION="$(node -p "require('./package.json').dependencies.prisma.replace(/^[^0-9]*/, '')")"
-          DOTENV_VERSION="$(node -p "require('./package.json').dependencies.dotenv.replace(/^[^0-9]*/, '')")"
+          # The exact versions npm ci installed (both are devDependencies, so
+          # they're read from node_modules, not package.json's ranges).
+          PRISMA_VERSION="$(node -p "require('./node_modules/prisma/package.json').version")"
+          DOTENV_VERSION="$(node -p "require('./node_modules/dotenv/package.json').version")"
+          echo "Migration tool: prisma@${PRISMA_VERSION}, dotenv@${DOTENV_VERSION}"
 
           mkdir release
           cp -r .next/standalone/. release/
@@ -106,7 +109,10 @@ jobs:
           # The migration tool (the Prisma CLI) is not part of the running
           # site, so it is installed beside it for `migrate deploy` only.
           mkdir migrator
-          (cd migrator && npm init -y >/dev/null && npm install --no-audit --no-fund "prisma@${PRISMA_VERSION}" "dotenv@${DOTENV_VERSION}")
+          # Same override as package.json: Prisma 7 pins a vulnerable effect.
+          (cd migrator && npm init -y >/dev/null \
+            && npm pkg set "overrides.effect=$(node -p "require('../package.json').overrides.effect")" \
+            && npm install --no-audit --no-fund "prisma@${PRISMA_VERSION}" "dotenv@${DOTENV_VERSION}")
           cp -rn migrator/node_modules/. release/node_modules/
 
           cp -r prisma prisma7.config.ts release/
