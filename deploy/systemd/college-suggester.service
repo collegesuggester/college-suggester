@@ -14,7 +14,14 @@ Group=deploy
 WorkingDirectory=/srv/college-suggester/current
 EnvironmentFile=/etc/college-suggester/production.env
 Environment=NODE_ENV=production
-Environment=HOSTNAME=127.0.0.1
+# 0.0.0.0, Next.js's own default, and not 127.0.0.1: Next.js calls its own
+# address "localhost" inside, so with 127.0.0.1 every page whose language
+# prefix it adds by rewrite (/plans -> /en/plans) looked like another server's
+# and was fetched over the network instead, with https once Nginx says the
+# visitor came by https: "Failed to proxy https://localhost:3000/en/plans",
+# a 500 or a redirect loop. ("localhost" listens on IPv6 ::1 only.) Port 3000
+# stays private: the firewall (ufw) lets in only SSH, HTTP and HTTPS.
+Environment=HOSTNAME=0.0.0.0
 Environment=PORT=3000
 ExecStart=/usr/bin/node server.js
 Restart=on-failure

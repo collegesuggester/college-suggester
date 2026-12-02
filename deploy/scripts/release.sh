@@ -32,8 +32,15 @@ mv -Tf "$APP_DIR/current.new" "$APP_DIR/current"
 sudo /usr/bin/systemctl restart "$SERVICE"
 
 echo "== Checking it came up"
+# The homepage as Nginx asks for it (https, by the visitor's address), and it
+# must answer 200 itself: a redirect is not a page. (/en only redirects to /,
+# so a release that broke every English page once passed as "healthy".)
+healthy() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' \
+        "http://127.0.0.1:$PORT/")" = 200 ]
+}
 for i in $(seq 1 20); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/en"; then
+  if healthy; then
     echo "Healthy."
     # Keep the newest five releases.
     ls -1dt "$APP_DIR"/releases/* | tail -n +6 | xargs -r rm -rf
